@@ -77,7 +77,7 @@ export function CekDesa({ initialKode }: { initialKode?: string | null }) {
   }
 
   return (
-    <section className="border-t border-line py-12" aria-labelledby="cek-desa-judul">
+    <section id="cek-desa" className="scroll-mt-4 border-t border-line py-12" aria-labelledby="cek-desa-judul">
       <h2 id="cek-desa-judul" className="text-2xl font-bold">Cek desa Anda</h2>
       <p className="mt-2 max-w-[65ch] text-muted">
         Lihat apa kata peta dan status resmi MAGMA tentang desa Anda di kawasan Merapi dan Kabupaten Banyumas.

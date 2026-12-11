@@ -63,6 +63,7 @@ export function PublicHome() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/bpbd" className="rounded-lg bg-primary px-5 py-3 font-semibold text-white">Buka dashboard BPBD</Link>
+              <a href="#cek-desa" className="rounded-lg border border-primary px-5 py-3 font-semibold text-primary">Cek desa Anda</a>
               <Link to="/tentang" className="rounded-lg border border-primary px-5 py-3 font-semibold text-primary">Cara kerjanya</Link>
             </div>
           </div>
