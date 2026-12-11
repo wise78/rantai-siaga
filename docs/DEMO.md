@@ -8,7 +8,7 @@
    keterangan bukan kanal resmi; arti tingkat aktivitas; prakiraan gerakan tanah Banyumas bulan ini (147 desa Tinggi).
    Lalu sebagai warga di HP: **Cek desa Anda** → ketik "Kepuharjo" → KRB III Merapi, status resmi, rekomendasi asli,
    desa bersaudara. Satu tautan `/?desa=…` bisa dibagikan ke grup warga.
-3. **0:40–1:20 Gladi Merapi.** BPBD memulai latihan; 101 desa di KRB Merapi menyala kuning. Di HP (bingkai perangkat),
+3. **0:40–1:20 Gladi Merapi.** BPBD memulai latihan; 126 desa di KRB Merapi menyala kuning. Di HP (bingkai perangkat),
    relawan desa menerima kartu: status resmi, rekomendasi PVMBG teks asli, panduan lokal. Tekan "Diterima" → desa
    berubah hijau di dashboard secara langsung.
 4. **1:20–1:50 SMS dan eskalasi.** Simulator SMS: SMS ke desa tanpa internet, balas "1". Desa lain tidak menjawab →
