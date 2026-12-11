@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
-from app.api.security import current_user
+from app.api.security import current_user, require_drill_access
 from app.models import AdminUser, EventsSeq
 
 router = APIRouter()
@@ -19,6 +19,8 @@ def events_after(session: Session, last_id: int, drill_run_id: int) -> list[Even
 @router.get("/api/stream")
 async def stream(request: Request, drill_run_id: int = 0, user: AdminUser = Depends(current_user)):
     ctx = request.app.state.ctx
+    with Session(ctx.engine) as session:
+        require_drill_access(session, user, drill_run_id)
     header = request.headers.get("last-event-id", "0")
     last = int(header) if header.isdigit() else 0
 

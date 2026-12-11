@@ -98,3 +98,18 @@ def test_gladi_start_leaves_real_queue_to_the_worker(gl):
         real_sms = s.exec(select(SmsOutbox).where(SmsOutbox.drill_run_id == 0)).all()
     assert real_states == {"ANTRE"}
     assert real_sms == []
+
+
+def test_demo_user_cannot_read_another_demo_users_drill(gl):
+    # Review #9: one judge's Gladi stays invisible to another judge session
+    login(gl, "juri", "juri-pass-123")
+    run = gl.post("/api/gladi/start", json={"scenario_id": "prakiraan_banyumas"}, headers=CSRF).json()["drill_run_id"]
+    event_id = gl.get(f"/api/bpbd/overview?drill_run_id={run}").json()["events"][0]["id"]
+    gl.cookies.clear()
+    login(gl, "juri2", "juri-pass-123")
+    assert gl.get(f"/api/bpbd/overview?drill_run_id={run}").status_code == 403
+    assert gl.get(f"/api/sim/sms?drill_run_id={run}").status_code == 403
+    assert gl.post("/api/sim/sms/reply", json={"phone": "+62800", "text": "1", "drill_run_id": run},
+                   headers=CSRF).status_code == 403
+    assert gl.get(f"/api/bpbd/report/{event_id}").status_code == 403
+    assert gl.get(f"/api/stream?drill_run_id={run}").status_code == 403

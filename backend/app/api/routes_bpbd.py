@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import Session
 
-from app.api.security import csrf_guard, get_db, mask_phone, require_roles
+from app.api.security import csrf_guard, get_db, mask_phone, require_drill_access, require_roles
 from app.domain.dashboard import desa_detail, event_report, health, overview
-from app.models import AdminUser, AuditLog, Contact
+from app.models import AdminUser, AuditLog, Contact, HazardEvent
 
 router = APIRouter(prefix="/api/bpbd")
 viewer = require_roles("admin", "bpbd", "demo")
@@ -13,6 +13,7 @@ admin_only = require_roles("admin")
 @router.get("/overview")
 def get_overview(request: Request, drill_run_id: int = 0, db: Session = Depends(get_db),
                  user: AdminUser = Depends(viewer)) -> dict:
+    require_drill_access(db, user, drill_run_id)
     data = overview(db, drill_run_id, request.app.state.ctx.clock.now())
     if user.role == "demo":
         for row in data["phone_queue"]:
@@ -32,6 +33,9 @@ def get_desa(kode: str, request: Request, db: Session = Depends(get_db), user: A
 
 @router.get("/report/{event_id}")
 def get_report(event_id: int, db: Session = Depends(get_db), user: AdminUser = Depends(viewer)) -> dict:
+    event = db.get(HazardEvent, event_id)
+    if event is not None:
+        require_drill_access(db, user, event.drill_run_id or 0)
     report = event_report(db, event_id)
     if report is None:
         raise HTTPException(404, "Kejadian tidak ditemukan")

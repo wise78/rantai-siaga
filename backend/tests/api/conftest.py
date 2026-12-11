@@ -31,7 +31,9 @@ def env(tmp_path, cards):
     clock = FakeClock(T0)
     with Session(engine, expire_on_commit=False) as s:
         s.add(AdminUser(username="admin", password_hash=hash_password("admin-pass-123"), role="admin"))
-        s.add(AdminUser(username="juri", password_hash=hash_password("juri-pass-123"), role="demo"))
+        juri = AdminUser(username="juri", password_hash=hash_password("juri-pass-123"), role="demo")
+        s.add(juri)
+        s.flush()
         s.add(Desa(kode="34.04.17.2004", nama="Kepuharjo", kecamatan="Cangkringan", kabupaten="Kabupaten Sleman",
                    area="merapi", lat=-7.6, lng=110.45))
         contacts = {}
@@ -42,7 +44,7 @@ def env(tmp_path, cards):
             contacts[role] = c
         s.add(VolcanoStatus(code="MER", name="Merapi", level=3, status_text="Level III (Siaga)", since="2020-11-05",
                             fetched_at=T0, event_level=3, rekomendasi="1. Asli\r\n2. Dua"))
-        run = DrillRun(scenario_id="merapi_siaga", started_at=T0, clock_factor=30.0)
+        run = DrillRun(scenario_id="merapi_siaga", started_at=T0, clock_factor=30.0, started_by=juri.id)
         s.add(run)
         s.commit()
         event = HazardEvent(kind="VOLCANO_LEVEL", source_ref="MER:3:2020-11-05", volcano_code="MER", level=3,

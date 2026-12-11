@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
-from app.api.security import csrf_guard, get_db, rate_limit, require_roles
+from app.api.security import csrf_guard, get_db, rate_limit, require_drill_access, require_roles
 from app.channels.sms import handle_inbound_sms
 from app.domain.dashboard import iso
 from app.models import AdminUser, SmsInbox, SmsOutbox
@@ -57,6 +57,7 @@ def sim_list(drill_run_id: int = 0, db: Session = Depends(get_db),
              user: AdminUser = Depends(viewer)) -> dict:
     if user.role == "demo" and drill_run_id <= 0:
         raise HTTPException(403, "Akun demo hanya untuk Gladi")
+    require_drill_access(db, user, drill_run_id)
     out = db.exec(select(SmsOutbox).where(SmsOutbox.drill_run_id == drill_run_id).order_by(SmsOutbox.id)).all()
     inn = db.exec(select(SmsInbox).where(SmsInbox.drill_run_id == drill_run_id).order_by(SmsInbox.id)).all()
     return {
@@ -72,6 +73,7 @@ def sim_reply(body: SimReplyIn, request: Request, db: Session = Depends(get_db),
               user: AdminUser = Depends(viewer)) -> dict:
     if user.role == "demo" and body.drill_run_id <= 0:
         raise HTTPException(403, "Akun demo hanya untuk Gladi")
+    require_drill_access(db, user, body.drill_run_id)
     now = request.app.state.ctx.clock.now()
     result = handle_inbound_sms(db, body.phone, body.text, now, drill_run_id=body.drill_run_id)
     return {"result": result}

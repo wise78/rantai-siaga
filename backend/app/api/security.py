@@ -110,6 +110,17 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> AdminUser:
     return user
 
 
+def require_drill_access(db, user, drill_run_id: int) -> None:
+    """Demo (judge) accounts see only the drills they started; real data (0) and other roles are unaffected."""
+    from app.models import DrillRun
+
+    if user.role != "demo" or not drill_run_id or drill_run_id <= 0:
+        return
+    run = db.get(DrillRun, drill_run_id)
+    if run is None or run.started_by != user.id:
+        raise HTTPException(403, "Gladi ini milik sesi lain")
+
+
 def require_roles(*roles: str):
     def dependency(user: AdminUser = Depends(current_user)) -> AdminUser:
         if user.role not in roles:
