@@ -44,7 +44,7 @@ def python_rows() -> list[tuple[str, str, str, str]]:
 
 
 def node_rows() -> list[tuple[str, str, str, str]]:
-    out = subprocess.run("npm ls --omit=dev --all --json", cwd=ROOT / "frontend", capture_output=True, text=True,
+    out = subprocess.run("npm ls --omit=dev --all --json", cwd=ROOT / "frontend", capture_output=True, text=True, check=False,
                          shell=True).stdout
     seen: dict[str, tuple[str, str, str, str]] = {}
 
