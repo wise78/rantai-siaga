@@ -1,0 +1,17 @@
+# Official volcano activity levels, quoted from Permen ESDM No. 15 Tahun 2011 (Lampiran I, Pedoman Mitigasi
+# Bencana Gunungapi). Text as published by BPBD DIY (two spacing typos on that page corrected).
+sumber: "Permen ESDM No. 15 Tahun 2011, dikutip dari BPBD DIY"
+sumber_url: https://bpbd.jogjaprov.go.id/berita/mengenal-tingkatan-status-gunung-api
+level:
+  - level: 1
+    nama: "Level I (Normal)"
+    arti: "Berdasarkan hasil pengamatan secara visual dan/atau instrumental dapat teramati fluktuasi, tetapi tidak memperlihatkan peningkatan kegiatan berdasarkan karakteristik masing-masing gunungapi. Ancaman bahaya berupa gas beracun dapat terjadi di pusat erupsi berdasarkan karakteristik masing-masing gunungapi."
+  - level: 2
+    nama: "Level II (Waspada)"
+    arti: "Berdasarkan hasil pengamatan secara visual dan/atau instrumental mulai teramati atau terekam gejala peningkatan aktivitas gunungapi. Pada beberapa gunungapi dapat terjadi erupsi, tetapi hanya menimbulkan ancaman bahaya di sekitar pusat erupsi berdasarkan karakteristik masing-masing gunungapi."
+  - level: 3
+    nama: "Level III (Siaga)"
+    arti: "Berdasarkan hasil pengamatan secara visual dan/atau instrumental teramati peningkatan kegiatan yang semakin nyata atau dapat berupa erupsi yang mengancam daerah sekitar pusat erupsi, tetapi tidak mengancam pemukiman di sekitar gunungapi berdasarkan karakteristik masing-masing gunungapi."
+  - level: 4
+    nama: "Level IV (Awas)"
+    arti: "Berdasarkan hasil pengamatan secara visual dan/atau instrumental teramati peningkatan kegiatan yang semakin nyata atau dapat berupa erupsi yang mengancam pemukiman di sekitar gunungapi berdasarkan karakteristik masing-masing gunungapi."

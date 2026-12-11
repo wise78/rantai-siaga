@@ -38,3 +38,18 @@ test('sms simulator reply 9 lands in help queue', async ({ page }) => {
   await thread.getByRole('button', { name: 'Kirim balasan' }).click()
   await expect(page.getByTestId('help-queue').getByRole('listitem').first()).toBeVisible({ timeout: 5000 })
 })
+
+test('post-event report and TOA script open', async ({ page, request }) => {
+  await loginUi(page)
+  await page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ }).click()
+  await page.getByRole('link', { name: 'Laporan' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Laporan pasca-kejadian' })).toBeVisible()
+  await expect(page.getByText(/MAGMA diambil oleh Rantai Siaga/)).toBeVisible()
+  const { loginJuri, staffLink } = await import('./helpers')
+  await loginJuri(request)
+  const runs = (await (await request.get('/api/gladi/runs')).json()) as { id: number }[]
+  const { link } = await staffLink(request, runs[0].id, 'TAKMIR')
+  await page.goto(link)
+  await page.getByRole('link', { name: /naskah pengumuman/ }).first().click()
+  await expect(page.getByText('Perhatian, perhatian.')).toBeVisible()
+})

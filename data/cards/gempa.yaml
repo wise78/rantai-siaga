@@ -1,0 +1,49 @@
+- id: gempa-GEMPA-KADES
+  hazard: earthquake
+  level: null
+  zone: GEMPA
+  role: KADES
+  judul: 'Gempa bumi: periksa desa'
+  aksi:
+  - Data rumah dan fasilitas umum yang rusak
+  - Larang warga masuk bangunan yang retak berat
+  - Laporkan kerusakan dan korban ke BPBD
+  sms_ringkas: Data kerusakan rumah, laporkan ke BPBD
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gempa-GEMPA-RELAWAN
+  hazard: earthquake
+  level: null
+  zone: GEMPA
+  role: RELAWAN
+  judul: 'Gempa bumi: periksa lingkungan'
+  aksi:
+  - Periksa retakan bangunan dan tebing di desa
+  - Jauhkan warga dari tebing, terutama saat hujan
+  - Waspadai gempa susulan, tetap di area terbuka
+  sms_ringkas: Periksa bangunan dan tebing, waspada susulan
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Peringatan dini gerakan tanah
+    bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gempa-GEMPA-NAKES
+  hazard: earthquake
+  level: null
+  zone: GEMPA
+  role: NAKES
+  judul: 'Gempa bumi: siaga kesehatan'
+  aksi:
+  - Periksa warga yang terluka
+  - Dampingi warga rentan dan lansia
+  - Siapkan perlengkapan P3K
+  sms_ringkas: Periksa warga terluka, siapkan P3K
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gempa-GEMPA-TAKMIR
+  hazard: earthquake
+  level: null
+  zone: GEMPA
+  role: TAKMIR
+  judul: 'Gempa bumi: pengumuman'
+  aksi:
+  - Umumkan agar warga tetap tenang dan menjauhi bangunan retak
+  - Ajak warga hanya percaya informasi resmi
+  - Sampaikan lokasi titik kumpul
+  sms_ringkas: Umumkan tetap tenang, jauhi bangunan retak
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'

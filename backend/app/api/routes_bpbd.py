@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import Session
 
 from app.api.security import csrf_guard, get_db, mask_phone, require_roles
-from app.domain.dashboard import desa_detail, health, overview
+from app.domain.dashboard import desa_detail, event_report, health, overview
 from app.models import AdminUser, AuditLog, Contact
 
 router = APIRouter(prefix="/api/bpbd")
@@ -28,6 +28,14 @@ def get_desa(kode: str, request: Request, db: Session = Depends(get_db), user: A
     if data is None:
         raise HTTPException(404, "Desa tidak ditemukan")
     return data
+
+
+@router.get("/report/{event_id}")
+def get_report(event_id: int, db: Session = Depends(get_db), user: AdminUser = Depends(viewer)) -> dict:
+    report = event_report(db, event_id)
+    if report is None:
+        raise HTTPException(404, "Kejadian tidak ditemukan")
+    return report
 
 
 @router.get("/health")

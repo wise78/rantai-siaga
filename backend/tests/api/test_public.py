@@ -24,3 +24,8 @@ def test_replay_mode_never_presented_as_current(env):
     data = env["client"].get("/api/public/status").json()
     assert data["replay"] is True
     assert all(v["stale"] for v in data["volcanoes"])
+
+
+def test_public_status_has_glossary(env):
+    glossary = env["client"].get("/api/public/status").json()["glossary"]
+    assert len(glossary["level"]) == 4 and glossary["sumber"].startswith("Permen ESDM")

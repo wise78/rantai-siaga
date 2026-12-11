@@ -12798,5 +12798,189 @@
   "fetched_at": "2026-12-11T10:39:47+00:00",
   "samples": 5,
   "gm_forecast": null
+ },
+ "33.08.02.2010": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:18+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.03.2001": {
+  "krb": {
+   "MERAPI": 1
+  },
+  "krb_by_sample": [
+   {},
+   {
+    "MERAPI": 1
+   },
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:20+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.03.2002": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:23+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.08.2001": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:26+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.08.2005": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:29+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.09.2002": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:31+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.09.2005": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:34+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.09.2006": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:37+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.09.2011": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:40+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.09.2012": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:43+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.10.2001": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T11:22:45+00:00",
+  "samples": 5,
+  "gm_forecast": null
+ },
+ "33.08.10.2010": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T11:22:48+00:00",
+  "samples": 5,
+  "gm_forecast": null
  }
 }

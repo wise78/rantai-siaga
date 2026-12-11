@@ -1,5 +1,6 @@
 import { LogOut, PhoneCall } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { DesaMap } from '../components/DesaMap'
 import { DrillBanner } from '../components/DrillBanner'
@@ -209,6 +210,19 @@ export function BpbdDashboard() {
             ))}
           </div>
 
+          {tab === 'desa' && overview && overview.events.length > 0 && (
+            <section className="rounded-xl border border-line bg-surface p-4">
+              <h2 className="font-bold">Kejadian</h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {overview.events.slice(0, 6).map((e) => (
+                  <li key={e.id} className="flex justify-between gap-3">
+                    <span>{e.title}</span>
+                    <Link to={`/bpbd/laporan/${e.id}`} className="shrink-0 font-semibold text-primary underline">Laporan</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {tab === 'desa' && (
             <ul className="max-h-[560px] divide-y divide-line overflow-auto rounded-xl border border-line bg-surface">
               {villages.length === 0 && <li className="p-4 text-sm text-muted">Belum ada desa yang menerima kartu. Mulai latihan atau tunggu kejadian dari MAGMA.</li>}

@@ -59,3 +59,23 @@ def min_distance_km(geometry: dict, lat: float, lng: float) -> float:
         return 0.0
     nearest = nearest_points(geom, point)[0]
     return haversine_km(lat, lng, nearest.y, nearest.x)
+
+
+def resolve_pairs(spec: dict, lookup: dict[tuple[str, str, str], str]) -> tuple[list[dict], list[list[str]]]:
+    """Resolve sister-village names (kab, kecamatan, desa) to Kemendagri codes; never guess on a mismatch."""
+    pairs, unresolved = [], []
+
+    def code(item: list) -> str | None:
+        key = (str(item[0]), str(item[1]).lower(), str(item[2]).lower())
+        found = lookup.get(key)
+        if found is None:
+            unresolved.append([str(x) for x in item])
+        return found
+
+    for pair in spec.get("pasangan", []):
+        origin = code(pair["asal"])
+        hosts = [code(h) for h in pair["penerima"]]
+        if origin is None:
+            continue
+        pairs += [{"kode_asal": origin, "kode_penerima": h, "sumber_url": spec["sumber_url"]} for h in hosts if h]
+    return pairs, unresolved

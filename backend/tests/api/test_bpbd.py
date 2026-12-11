@@ -30,3 +30,12 @@ def test_demo_role_sees_masked_phones(env):
     from app.api.security import mask_phone
 
     assert mask_phone("+6280000000001") == "+62800****0001"
+
+
+def test_report_route(env):
+    c = env["client"]
+    login(c)
+    event_id = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()["villages"][0]["event_id"]
+    report = c.get(f"/api/bpbd/report/{event_id}").json()
+    assert report["metrics"]["villages"] == 1 and report["timeline"]
+    assert c.get("/api/bpbd/report/99999").status_code == 404

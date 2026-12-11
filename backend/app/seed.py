@@ -17,6 +17,15 @@ def load_reference_data(session: Session, desa_paths: list[Path | str], profiles
             session.merge(Desa(kode=p["kode"], nama=p["nama"], kecamatan=p["kecamatan"], kabupaten=p["kabupaten"],
                                area=p["area"], lat=p["centroid"][0], lng=p["centroid"][1]))
             count += 1
+    pairs_path = Path(desa_paths[0]).parent / "bersaudara.json" if desa_paths else None
+    if pairs_path is not None and pairs_path.exists():
+        from sqlmodel import delete
+
+        from app.models import Bersaudara
+
+        session.exec(delete(Bersaudara))
+        for pair in json.loads(pairs_path.read_text(encoding="utf-8")):
+            session.add(Bersaudara(**pair))
     profiles_path = Path(profiles_path)
     if profiles_path.exists():
         for kode, prof in json.loads(profiles_path.read_text(encoding="utf-8")).items():
@@ -35,15 +44,18 @@ ROLES = ["KADES", "RELAWAN", "NAKES", "TAKMIR", "CADANGAN", "CAMAT"]
 
 
 def _target_villages(session: Session) -> list[str]:
-    """Villages that any scenario can target: inside a volcano KRB, or Banyumas with a Tinggi/Menengah forecast."""
-    kodes = []
+    """Villages any scenario can target: inside a volcano KRB, Banyumas with a Tinggi/Menengah forecast, or a
+    sister-village host."""
+    from app.models import Bersaudara
+
+    kodes = [b.kode_penerima for b in session.exec(select(Bersaudara)).all()]
     for p in session.exec(select(DesaProfile)).all():
         krb = json.loads(p.krb or "{}")
         forecast = json.loads(p.gm_forecast) if p.gm_forecast else {}
         if any(v >= 1 for v in krb.values()) or forecast.get("zona_perki_max") in ("Tinggi", "Menengah") \
                 or p.gm_max in ("Tinggi", "Menengah"):
             kodes.append(p.kode)
-    return sorted(kodes)
+    return sorted(set(kodes))
 
 
 def seed_contacts(session: Session, secret: str) -> int:

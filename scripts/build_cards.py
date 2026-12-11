@@ -79,6 +79,14 @@ gadd("GT_HUJAN", "NAKES", "Hujan lebat di zona rawan", ["Siagakan pos kesehatan"
 gadd("GT_HUJAN", "TAKMIR", "Hujan lebat di zona rawan", ["Umumkan hujan lebat dan imbau menjauhi tebing", "Ajak warga di lereng bersiap mengungsi", "Sampaikan hanya informasi resmi"], "Umumkan hujan lebat, imbau jauhi tebing", f"{S_GT}; {S_DESA}")
 
 
+E = {
+    "KADES": ("Gempa bumi: periksa desa", ["Data rumah dan fasilitas umum yang rusak", "Larang warga masuk bangunan yang retak berat", "Laporkan kerusakan dan korban ke BPBD"], "Data kerusakan rumah, laporkan ke BPBD", S_DESA),
+    "RELAWAN": ("Gempa bumi: periksa lingkungan", ["Periksa retakan bangunan dan tebing di desa", "Jauhkan warga dari tebing, terutama saat hujan", "Waspadai gempa susulan, tetap di area terbuka"], "Periksa bangunan dan tebing, waspada susulan", f"{S_DESA}; {S_GT}"),
+    "NAKES": ("Gempa bumi: siaga kesehatan", ["Periksa warga yang terluka", "Dampingi warga rentan dan lansia", "Siapkan perlengkapan P3K"], "Periksa warga terluka, siapkan P3K", S_DESA),
+    "TAKMIR": ("Gempa bumi: pengumuman", ["Umumkan agar warga tetap tenang dan menjauhi bangunan retak", "Ajak warga hanya percaya informasi resmi", "Sampaikan lokasi titik kumpul"], "Umumkan tetap tenang, jauhi bangunan retak", S_DESA),
+}
+
+
 def card(id_, hazard, level, zone, role, row):
     judul, aksi, sms, sumber = row
     return {"id": id_, "hazard": hazard, "level": level, "zone": zone, "role": role, "judul": judul,
@@ -89,10 +97,11 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     gunung = [card(f"gunungapi-{lv}-{z}-{r}", "volcano", lv, z, r, row) for (lv, z, r), row in V.items()]
     gerak = [card(f"gerakan-tanah-{z}-{r}", "ground_movement", None, z, r, row) for (z, r), row in G.items()]
-    for name, data in (("gunungapi.yaml", gunung), ("gerakan_tanah.yaml", gerak)):
+    gempa = [card(f"gempa-GEMPA-{r}", "earthquake", None, "GEMPA", r, row) for r, row in E.items()]
+    for name, data in (("gunungapi.yaml", gunung), ("gerakan_tanah.yaml", gerak), ("gempa.yaml", gempa)):
         (OUT / name).write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=120),
                                 encoding="utf-8")
-    print(f"{len(gunung)} volcano cards, {len(gerak)} ground-movement cards")
+    print(f"{len(gunung)} volcano, {len(gerak)} ground-movement, {len(gempa)} earthquake cards")
 
 
 if __name__ == "__main__":

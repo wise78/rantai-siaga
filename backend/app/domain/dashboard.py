@@ -169,6 +169,7 @@ def public_status(session: Session, settings: Settings, engine: Engine, now: dat
         "banyumas": {"forecast_month": month, "forecast_counts": forecast_counts},
         "credentials_expired": not replay and state != "active" and any_stale,
         "replay": replay,
+        "glossary": _glossary(),
         "disclaimer": "Aplikasi ini bukan kanal peringatan resmi PVMBG.",
     }
 
@@ -204,3 +205,55 @@ def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardL
         "desa": {"kode": desa.kode, "nama": desa.nama, "kecamatan": desa.kecamatan} if desa else None,
         "deliveries": items,
     }
+
+
+def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
+    """Post-event report: the warning chain with times, per village, plus metrics."""
+    from app.models import DeliveryLog
+
+    event = session.get(HazardEvent, event_id)
+    if event is None:
+        return None
+    timeline: list[dict[str, Any]] = []
+    if event.published_at:
+        timeline.append({"at": iso(event.published_at), "what": f"MAGMA/BMKG menerbitkan: {event.title}"})
+    timeline.append({"at": iso(event.fetched_at), "what": f"MAGMA diambil oleh Rantai Siaga: {event.title}"})
+    alerts = session.exec(select(Alert).where(Alert.event_id == event_id)).all()
+    ack_times, reached = [], 0
+    for alert in alerts:
+        desa = session.get(Desa, alert.kode_desa)
+        name = desa.nama if desa else alert.kode_desa
+        timeline.append({"at": iso(alert.created_at), "what": f"Desa {name} ditetapkan ({alert.zone})"})
+        deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
+        for d in deliveries:
+            for log in session.exec(select(DeliveryLog).where(DeliveryLog.delivery_id == d.id)).all():
+                label = {"TERKIRIM": "kartu terkirim", "DITERIMA": "Diterima", "DIKERJAKAN": "Sedang dikerjakan",
+                         "SELESAI": "Selesai", "BUTUH_BANTUAN": "Butuh bantuan"}.get(log.to_state, log.to_state)
+                timeline.append({"at": iso(log.at), "what": f"{name} · {d.role.lower()}: {label} ({log.via})"})
+        seconds = _ack_seconds(deliveries)
+        if seconds is not None:
+            ack_times.append(seconds)
+            reached += 1
+    timeline.sort(key=lambda t: t["at"] or "")
+    villages = len(alerts)
+    return {
+        "event": {"id": event.id, "title": event.title, "status_text": event.status_text, "kind": event.kind,
+                  "is_drill": bool(event.drill_run_id), "attribution": attribution_long(event.published_at, event.fetched_at)},
+        "metrics": {
+            "villages": villages, "reached_pct": round(100 * reached / villages) if villages else 0,
+            "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
+            "p90_ack_s": round(sorted(ack_times)[max(0, int(len(ack_times) * 0.9) - 1)]) if ack_times else None,
+            "escalations": sum(a.escalation_level for a in alerts),
+            "unreachable": sum(1 for a in alerts if a.tidak_terjangkau),
+        },
+        "timeline": timeline[:500],
+    }
+
+
+def _glossary() -> dict[str, Any]:
+    import yaml
+
+    from app.paths import DATA
+
+    path = DATA / "glossary.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}

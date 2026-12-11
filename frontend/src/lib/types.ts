@@ -16,6 +16,7 @@ export type PublicStatus = {
   banyumas: { forecast_month: string | null; forecast_counts: Record<string, number> }
   credentials_expired: boolean
   replay: boolean
+  glossary: { sumber: string; sumber_url: string; level: { level: number; nama: string; arti: string }[] }
   disclaimer: string
 }
 

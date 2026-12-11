@@ -16,7 +16,8 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.geodata import min_distance_km, parse_boundary_rows, parse_names, row_to_feature
+import yaml
+from app.geodata import min_distance_km, parse_boundary_rows, parse_names, resolve_pairs, row_to_feature
 
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "desa"
@@ -53,16 +54,27 @@ def main() -> None:
         kabs[code] = area
 
     names = parse_names(download(NAMES_URL, RAW / "wilayah.sql"))
+    rows_by_kab = {}
+    lookup = {}
+    for kab in kabs:
+        prov = kab.split(".")[0]
+        rows_by_kab[kab] = parse_boundary_rows(download(BOUNDARY_URL.format(prov=prov, kab=kab), RAW / f"kel_{kab}.sql"))
+        for row in rows_by_kab[kab]:
+            lookup[(kab, names.get(row[0][:8], "").lower(), row[1].lower())] = row[0]
+    spec = yaml.safe_load((OUT / "bersaudara.yaml").read_text(encoding="utf-8"))
+    pairs, unresolved = resolve_pairs(spec, lookup)
+    sister_codes = {p["kode_asal"] for p in pairs} | {p["kode_penerima"] for p in pairs}
+    (OUT / "bersaudara.json").write_text(json.dumps(pairs, indent=1), encoding="utf-8")
+    print(f"desa bersaudara: {len(pairs)} pairs resolved, unresolved names: {unresolved}")
     by_area: dict[str, list[dict]] = {}
     for kab, area in kabs.items():
-        prov = kab.split(".")[0]
-        sql = download(BOUNDARY_URL.format(prov=prov, kab=kab), RAW / f"kel_{kab}.sql")
         kept = 0
-        for row in parse_boundary_rows(sql):
+        for row in rows_by_kab[kab]:
             kec_code = row[0][:8]
             feature = row_to_feature(row, kecamatan=names.get(kec_code, kec_code),
                                      kabupaten=names.get(kab, kab), area=area)
-            if area == "merapi" and min_distance_km(feature["geometry"], *MERAPI) > MERAPI_RADIUS_KM:
+            if area == "merapi" and row[0] not in sister_codes \
+                    and min_distance_km(feature["geometry"], *MERAPI) > MERAPI_RADIUS_KM:
                 continue
             feature["geometry"]["coordinates"] = round_coords(feature["geometry"]["coordinates"])
             by_area.setdefault(area, []).append(feature)

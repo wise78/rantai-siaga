@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { type Action, ActionCard } from '../components/ActionCard'
 import { DrillBanner } from '../components/DrillBanner'
 import { StaleBadge } from '../components/StaleBadge'
@@ -149,6 +149,11 @@ export function PetugasInbox() {
                 onAction={(a) => act(d.id, a)}
               />
             </div>
+            {me.contact.role === 'TAKMIR' && (
+              <Link to={`/d/${token}/toa/${d.id}`} className="mt-4 inline-block font-semibold text-primary underline">
+                Buka naskah pengumuman pengeras suara
+              </Link>
+            )}
             <SumberMagma text={d.attribution} className="mt-5 border-t border-line pt-3" />
           </article>
         ))}

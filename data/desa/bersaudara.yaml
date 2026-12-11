@@ -1,0 +1,30 @@
+# Desa Bersaudara (sister villages): KRB III village -> host (penerima) villages.
+# Source: BPBD Kab. Magelang via BorobudurNews, 6 Nov 2020 (list of 21 KRB III villages and their host villages)
+#   https://borobudurnews.com/daftar-desa-desa-di-magelang-yang-jadi-lokasi-pengungsian/
+# Klakah-Gantang also confirmed by Pemprov Jateng:
+#   https://jatengprov.go.id/beritadaerah/sistem-sister-village-satukan-kabupaten-boyolali-dan-magelang/
+sumber_url: https://borobudurnews.com/daftar-desa-desa-di-magelang-yang-jadi-lokasi-pengungsian/
+pasangan:
+  - {asal: [33.08, Sawangan, Wonolelo], penerima: [[33.08, Sawangan, Banyuroto], [33.08, Pakis, Pogalan]]}
+  - {asal: [33.08, Sawangan, Kapuhan], penerima: [[33.08, Sawangan, Mangunsari]]}
+  - {asal: [33.08, Sawangan, Ketep], penerima: [[33.08, Sawangan, Podosoko], [33.08, Sawangan, Wulunggunung], [33.08, Pakis, Ketundan]]}
+  - {asal: [33.08, Dukun, Sengi], penerima: [[33.08, Sawangan, Butuh], [33.08, Sawangan, Tirtosari], [33.08, Sawangan, Jati], [33.08, Mungkid, Treko], [33.08, Mungkid, Senden]]}
+  - {asal: [33.08, Dukun, Sewukan], penerima: [[33.08, Mungkid, Ambartawang], [33.08, Mungkid, Rambeanak]]}
+  - {asal: [33.08, Dukun, Paten], penerima: [[33.08, Mungkid, Gondang], [33.08, Mungkid, Bumirejo], [33.08, Mungkid, Paremono], [33.08, Mertoyudan, Banyurojo]]}
+  - {asal: [33.08, Dukun, Krinjing], penerima: [[33.08, Mertoyudan, Deyangan]]}
+  - {asal: [33.08, Dukun, Kalibening], penerima: [[33.08, Muntilan, Adikarto], [33.08, Muntilan, Tanjung]]}
+  - {asal: [33.08, Dukun, Ngargomulyo], penerima: [[33.08, Muntilan, Tamanagung]]}
+  - {asal: [33.08, Dukun, Keningar], penerima: [[33.08, Mungkid, Ngrajek]]}
+  - {asal: [33.08, Srumbung, Kaliurang], penerima: [[33.08, Ngluwar, Jamuskauman], [33.08, Ngluwar, Pakunden], [33.08, Ngluwar, Bligo]]}
+  - {asal: [33.08, Srumbung, Kemiren], penerima: [[33.08, Salam, Salam]]}
+  - {asal: [33.08, Srumbung, Ngablak], penerima: [[33.08, Salam, Kradenan], [33.08, Salam, Kadiluwih], [33.08, Salam, Somoketro], [33.08, Salam, Tirto]]}
+  - {asal: [33.08, Srumbung, Nglumut], penerima: [[33.08, Salam, Sucen]]}
+  - {asal: [33.08, Srumbung, Tegalrandu], penerima: [[33.08, Mungkid, Bringin], [33.08, Mungkid, Pabelan], [33.08, Borobudur, Wanurejo]]}
+  - {asal: [33.08, Srumbung, Mranggen], penerima: [[33.08, Muntilan, Gunungpring], [33.08, Muntilan, Sukorini]]}
+  - {asal: [33.08, Srumbung, Ngargosoko], penerima: [[33.08, Salam, Gulon]]}
+  - {asal: [33.08, Srumbung, Srumbung], penerima: [[33.08, Salam, Baturono], [33.08, Salam, Tersangede]]}
+  - {asal: [33.09, Selo, Tlogolele], penerima: [[33.08, Muntilan, Mertoyudan], [33.08, Muntilan, Sumberejo]]}
+  - {asal: [33.09, Selo, Klakah], penerima: [[33.08, Sawangan, Gantang]]}
+# Not used (name/kecamatan in the article does not match Kemendagri data, so the pairing would be a guess):
+#   Ngablak->Kradenan (Kradenan is in Kec. Srumbung, article says Salam), Tegalrandu->Bringin (Bringin is in Srumbung),
+#   Mranggen->Sukorini, Tlogolele->Mertoyudan/Sumberejo (kecamatan mismatch). Fix here when BPBD confirms.

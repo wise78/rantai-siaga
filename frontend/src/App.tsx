@@ -3,6 +3,8 @@ import { About } from './routes/About'
 import { BpbdDashboard } from './routes/BpbdDashboard'
 import { PetugasInbox } from './routes/PetugasInbox'
 import { PublicHome } from './routes/PublicHome'
+import { ReportPage } from './routes/Report'
+import { Toa } from './routes/Toa'
 
 export function App() {
   return (
@@ -12,6 +14,8 @@ export function App() {
         <Route path="/tentang" element={<About />} />
         <Route path="/bpbd" element={<BpbdDashboard />} />
         <Route path="/d/:token" element={<PetugasInbox />} />
+        <Route path="/d/:token/toa/:deliveryId" element={<Toa />} />
+        <Route path="/bpbd/laporan/:eventId" element={<ReportPage />} />
         <Route path="*" element={<PublicHome />} />
       </Routes>
     </BrowserRouter>

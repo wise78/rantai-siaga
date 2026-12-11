@@ -108,6 +108,21 @@ export function PublicHome() {
           </div>
         </section>
 
+        {data?.glossary?.level && (
+          <section className="border-t border-line py-12">
+            <h2 className="text-2xl font-bold">Arti tingkat aktivitas gunung api</h2>
+            <dl className="mt-6 grid gap-5 md:grid-cols-2">
+              {data.glossary.level.map((l) => (
+                <div key={l.level}>
+                  <dt><StatusLevel level={l.level} text={l.nama} /></dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-ink">{l.arti}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-xs text-muted">Sumber: {data.glossary.sumber}.</p>
+          </section>
+        )}
+
         {total > 0 && (
           <section className="border-t border-line py-12">
             <h2 className="text-2xl font-bold">Prakiraan gerakan tanah Banyumas, {monthLabel}</h2>

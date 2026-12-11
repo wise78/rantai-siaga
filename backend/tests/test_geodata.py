@@ -40,3 +40,16 @@ def test_multipolygon_row_depth_four():
     feature = row_to_feature(parse_boundary_rows(row)[0], kecamatan="K", kabupaten="B", area="merapi")
     assert feature["geometry"]["type"] == "MultiPolygon"
     assert feature["geometry"]["coordinates"][1][0][0] == [110.22, -7.62]
+
+
+def test_resolve_pairs_exact_and_skips_unknown():
+    from app.geodata import resolve_pairs
+
+    lookup = {("33.08", "dukun", "krinjing"): "33.08.07.2001", ("33.08", "mertoyudan", "deyangan"): "33.08.10.2002"}
+    spec = {"sumber_url": "https://x", "pasangan": [
+        {"asal": ["33.08", "Dukun", "Krinjing"], "penerima": [["33.08", "Mertoyudan", "Deyangan"], ["33.08", "Salam", "Nope"]]},
+        {"asal": ["33.08", "Dukun", "Hilang"], "penerima": [["33.08", "Mertoyudan", "Deyangan"]]},
+    ]}
+    pairs, unresolved = resolve_pairs(spec, lookup)
+    assert pairs == [{"kode_asal": "33.08.07.2001", "kode_penerima": "33.08.10.2002", "sumber_url": "https://x"}]
+    assert ["33.08", "Salam", "Nope"] in unresolved and ["33.08", "Dukun", "Hilang"] in unresolved
