@@ -19,7 +19,7 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: 'cd .. && uv run rantai-seed --reset && uv run rantai-api',
+          command: 'cd .. && uv run rantai-seed --reset && uv run rantai-worker --once && uv run rantai-api',
           url: 'http://127.0.0.1:8000/healthz',
           env,
           reuseExistingServer: false,
