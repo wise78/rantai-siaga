@@ -95,7 +95,7 @@ export function DesaMap({ villages, onSelect }: Props) {
 
   return (
     <div className="flex h-full flex-col">
-      <div ref={el} className="h-[440px] rounded-xl border border-line lg:h-[560px]" aria-label="Peta desa" />
+      <div ref={el} className="h-[440px] rounded-xl border border-line lg:h-[560px]" role="region" aria-label="Peta desa berwarna menurut status; daftar desa di panel kanan berisi informasi yang sama" />
       <fieldset className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <legend className="sr-only">Lapisan peta MAGMA</legend>
         {OVERLAYS.map((o) => (

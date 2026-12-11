@@ -26,7 +26,7 @@ export function VillageDrawer({ kode, event, version, onClose }: { kode: string;
     <aside className="rounded-xl border border-line bg-surface p-5" aria-label={`Detail desa ${d.desa.nama}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-xl font-bold">{d.desa.nama}</h3>
+          <h2 className="text-xl font-bold">{d.desa.nama}</h2>
           <p className="text-sm text-muted">Kec. {d.desa.kecamatan}, {d.desa.kabupaten}</p>
         </div>
         <button onClick={onClose} className="rounded-md px-2 py-1 text-sm font-semibold text-primary">Tutup</button>

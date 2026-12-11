@@ -5,7 +5,10 @@ export function About() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-5 pb-16">
-        <h1 className="py-8 text-3xl font-extrabold">Tentang Rantai Siaga</h1>
+        <div className="flex items-center gap-4 py-8">
+          <img src="/mascot.svg" alt="Si Kentong, maskot Rantai Siaga" width={64} height={77} data-mascot />
+          <h1 className="text-3xl font-extrabold">Tentang Rantai Siaga</h1>
+        </div>
         <div className="space-y-6 leading-relaxed">
           <p>
             Rantai Siaga mengambil data resmi dari API MAGMA Indonesia (PVMBG): status gunung api, laporan aktivitas,

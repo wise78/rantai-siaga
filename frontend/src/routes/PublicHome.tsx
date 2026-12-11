@@ -90,11 +90,16 @@ export function PublicHome() {
         </section>
 
         <section className="border-t border-line py-12">
+          <div className="flex items-start gap-5">
+            <img src="/mascot.svg" alt="" width={72} height={86} className="hidden shrink-0 sm:block" data-mascot />
+            <div>
           <h2 className="text-2xl font-bold">Rantai peringatan yang dijaga sampai ujung</h2>
           <p className="mt-2 max-w-[70ch] text-muted">
             UU 24/2007 menyebut peringatan dini baru selesai saat ada tindakan oleh masyarakat. Setiap mata rantai di bawah
             ini tercatat waktunya, sehingga keterlambatan di tingkat desa bisa diukur.
           </p>
+            </div>
+          </div>
           <div className="mt-8">
             <RantaiLine
               links={[

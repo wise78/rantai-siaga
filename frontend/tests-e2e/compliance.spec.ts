@@ -32,3 +32,14 @@ test('status text equals backend snapshot text', async ({ page, request }) => {
   expect(status.volcanoes.length).toBeGreaterThan(0)
   for (const v of status.volcanoes) await expect(page.getByText(v.status_text, { exact: true }).first()).toBeVisible()
 })
+
+test('no mascot on alert screens', async ({ page, request }) => {
+  await loginJuri(request)
+  const { drill_run_id } = await startDrill(request)
+  const { link } = await staffLink(request, drill_run_id)
+  await page.goto(link)
+  await page.getByText(/Kode balasan SMS/).first().waitFor()
+  expect(await page.locator('img[data-mascot], img[src*="mascot"]').count()).toBe(0)
+  await page.goto('/')
+  expect(await page.locator('img[data-mascot]').count()).toBe(1)
+})

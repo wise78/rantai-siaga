@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleDot, HandHelping, Inbox } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 export type Action = 1 | 2 | 3 | 9
 
@@ -27,6 +27,7 @@ type Props = {
 
 export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, state, help, busy, onAction }: Props) {
   const [open, setOpen] = useState(false)
+  const panelId = useId()
   const rank = RANK[state] ?? 0
   const buttons: { action: Action; label: string; icon: typeof Inbox; done: boolean }[] = [
     { action: 1, label: 'Diterima', icon: Inbox, done: rank >= 2 },
@@ -45,13 +46,14 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
           type="button"
           className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-ink"
           aria-expanded={open}
+          aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
         >
           Rekomendasi PVMBG (teks asli)
           <span className="text-muted">{open ? 'Tutup' : 'Buka'}</span>
         </button>
         {open && (
-          <pre className="whitespace-pre-wrap border-t border-line px-4 py-3 font-sans text-sm leading-relaxed text-ink">
+          <pre id={panelId} className="whitespace-pre-wrap border-t border-line px-4 py-3 font-sans text-sm leading-relaxed text-ink">
             {rekomendasiAsli || 'PVMBG belum menerbitkan rekomendasi untuk kejadian ini.'}
           </pre>
         )}

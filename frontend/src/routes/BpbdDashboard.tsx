@@ -203,13 +203,14 @@ export function BpbdDashboard() {
                 ...(drillId ? [['petugas', 'Petugas desa'], ['sms', 'Simulator SMS']] : []),
               ] as [typeof tab, string][]
             ).map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+              <button key={id} id={`tab-${id}`} role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => setTab(id)}
                 className={`px-3 py-2 text-sm font-semibold ${tab === id ? 'border-b-2 border-primary text-primary' : 'text-muted'}`}>
                 {label}
               </button>
             ))}
           </div>
 
+          <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="space-y-5">
           {tab === 'desa' && overview && overview.events.length > 0 && (
             <section className="rounded-xl border border-line bg-surface p-4">
               <h2 className="font-bold">Kejadian</h2>
@@ -244,6 +245,7 @@ export function BpbdDashboard() {
           )}
           {tab === 'petugas' && drillId > 0 && <GladiContacts drillId={drillId} />}
           {tab === 'sms' && drillId > 0 && <SmsSimulator drillId={drillId} version={version} onChange={refresh} />}
+          </div>
         </section>
       </main>
     </div>
