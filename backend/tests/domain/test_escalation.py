@@ -3,7 +3,8 @@ from datetime import timedelta
 from app.domain.delivery import apply_action, create_alerts_and_deliveries, dispatch_outbox
 from app.domain.escalation import escalation_tick
 from app.domain.targeting import Target
-from app.models import Alert, Delivery, DrillRun, EventsSeq, SmsOutbox
+from app.models import Alert, Contact, Delivery, Desa, DrillRun, EventsSeq, SmsOutbox
+from sqlalchemy import event as sa_event
 from sqlmodel import Session, select
 
 from tests.conftest import T0
@@ -76,3 +77,22 @@ def test_drill_clock_factor_scales_thresholds(db, cards, village, merapi_event):
 def test_demo_mode_never_escalates(db, cards, village, merapi_event):
     start(db, cards, merapi_event, mode="demo", drill=0)
     assert escalation_tick(db, T0 + timedelta(hours=2)) == 0
+
+
+def test_escalation_commits_per_alert_so_the_write_lock_is_not_held_for_the_whole_round(db, cards, village,
+                                                                                         merapi_event):
+    # One transaction over every alert of every Gladi held SQLite's write lock for seconds on the VM; logins then
+    # failed with "database is locked" (HTTP 500). Each alert must be its own short transaction.
+    db.add(Desa(kode="34.04.17.2005", nama="Umbulharjo", kecamatan="Cangkringan", kabupaten="Kabupaten Sleman",
+                area="merapi", lat=-7.61, lng=110.46))
+    for i, role in enumerate(["KADES", "RELAWAN", "NAKES", "TAKMIR", "CADANGAN", "CAMAT"]):
+        db.add(Contact(kode_desa="34.04.17.2005", role=role, nama=f"Petugas B {i}", phone=f"+62800001{i:04d}",
+                       access_token_hash=f"b{i}"))
+    db.commit()
+    targets = [Target("34.04.17.2004", "KRB3", "x"), Target("34.04.17.2005", "KRB3", "x")]
+    create_alerts_and_deliveries(db, merapi_event, targets, cards, T0, delivery_mode="live")
+    dispatch_outbox(db, T0, cards)
+    commits: list[int] = []
+    sa_event.listen(db, "after_commit", lambda _s: commits.append(1))
+    assert escalation_tick(db, T0 + timedelta(minutes=15, seconds=1)) == 2
+    assert len(commits) >= 2

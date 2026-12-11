@@ -17,15 +17,23 @@ import { SmsSimulator } from './SmsSimulator'
 type Me = { username: string; role: string }
 type Scenario = { id: string; judul: string; deskripsi: string }
 
+// The running Gladi belongs to this tab: keep its id across a reload (sessionStorage), verify it with the server.
+const DRILL_KEY = 'rantai.drillId'
+const storedDrillId = () => Number(sessionStorage.getItem(DRILL_KEY)) || 0
+
 function Login({ onDone }: { onDone: (me: Me) => void }) {
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
+    setBusy(true)
+    setError(null)
     try {
       onDone(await apiPost<Me>('/api/auth/login', { username: form.get('username'), password: form.get('password') }))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Tidak dapat masuk')
+      setError(err instanceof ApiError ? err.message : 'Tidak dapat masuk. Periksa sambungan internet lalu coba lagi.')
+      setBusy(false)
     }
   }
   return (
@@ -42,7 +50,7 @@ function Login({ onDone }: { onDone: (me: Me) => void }) {
           <input name="password" type="password" autoComplete="current-password" required maxLength={128} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2" />
         </label>
         {error && <p role="alert" className="text-sm font-semibold text-st-merah">{error}</p>}
-        <button className="w-full rounded-lg bg-primary py-3 font-semibold text-white">Masuk</button>
+        <button disabled={busy} className="w-full rounded-lg bg-primary py-3 font-semibold text-white disabled:opacity-60">{busy ? 'Masuk…' : 'Masuk'}</button>
       </form>
     </div>
   )
@@ -50,19 +58,38 @@ function Login({ onDone }: { onDone: (me: Me) => void }) {
 
 export function BpbdDashboard() {
   const [me, setMe] = useState<Me | null | undefined>(undefined)
-  const [drillId, setDrillId] = useState(0)
+  const [drillId, setDrillIdState] = useState(storedDrillId)
+  const setDrillId = useCallback((id: number) => {
+    setDrillIdState(id)
+    if (id) sessionStorage.setItem(DRILL_KEY, String(id))
+    else sessionStorage.removeItem(DRILL_KEY)
+  }, [])
   const [overview, setOverview] = useState<Overview | null>(null)
   const [scenarios, setScenarios] = useState<Scenario[]>([])
   const [tab, setTab] = useState<'desa' | 'petugas' | 'sms'>('desa')
   const [selected, setSelected] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
+  const [busy, setBusy] = useState<string | null>(null) // 'start:<scenario>' | 'stop' | 'logout'
+  const [notice, setNotice] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     apiGet<Me>('/api/auth/me').then(setMe).catch(() => setMe(null))
   }, [])
 
+  useEffect(() => {
+    // After a reload, only keep the stored Gladi if the server still has it running.
+    const restored = storedDrillId()
+    if (!me || !restored) return
+    apiGet<{ id: number; ended_at: string | null }[]>('/api/gladi/runs')
+      .then((runs) => { if (!runs.some((r) => r.id === restored && !r.ended_at)) setDrillId(0) })
+      .catch(() => setDrillId(0))
+  }, [me, setDrillId])
+
   const refresh = useCallback(() => {
-    apiGet<Overview>(`/api/bpbd/overview?drill_run_id=${drillId}`).then(setOverview).catch(() => undefined)
+    apiGet<Overview>(`/api/bpbd/overview?drill_run_id=${drillId}`)
+      .then((o) => { setOverview(o); setLoadError(false) })
+      .catch(() => setLoadError(true))
     setVersion((v) => v + 1)
   }, [drillId])
 
@@ -88,20 +115,41 @@ export function BpbdDashboard() {
   if (me === undefined) return <p className="p-8 text-muted">Memuat…</p>
   if (me === null) return <Login onDone={setMe} />
 
-  async function startGladi(id: string) {
-    const run = await apiPost<{ drill_run_id: number }>('/api/gladi/start', { scenario_id: id })
-    setSelected(null)
-    setTab('desa')
-    setDrillId(run.drill_run_id)
+  // One action at a time: the pressed button shows it is working, and a failure is said out loud, never swallowed.
+  async function run(key: string, action: () => Promise<void>, failure: string) {
+    if (busy) return
+    setBusy(key)
+    setNotice(null)
+    try {
+      await action()
+    } catch (e) {
+      setNotice(e instanceof ApiError ? e.message : failure)
+    } finally {
+      setBusy(null)
+    }
   }
-  async function stopGladi() {
-    await apiPost(`/api/gladi/${drillId}/stop`)
-    setDrillId(0)
-  }
-  async function logout() {
-    await apiPost('/api/auth/logout')
-    setMe(null)
-  }
+  const startGladi = (id: string) =>
+    run(`start:${id}`, async () => {
+      const r = await apiPost<{ drill_run_id: number }>('/api/gladi/start', { scenario_id: id })
+      setOverview(null)
+      setSelected(null)
+      setTab('desa')
+      setDrillId(r.drill_run_id)
+    }, 'Latihan belum bisa dimulai. Periksa sambungan internet lalu coba lagi.')
+  const stopGladi = () =>
+    run('stop', async () => {
+      await apiPost(`/api/gladi/${drillId}/stop`)
+      setOverview(null)
+      setSelected(null)
+      setTab('desa')
+      setDrillId(0)
+    }, 'Latihan belum bisa diakhiri. Coba lagi.')
+  const logout = () =>
+    run('logout', async () => {
+      await apiPost('/api/auth/logout')
+      setDrillId(0)
+      setMe(null)
+    }, 'Belum bisa keluar. Coba lagi.')
 
   const k = overview?.kpi
   const villages = overview?.villages ?? []
@@ -114,7 +162,7 @@ export function BpbdDashboard() {
         <Brand />
         <div className="flex items-center gap-4 text-sm">
           <span className="text-muted">{me.username} ({me.role === 'demo' ? 'akun juri' : me.role})</span>
-          <button onClick={logout} className="flex items-center gap-1 font-semibold text-primary"><LogOut size={16} aria-hidden /> Keluar</button>
+          <button onClick={logout} disabled={busy !== null} className="flex items-center gap-1 font-semibold text-primary disabled:opacity-60"><LogOut size={16} aria-hidden /> {busy === 'logout' ? 'Keluar…' : 'Keluar'}</button>
         </div>
       </header>
 
@@ -126,9 +174,20 @@ export function BpbdDashboard() {
               <p className="text-sm text-muted">{drillId ? `Gladi #${drillId}` : 'Kejadian nyata dari MAGMA'}</p>
             </div>
             {drillId > 0 && (
-              <button onClick={stopGladi} className="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary">Akhiri Gladi</button>
+              <button onClick={stopGladi} disabled={busy !== null} className="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-60">
+                {busy === 'stop' ? 'Mengakhiri…' : 'Akhiri Gladi'}
+              </button>
             )}
           </div>
+          {notice && <p role="alert" className="mt-3 rounded-lg border border-st-merah bg-surface px-4 py-2 text-sm font-semibold text-st-merah">{notice}</p>}
+          {busy?.startsWith('start:') && (
+            <p role="status" className="mt-3 rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-primary">
+              Menyiapkan latihan: menentukan desa terdampak dan menyiapkan kartu tugas…
+            </p>
+          )}
+          {!k && (loadError
+            ? <p role="alert" className="mt-4 text-sm font-semibold text-st-merah">Data dashboard belum bisa dimuat. Dicoba lagi otomatis tiap 15 detik.</p>
+            : <p role="status" className="mt-4 text-sm text-muted">Memuat data…</p>)}
           {k && (
             <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
               {[
@@ -145,7 +204,7 @@ export function BpbdDashboard() {
             </dl>
           )}
           <div className="mt-4 flex-1">
-            <DesaMap villages={villages} onSelect={setSelected} />
+            <DesaMap villages={villages} selected={selected} onSelect={setSelected} />
           </div>
           {!drillId && (
             <section className="mt-6">
@@ -156,8 +215,9 @@ export function BpbdDashboard() {
                   <div key={s.id} className="rounded-xl border border-line bg-surface p-4">
                     <p className="font-semibold">{s.judul}</p>
                     <p className="mt-1 text-sm text-muted">{s.deskripsi}</p>
-                    <button onClick={() => startGladi(s.id)} className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white" aria-label={`Mulai ${s.judul}`}>
-                      Mulai latihan
+                    <button onClick={() => startGladi(s.id)} disabled={busy !== null} aria-busy={busy === `start:${s.id}`}
+                      className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" aria-label={`Mulai ${s.judul}`}>
+                      {busy === `start:${s.id}` ? 'Memulai…' : 'Mulai latihan'}
                     </button>
                   </div>
                 ))}
@@ -235,7 +295,8 @@ export function BpbdDashboard() {
               {villages.length === 0 && <li className="p-4 text-sm text-muted">Belum ada desa yang menerima kartu. Mulai latihan atau tunggu kejadian dari MAGMA.</li>}
               {villages.map((v) => (
                 <li key={v.kode} data-testid="village-row">
-                  <button onClick={() => setSelected(v.kode)} className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-paper">
+                  <button onClick={() => setSelected(v.kode)} aria-current={v.kode === selected ? 'true' : undefined}
+                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-paper ${v.kode === selected ? 'bg-paper shadow-[inset_4px_0_0_#0f5c6e]' : ''}`}>
                     <span>
                       <span className="font-semibold">{v.nama}</span>
                       <span className="block text-xs text-muted">Kec. {v.kecamatan} · {v.zone.replace('_', '/')}</span>

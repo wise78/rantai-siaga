@@ -52,6 +52,28 @@ def test_drill_title_has_latihan(db, cards, village, merapi_event):
 
 
 @respx.mock
+def test_deferred_pushes_are_prepared_but_not_sent_inside_dispatch(db, cards, village, merapi_event):
+    # Starting a Gladi must not wait on ~500 network calls: the request prepares the pushes, a background task sends.
+    route = respx.post(url__startswith=f"{NTFY}/rs_").mock(return_value=httpx.Response(200))
+    setup(db, cards, merapi_event, drill=3)
+    jobs: list = []
+    dispatch_outbox(db, T0, cards, ntfy=publisher(), defer_pushes=jobs)
+    assert route.call_count == 0 and len(jobs) == 4
+    assert {d.state for d in db.exec(select(Delivery)).all()} == {"TERKIRIM"}
+    assert publisher().send_all(jobs) == 4 and route.call_count == 4
+    assert route.calls[0].request.headers["Title"].startswith("[LATIHAN] ")
+
+
+@respx.mock
+def test_send_all_counts_only_successes(db, cards, village, merapi_event):
+    respx.post(url__startswith=f"{NTFY}/rs_").mock(side_effect=httpx.ConnectError("down"))
+    setup(db, cards, merapi_event)
+    jobs: list = []
+    dispatch_outbox(db, T0, cards, ntfy=publisher(), defer_pushes=jobs)
+    assert publisher().send_all(jobs) == 0
+
+
+@respx.mock
 def test_ntfy_failure_does_not_block_sms_or_pwa(db, cards, village, merapi_event):
     respx.post(url__startswith=f"{NTFY}/rs_").mock(side_effect=httpx.ConnectError("down"))
     setup(db, cards, merapi_event)

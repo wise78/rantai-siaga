@@ -2,12 +2,22 @@ import { expect, test } from '@playwright/test'
 
 const JURI = process.env.E2E_JURI_PASSWORD ?? 'juri-e2e-123'
 
+// The API allows 10 logins a minute per client, so the first test logs in through the form and the rest reuse that
+// session (cookies). Without this the suite itself trips the limiter once it has more than 10 tests.
+let session: Awaited<ReturnType<import('@playwright/test').BrowserContext['cookies']>> | null = null
+
 async function loginUi(page: import('@playwright/test').Page) {
-  await page.goto('/bpbd')
-  await page.getByLabel('Nama pengguna').fill('juri')
-  await page.getByLabel('Kata sandi').fill(JURI)
-  await page.getByRole('button', { name: 'Masuk' }).click()
+  if (session) {
+    await page.context().addCookies(session)
+    await page.goto('/bpbd')
+  } else {
+    await page.goto('/bpbd')
+    await page.getByLabel('Nama pengguna').fill('juri')
+    await page.getByLabel('Kata sandi').fill(JURI)
+    await page.getByRole('button', { name: 'Masuk' }).click()
+  }
   await expect(page.getByRole('heading', { name: 'Dashboard BPBD' })).toBeVisible()
+  session ??= await page.context().cookies()
 }
 
 test('dashboard turns village green after petugas confirms', async ({ page, context }) => {
@@ -26,6 +36,76 @@ test('dashboard turns village green after petugas confirms', async ({ page, cont
   await page.getByRole('tab', { name: 'Status desa' }).click()
   const row = page.getByTestId('village-row').filter({ hasText: villageName })
   await expect(row.getByText('Diterima')).toBeVisible({ timeout: 5000 })
+})
+
+test('reloading the dashboard keeps the running Gladi; ending it clears it', async ({ page }) => {
+  await loginUi(page)
+  await page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ }).click()
+  await expect(page.getByText('SIMULASI / LATIHAN — BUKAN KEJADIAN NYATA')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Dashboard BPBD' })).toBeVisible()
+  await expect(page.getByText('SIMULASI / LATIHAN — BUKAN KEJADIAN NYATA')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Akhiri Gladi' })).toBeVisible()
+  await page.getByRole('button', { name: 'Akhiri Gladi' }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Dashboard BPBD' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Akhiri Gladi' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ })).toBeVisible()
+})
+
+test('starting a Gladi shows it is working, and a failure is reported and recoverable', async ({ page }) => {
+  await loginUi(page)
+  const start = page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ })
+  // 1. slow server: the button must say so and block a second click instead of looking dead
+  await page.route('**/api/gladi/start', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'Server sedang sibuk' }) })
+  })
+  await start.click()
+  await expect(start).toBeDisabled()
+  await expect(start).toHaveText('Memulai…')
+  await expect(page.getByRole('status').filter({ hasText: 'Menyiapkan latihan' })).toBeVisible()
+  // 2. failure: said out loud, and the button works again
+  await expect(page.getByRole('alert').filter({ hasText: 'Server sedang sibuk' })).toBeVisible()
+  await expect(start).toBeEnabled()
+  await expect(start).toHaveText('Mulai latihan')
+  // 3. a retry with the real server works
+  await page.unroute('**/api/gladi/start')
+  await start.click()
+  await expect(page.getByText('SIMULASI / LATIHAN — BUKAN KEJADIAN NYATA')).toBeVisible()
+})
+
+test('choosing a village outlines it on the map, marks the list row and opens its panel', async ({ page }) => {
+  await loginUi(page)
+  await page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ }).click()
+  await expect(page.getByTestId('village-row').first()).toBeVisible()
+  const selectedOutline = page.locator('path.leaflet-interactive[stroke="#0f5c6e"][stroke-width="4"]')
+  await expect(selectedOutline).toHaveCount(0)
+  // from the list
+  const row = page.getByTestId('village-row').nth(1)
+  await row.getByRole('button').click()
+  await expect(page.getByTestId('village-drawer')).toBeVisible()
+  await expect(row.getByRole('button')).toHaveAttribute('aria-current', 'true')
+  await expect(selectedOutline).toHaveCount(1)
+  // from the map: a different village becomes the only outlined one
+  const first = await selectedOutline.getAttribute('d')
+  await page.locator('path.leaflet-interactive[fill="#f2b400"]').nth(5).dispatchEvent('click')
+  await expect(selectedOutline).toHaveCount(1)
+  await expect.poll(async () => selectedOutline.getAttribute('d')).not.toBe(first)
+  await expect(page.getByTestId('village-row').filter({ has: page.locator('[aria-current="true"]') })).toHaveCount(1)
+})
+
+test('sms reply that fails is reported next to the thread', async ({ page }) => {
+  await loginUi(page)
+  await page.getByRole('button', { name: /Mulai Gladi: Prakiraan gerakan tanah/ }).click()
+  await page.getByRole('tab', { name: 'Simulator SMS' }).click()
+  const thread = page.getByTestId('sms-thread').first()
+  await page.route('**/api/sim/sms/reply', (route) =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Gateway SMS tidak menjawab' }) }))
+  await thread.getByLabel('Balasan SMS').fill('1')
+  await thread.getByRole('button', { name: 'Kirim balasan' }).click()
+  await expect(thread.getByRole('alert')).toHaveText('Gateway SMS tidak menjawab')
+  await expect(thread.getByLabel('Balasan SMS')).toHaveValue('1') // the typed reply is kept so it can be resent
 })
 
 test('sms simulator reply 9 lands in help queue', async ({ page }) => {

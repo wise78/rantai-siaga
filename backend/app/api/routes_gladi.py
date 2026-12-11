@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
@@ -29,29 +29,40 @@ def scenarios(user: AdminUser = Depends(player)) -> list[dict]:
     return [{"id": s.id, "judul": s.judul, "deskripsi": s.deskripsi} for s in load_scenarios().values()]
 
 
+def _send_pushes_later(ctx, background: BackgroundTasks, pushes: list) -> None:
+    """A Gladi creates hundreds of pushes; the request must not wait on them, so they go out after the response."""
+    if pushes and ctx.ntfy is not None:
+        background.add_task(ctx.ntfy.send_all, pushes)
+
+
 @router.post("/start", dependencies=[Depends(csrf_guard)])
-def start(body: StartIn, request: Request, db: Session = Depends(get_db), user: AdminUser = Depends(player)) -> dict:
+def start(body: StartIn, request: Request, background: BackgroundTasks, db: Session = Depends(get_db),
+          user: AdminUser = Depends(player)) -> dict:
     ctx = request.app.state.ctx
     scenario = load_scenarios().get(body.scenario_id)
     if scenario is None:
         raise HTTPException(404, "Skenario tidak ditemukan")
     now = ctx.clock.now()
     run = start_drill(db, scenario, ctx.pipeline, user.id, now)
-    dispatch_outbox(db, now, ctx.cards, ntfy=ctx.ntfy, drill_run_id=run.id)
+    pushes: list = []
+    dispatch_outbox(db, now, ctx.cards, ntfy=ctx.ntfy, drill_run_id=run.id, defer_pushes=pushes)
     db.add(AuditLog(at=now, actor=user.username, action="gladi_start", target=scenario.id))
     db.commit()
+    _send_pushes_later(ctx, background, pushes)
     return {"drill_run_id": run.id, "clock_factor": run.clock_factor, "scenario": scenario.judul}
 
 
 @router.post("/from-event/{event_id}", dependencies=[Depends(csrf_guard)])
-def start_from_event(event_id: int, request: Request, db: Session = Depends(get_db),
+def start_from_event(event_id: int, request: Request, background: BackgroundTasks, db: Session = Depends(get_db),
                      user: AdminUser = Depends(player)) -> dict:
     ctx = request.app.state.ctx
     try:
         run = from_event(db, event_id, ctx.pipeline, user.id, ctx.clock.now())
     except KeyError:
         raise HTTPException(404, "Kejadian tidak ditemukan") from None
-    dispatch_outbox(db, ctx.clock.now(), ctx.cards, ntfy=ctx.ntfy, drill_run_id=run.id)
+    pushes: list = []
+    dispatch_outbox(db, ctx.clock.now(), ctx.cards, ntfy=ctx.ntfy, drill_run_id=run.id, defer_pushes=pushes)
+    _send_pushes_later(ctx, background, pushes)
     return {"drill_run_id": run.id, "clock_factor": run.clock_factor}
 
 

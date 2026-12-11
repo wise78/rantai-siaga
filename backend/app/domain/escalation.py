@@ -50,6 +50,7 @@ def escalation_tick(session: Session, now: datetime) -> int:
             continue
         elapsed = (now - min(sent)) * clock_factor(session, alert.drill_run_id)
         kades_card = next((d.card_id for d in core if d.role == "KADES"), None)
+        before = performed
         while alert.escalation_level < len(STEPS) and elapsed >= STEPS[alert.escalation_level]:
             level = alert.escalation_level
             if level == 0:
@@ -65,5 +66,10 @@ def escalation_tick(session: Session, now: datetime) -> int:
                  alert.drill_run_id, now)
             performed += 1
         session.add(alert)
+        if performed > before:
+            # One short transaction per alert: a single commit at the end held SQLite's write lock for the whole
+            # round (thousands of alerts across many Gladi), so logins and confirmations failed with "database is
+            # locked". The level lives on the alert, so a restart between two alerts repeats nothing.
+            session.commit()
     session.commit()
     return performed

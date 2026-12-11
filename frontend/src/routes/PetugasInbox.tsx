@@ -46,7 +46,8 @@ export function PetugasInbox() {
   const [me, setMe] = useState<Me | null>(null)
   const [offlineAt, setOfflineAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState<number | null>(null)
+  const [busy, setBusy] = useState<{ id: number; action: Action } | null>(null)
+  const [actionError, setActionError] = useState<{ id: number; message: string } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -79,12 +80,14 @@ export function PetugasInbox() {
   }, [load])
 
   async function act(id: number, action: Action) {
-    setBusy(id)
+    setBusy({ id, action })
+    setActionError(null)
     try {
       await apiPost(`/api/petugas/deliveries/${id}/action`, { action }, { petugasToken: token })
       await load()
     } catch {
-      setError('Konfirmasi belum terkirim. Coba lagi, atau balas SMS dengan angka yang sama.')
+      // Said next to the buttons, where the person is looking, not at the top of a long page.
+      setActionError({ id, message: 'Konfirmasi belum terkirim. Coba lagi, atau balas SMS dengan angka yang sama.' })
     } finally {
       setBusy(null)
     }
@@ -145,7 +148,9 @@ export function PetugasInbox() {
                 reason={d.alert.reason}
                 state={d.state}
                 help={d.help}
-                busy={busy === d.id}
+                busy={busy?.id === d.id}
+                pending={busy?.id === d.id ? busy.action : null}
+                error={actionError?.id === d.id ? actionError.message : null}
                 onAction={(a) => act(d.id, a)}
               />
             </div>

@@ -113,3 +113,26 @@ def test_demo_user_cannot_read_another_demo_users_drill(gl):
                    headers=CSRF).status_code == 403
     assert gl.get(f"/api/bpbd/report/{event_id}").status_code == 403
     assert gl.get(f"/api/stream?drill_run_id={run}").status_code == 403
+
+
+def test_gladi_start_sends_pushes_after_the_response_not_inside_it(gl):
+    # On the VM, ~500 sequential ntfy calls made "Mulai Gladi" hang for minutes. The request only prepares them.
+    sent: list[list] = []
+
+    class StubNtfy:
+        def prepare(self, contact, card, event, ack_token_raw, is_drill):
+            return ("job", contact.id, is_drill)
+
+        def send_all(self, jobs):
+            sent.append(list(jobs))
+            return len(jobs)
+
+        def publish(self, *args, **kwargs):
+            raise AssertionError("pushes must not be published one by one inside the request")
+
+    gl.app.state.ctx.ntfy = StubNtfy()
+    login(gl, "juri", "juri-pass-123")
+    res = gl.post("/api/gladi/start", json={"scenario_id": "prakiraan_banyumas"}, headers=CSRF)
+    assert res.status_code == 200
+    assert len(sent) == 1 and len(sent[0]) >= 1
+    assert all(job[2] is True for job in sent[0])

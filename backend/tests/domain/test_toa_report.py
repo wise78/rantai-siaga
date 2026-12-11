@@ -35,6 +35,18 @@ def test_report_metrics_median_p90(db, cards, village, merapi_event):
     assert kinds[0].startswith("MAGMA") and any("Diterima" in k for k in kinds)
 
 
+def test_report_timeline_is_not_cut_short_on_a_large_event(db, cards, village, merapi_event):
+    # 600 villages are set; only the first has contacts. The late confirmation must still be in the report.
+    targets = [Target("34.04.17.2004", "KRB3", "x")] + [Target(f"99.99.99.{n:04d}", "KRB3", "x") for n in range(600)]
+    create_alerts_and_deliveries(db, merapi_event, targets, cards, T0, "live")
+    dispatch_outbox(db, T0, cards)
+    kades = next(d for d in db.exec(select(Delivery)).all() if d.role == "KADES")
+    apply_action(db, kades, 1, "pwa", T0 + timedelta(minutes=3))
+    timeline = event_report(db, merapi_event.id)["timeline"]
+    assert len(timeline) > 500
+    assert any("Diterima" in t["what"] for t in timeline)
+
+
 def test_bersaudara_pairs_have_source_url():
     pairs = json.loads((DATA / "desa" / "bersaudara.json").read_text(encoding="utf-8"))
     assert len(pairs) >= 30 and all(p["sumber_url"].startswith("https://") for p in pairs)

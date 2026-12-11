@@ -257,7 +257,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
             "escalations": sum(a.escalation_level for a in alerts),
             "unreachable": sum(1 for a in alerts if a.tidak_terjangkau), "demo_held": demo_held,
         },
-        "timeline": timeline[:500],
+        "timeline": timeline,
     }
 
 

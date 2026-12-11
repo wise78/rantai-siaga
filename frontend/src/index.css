@@ -32,6 +32,10 @@ html {
   font-feature-settings: 'tnum' 1;
 }
 
+/* Chrome draws a rectangular focus box around a clicked SVG polygon; the map outlines the chosen village instead. */
+.leaflet-container .leaflet-interactive:focus { outline: none; }
+.leaflet-container .leaflet-interactive { cursor: pointer; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

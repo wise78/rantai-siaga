@@ -6,7 +6,9 @@ from app.domain.cards import Card, CardLibrary
 from app.models import Contact, Desa, HazardEvent
 from sqlmodel import Session
 
-T0 = datetime(2026, 12, 11, 7, 0, tzinfo=UTC)
+# The fake clock must stay ahead of the real one: session JWTs are issued with exp = T0 + 8 h but PyJWT checks exp
+# against the real time, so a T0 in the past made every login test fail once the real clock passed T0 + 8 h.
+T0 = datetime(2036, 12, 11, 7, 0, tzinfo=UTC)
 ROLES = ["KADES", "RELAWAN", "NAKES", "TAKMIR"]
 
 

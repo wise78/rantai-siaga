@@ -1,9 +1,10 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { STATUS_COLOR, type VillageRow } from '../lib/types'
 
 const WMS_URL = 'https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms'
+const SELECTED_COLOR = '#0f5c6e'
 
 function forecastLayer() {
   const wib = new Date(Date.now() + 7 * 3600_000)
@@ -17,17 +18,68 @@ const OVERLAYS = [
   { id: 'garek', label: 'Zona rekomendasi gunung api', layer: 'pmbgi:ga_rek' },
 ]
 
-type Props = { villages: VillageRow[]; onSelect: (kode: string) => void }
+type Props = { villages: VillageRow[]; selected: string | null; onSelect: (kode: string) => void }
+type Loaded = 'loading' | 'ok' | 'error'
 
-export function DesaMap({ villages, onSelect }: Props) {
+export function DesaMap({ villages, selected, onSelect }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const geo = useRef<L.GeoJSON | null>(null)
   const wms = useRef<Record<string, L.TileLayer.WMS>>({})
   const fitted = useRef('')
   const [active, setActive] = useState<string[]>([])
+  const [loaded, setLoaded] = useState<Loaded>('loading')
   const byKode = useRef<Record<string, VillageRow>>({})
   byKode.current = Object.fromEntries(villages.map((v) => [v.kode, v]))
+  const selectedRef = useRef<string | null>(selected)
+  selectedRef.current = selected
+  const onSelectRef = useRef(onSelect)
+  onSelectRef.current = onSelect
+
+  function style(kode?: string): L.PathOptions {
+    const v = kode ? byKode.current[kode] : undefined
+    const base: L.PathOptions = v
+      ? { color: '#1c2629', weight: 0.8, fillColor: STATUS_COLOR[v.status], fillOpacity: 0.65 }
+      : { color: '#9aa5a8', weight: 0.5, fillOpacity: 0.03 }
+    // The chosen village gets a thick teal outline and a stronger fill so it is clear which one is open.
+    if (kode && kode === selectedRef.current) return { ...base, color: SELECTED_COLOR, weight: 4, fillOpacity: v ? 0.9 : 0.25, fillColor: v ? base.fillColor : SELECTED_COLOR }
+    return base
+  }
+
+  const loadGeo = useCallback(() => {
+    const m = map.current
+    if (!m) return
+    setLoaded('loading')
+    fetch('/api/public/desa.geojson')
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status))
+        return r.json()
+      })
+      .then((data) => {
+        if (map.current !== m) return // unmounted (StrictMode double mount)
+        geo.current?.remove()
+        geo.current = L.geoJSON(data, {
+          style: (f) => style(f?.properties?.kode),
+          onEachFeature: (f, layer) => {
+            const path = layer as L.Path
+            layer.on('click', () => onSelectRef.current(f.properties.kode))
+            layer.on('mouseover', () => {
+              if (f.properties.kode !== selectedRef.current) path.setStyle({ weight: 2.5, color: SELECTED_COLOR })
+            })
+            layer.on('mouseout', () => geo.current?.resetStyle(path))
+            layer.bindTooltip(() => {
+              const v = byKode.current[f.properties.kode]
+              return `${f.properties.nama} (${f.properties.kecamatan})${v ? ` — ${v.status}` : ''}`
+            }, { sticky: true })
+          },
+        }).addTo(m)
+        setLoaded('ok')
+      })
+      .catch(() => {
+        if (map.current === m) setLoaded('error')
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!el.current || map.current) return
@@ -37,38 +89,17 @@ export function DesaMap({ villages, onSelect }: Props) {
       attribution: '© kontributor OpenStreetMap',
     }).addTo(m)
     map.current = m
-    fetch('/api/public/desa.geojson')
-      .then((r) => r.json())
-      .then((data) => {
-        if (map.current !== m) return // unmounted (StrictMode double mount)
-        geo.current = L.geoJSON(data, {
-          style: (f) => style(f?.properties?.kode),
-          onEachFeature: (f, layer) => {
-            layer.on('click', () => onSelect(f.properties.kode))
-            layer.bindTooltip(() => {
-              const v = byKode.current[f.properties.kode]
-              return `${f.properties.nama} (${f.properties.kecamatan})${v ? ` — ${v.status}` : ''}`
-            })
-          },
-        }).addTo(m)
-      })
+    loadGeo()
     return () => {
       m.remove()
       map.current = null
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  function style(kode?: string): L.PathOptions {
-    const v = kode ? byKode.current[kode] : undefined
-    if (!v) return { color: '#9aa5a8', weight: 0.5, fillOpacity: 0.03 }
-    return { color: '#1c2629', weight: 0.8, fillColor: STATUS_COLOR[v.status], fillOpacity: 0.65 }
-  }
+  }, [loadGeo])
 
   useEffect(() => {
     geo.current?.setStyle((f) => style(f?.properties?.kode))
     const key = villages.map((v) => v.kode).join(',')
-    if (geo.current && map.current && villages.length && fitted.current !== key) {
+    if (geo.current && map.current && villages.length && fitted.current !== key && !selectedRef.current) {
       const layers = geo.current.getLayers().filter((l) => {
         const f = (l as L.Polygon).feature as GeoJSON.Feature | undefined
         return Boolean(f && byKode.current[f.properties?.kode])
@@ -77,6 +108,23 @@ export function DesaMap({ villages, onSelect }: Props) {
       fitted.current = key
     }
   })
+
+  // Selecting a village (from the map or the list) outlines it, brings it to the front and shows it on the map.
+  useEffect(() => {
+    const m = map.current
+    if (!m || !geo.current || !selected) return
+    const layer = geo.current.getLayers().find((l) => (l as L.Polygon).feature?.properties?.kode === selected) as
+      | L.Polygon
+      | undefined
+    if (!layer) return
+    geo.current.setStyle((f) => style(f?.properties?.kode))
+    layer.bringToFront()
+    const bounds = layer.getBounds()
+    const view = m.getBounds()
+    const tooSmall = bounds.getEast() - bounds.getWest() < (view.getEast() - view.getWest()) * 0.08
+    if (!view.contains(bounds) || tooSmall) m.flyToBounds(bounds, { maxZoom: 12, padding: [40, 40], duration: 0.6 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, loaded])
 
   function toggle(id: string, layer: string) {
     const m = map.current
@@ -95,7 +143,18 @@ export function DesaMap({ villages, onSelect }: Props) {
 
   return (
     <div className="flex h-full flex-col">
-      <div ref={el} className="h-[440px] rounded-xl border border-line lg:h-[560px]" role="region" aria-label="Peta desa berwarna menurut status; daftar desa di panel kanan berisi informasi yang sama" />
+      <div className="relative">
+        <div ref={el} className="h-[440px] rounded-xl border border-line lg:h-[560px]" role="region" aria-label="Peta desa berwarna menurut status; daftar desa di panel kanan berisi informasi yang sama" />
+        {loaded !== 'ok' && (
+          <div role={loaded === 'error' ? 'alert' : 'status'} className="absolute inset-x-0 top-3 z-[1000] mx-auto flex w-fit max-w-[90%] items-center gap-3 rounded-lg bg-surface px-4 py-2 text-sm font-semibold shadow">
+            {loaded === 'loading' ? 'Memuat batas desa…' : 'Batas desa gagal dimuat.'}
+            {loaded === 'error' && (
+              <button type="button" onClick={loadGeo} className="rounded-md border border-primary px-2 py-0.5 text-primary">Coba lagi</button>
+            )}
+          </div>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-muted">Klik desa di peta atau di daftar untuk melihat detailnya. Desa terpilih diberi garis tebal.</p>
       <fieldset className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <legend className="sr-only">Lapisan peta MAGMA</legend>
         {OVERLAYS.map((o) => (

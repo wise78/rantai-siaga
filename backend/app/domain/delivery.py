@@ -75,14 +75,18 @@ def clock_factor(session: Session, drill_run_id: int) -> float:
 
 
 def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_status: str = "SIM",
-                    ntfy=None, drill_run_id: int | None = None) -> int:
-    """Send queued deliveries; with drill_run_id, only that drill's (the real queue stays with the worker)."""
+                    ntfy=None, drill_run_id: int | None = None, defer_pushes: list | None = None) -> int:
+    """Send queued deliveries; with drill_run_id, only that drill's (the real queue stays with the worker).
+
+    defer_pushes: pushes are prepared into this list instead of sent, so an HTTP request can return at once and
+    send them afterwards (ntfy.send_all). Without it they are sent here, after the commit.
+    """
     stmt = select(Delivery).where(Delivery.state == "ANTRE")
     if drill_run_id is not None:
         stmt = stmt.where(Delivery.drill_run_id == drill_run_id)
     queued = session.exec(stmt).all()
     by_id = {c.id: c for c in cards.cards}
-    pushes = []
+    pushes, jobs = [], []
     for delivery in queued:
         alert = session.get(Alert, delivery.alert_id)
         event = session.get(HazardEvent, alert.event_id)
@@ -101,13 +105,23 @@ def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_sta
 
             raw = new_token()
             delivery.ack_token_hash = hash_token(raw)
-            pushes.append((contact, delivery, by_id.get(delivery.card_id or ""), event, raw))
+            card = by_id.get(delivery.card_id or "")
+            if hasattr(ntfy, "prepare"):
+                job = ntfy.prepare(contact, card, event, raw, bool(delivery.drill_run_id))
+                if job is not None:
+                    jobs.append(job)
+            else:
+                pushes.append((contact, delivery, card, event, raw))
         session.add(DeliveryLog(delivery_id=delivery.id, from_state="ANTRE", to_state="TERKIRIM", via="dispatch",
                                 at=now))
         emit(session, "delivery", {"delivery_id": delivery.id, "kode": alert.kode_desa, "state": "TERKIRIM"},
              delivery.drill_run_id, now)
     session.commit()
-    for contact, delivery, card, event, raw in pushes:  # network only after the write lock is released
+    if defer_pushes is not None:
+        defer_pushes.extend(jobs)
+    elif jobs:  # network only after the write lock is released
+        ntfy.send_all(jobs)
+    for contact, delivery, card, event, raw in pushes:  # publishers without prepare(): one by one
         ntfy.publish(contact, delivery, card, event, raw, is_drill=bool(delivery.drill_run_id))
     return len(queued)
 

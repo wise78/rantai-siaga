@@ -22,10 +22,12 @@ type Props = {
   state: string
   help: boolean
   busy?: boolean
+  pending?: Action | null // the action being sent right now: its button says so
+  error?: string | null
   onAction: (action: Action) => void
 }
 
-export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, state, help, busy, onAction }: Props) {
+export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, state, help, busy, pending, error, onAction }: Props) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const rank = RANK[state] ?? 0
@@ -91,7 +93,7 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
               }`}
             >
               <Icon size={20} aria-hidden />
-              {label}
+              {pending === action ? 'Mengirim…' : label}
             </button>
           ))}
         </div>
@@ -101,8 +103,9 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
           onClick={() => onAction(9)}
           className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-help font-semibold text-help focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-help disabled:opacity-60"
         >
-          <HandHelping size={20} aria-hidden /> Butuh bantuan
+          <HandHelping size={20} aria-hidden /> {pending === 9 ? 'Mengirim…' : 'Butuh bantuan'}
         </button>
+        {error && <p role="alert" className="mt-2 text-sm font-semibold text-st-merah">{error}</p>}
       </div>
     </section>
   )

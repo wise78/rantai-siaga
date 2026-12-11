@@ -184,4 +184,5 @@ def expire_drills(session: Session, now: datetime) -> None:
             run.purged = True
             run.ended_at = run.ended_at or now
             session.add(run)
+        session.commit()  # per run: purging one Gladi must not hold the write lock while the others are processed
     session.commit()

@@ -14,7 +14,7 @@ def init_db(path: str) -> Engine:
     def _pragmas(dbapi_conn, _record):  # pragma: no cover - trivial
         cur = dbapi_conn.cursor()
         cur.execute("PRAGMA journal_mode=WAL")
-        cur.execute("PRAGMA busy_timeout=5000")
+        cur.execute("PRAGMA busy_timeout=15000")  # a short wait beats an HTTP 500 when the worker holds the lock
         cur.execute("PRAGMA foreign_keys=ON")
         cur.close()
 
