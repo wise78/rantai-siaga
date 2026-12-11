@@ -50,3 +50,16 @@ def test_security_headers_present(env):
     resp = env["client"].get("/healthz")
     assert resp.headers["x-content-type-options"] == "nosniff"
     assert resp.headers["x-frame-options"] == "DENY"
+
+
+def test_lockout_is_per_client_so_one_guesser_cannot_lock_out_the_judges(env):
+    # Re-graded minor: shared accounts (juri) must stay usable for others while one client is locked out
+    from fastapi.testclient import TestClient
+
+    app = env["client"].app
+    guesser = TestClient(app, base_url="http://localhost", client=("203.0.113.9", 5000))
+    judge = TestClient(app, base_url="http://localhost", client=("198.51.100.7", 5000))
+    for _ in range(5):
+        assert login(guesser, "juri", "wrong").status_code == 401
+    assert login(guesser, "juri", "juri-pass-123").status_code == 423
+    assert login(judge, "juri", "juri-pass-123").status_code == 200

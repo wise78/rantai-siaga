@@ -2,7 +2,8 @@
 
 import logging
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 
 from fastapi import FastAPI, Request
 from sqlalchemy.engine import Engine
@@ -41,6 +42,8 @@ class ApiContext:
     stream_max_seconds: float | None
     pipeline: Pipeline
     ntfy: NtfyPublisher | None = None
+    # failed logins per (username, client IP): a guesser locks only itself out of shared accounts (juri)
+    lockouts: dict[tuple[str, str], tuple[int, datetime | None]] = field(default_factory=dict)
 
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None, clock: Clock | None = None,
