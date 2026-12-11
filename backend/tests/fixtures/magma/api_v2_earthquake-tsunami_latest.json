@@ -1,0 +1,27 @@
+{
+    "success": true,
+    "data": {
+        "id": "425e2970-1de8-4678-aeaa-f272f1b3d69d",
+        "judul": "ANALISIS GEOLOGI KEJADIAN GEMPA BUMI DI 169 KM BARATLAUT TANIMBAR TANGGAL 2 November 2026",
+        "deskripsi": "Gempa bumi terjadi pada hari Senin, tanggal 02 November 2026, pukul 07:53:11 WIB. Berdasarkan data dari Badan Meteorologi, Klimatologi, dan Geofisika (BMKG), episenter gempa bumi terletak pada koordinat 7,08 LS – 130,07 BT, di Barat Laut Kepulauan Tanimbar, Prov. Maluku. Gempa bumi ini memiliki magnitudo M 5,5 dengan kedalaman hiposenter 130,0 km. Berdasarkan data dari USGS, episenter gempa bumi berada pada koordinat 6,9205 LS – 129,9514 BT dengan magnitudo M 5,1 pada kedalaman hiposenter 93,548 km. Berdasarkan data dari GFZ (GeoForschungsZentrum), episenter gempa bumi berada pada koordinat 7,23 LS – 129,922 BT dengan magnitudo M 5,22 pada kedalaman hiposenter 10,0 km.",
+        "rekomendasi": "1. Masyarakat diimbau untuk tetap tenang, mengikuti arahan serta informasi dari petugas BPBD setempat, dan tetap waspada dengan kejadian gempa bumi susulan. Jangan terpancing oleh isu yang tidak bertanggung jawab mengenai gempa bumi dan tsunami.\n2. Masyarakat diharapkan melakukan pemeriksaan mandiri terkait kondisi bangunan setelah terjadi gempa bumi.\n3. Masyarakat diimbau mengamati dan mematuhi rambu evakuasi.\n4. Masyarakat diimbau menjauhi daerah tebing yang berpotensi terjadi gerakan tanah, terutama saat terjadi hujan.\n5. Kejadian gempa bumi ini diperkirakan tidak diikuti oleh bahaya ikutan, seperti retakan tanah, penurunan lahan, likuefaksi dan longsoran.\n6. Bangunan di daerah rawan gempa bumi diharapkan dapat mengikuti kaidah bangunan tahan gempa, guna menghindari risiko kerusakan, serta dilengkapi dengan jalur evakuasi.\n ",
+        "date": "2026-11-02 07:53:11",
+        "local_datetime": "2026-11-02 07:53:11",
+        "time_zone": "WIB",
+        "magnitude": 5.5,
+        "kedalaman": 130.0,
+        "latitude": -7.08,
+        "longitude": 130.07,
+        "lokasi": "TANIMBAR",
+        "kota_terdekat": "169 km BaratLaut TANIMBAR",
+        "zone": "WIB",
+        "intensitas": null,
+        "berpotensi_tsunami": false,
+        "url": "https://vsi.esdm.go.id/data/api/v2/earthquake-tsunami/425e2970-1de8-4678-aeaa-f272f1b3d69d",
+        "thumbnail": "https://vsi.esdm.go.id/data/api/files/f4d5bea8-9705-4184-8256-b0d372f8c38b",
+        "share": {
+            "url": "https://magma.esdm.go.id/earthquake/event-study/425e2970-1de8-4678-aeaa-f272f1b3d69d/detail",
+            "description": "ANALISIS GEOLOGI KEJADIAN GEMPA BUMI DI 169 KM BARATLAUT TANIMBAR TANGGAL 2 November 2026"
+        }
+    }
+}

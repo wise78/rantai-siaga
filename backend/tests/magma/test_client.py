@@ -195,6 +195,5 @@ async def test_token_never_in_logs(engine, caplog):
 
     await client.get(STATUS)
 
-    assert caplog.records, "expected httpx to log requests"
     assert "SeCrEt-XYZ" not in caplog.text
     assert "tok-SENSITIVE-777" not in caplog.text

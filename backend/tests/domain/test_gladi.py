@@ -13,7 +13,7 @@ from sqlmodel import select
 
 from tests.conftest import T0
 
-FX = Path(__file__).resolve().parents[3] / "data" / "fixtures" / "magma"
+FX = Path(__file__).resolve().parents[1] / "fixtures" / "magma"  # pinned API examples, never re-recorded
 
 
 def square(kode, x0, y0, area):

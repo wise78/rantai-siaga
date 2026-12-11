@@ -1,0 +1,91 @@
+{
+    "data": [
+        {
+            "id": "fa0de4c1-f277-4a9f-9d0f-722688429466",
+            "judul": "Laporan Penyelidikan Gerakan Tanah di Kecamatan Talaga, Kabupaten Majalengka, Provinsi Jawa Barat",
+            "pelapor": "Syegi Lenarahmi Kunrat, S.Si., M.Sc.",
+            "local_datetime": "2026-04-18 03:09:00",
+            "updated_at": "2026-07-15 19:48:17",
+            "time_zone": "WIB",
+            "iso_datetime": "2026-04-18T03:09:00+07:00",
+            "latitude": -7.016005,
+            "longitude": 108.281668,
+            "provinsi": "JAWA BARAT",
+            "kabupaten_kota": "KABUPATEN MAJALENGKA",
+            "kecamatan": "TALAGA",
+            "kelurahan": "MARGAMUKTI",
+            "deskripsi": "Bersama ini kami sampaikan Laporan Penyelidikan Pasca Bencana Gerakan Tanah di Kecamatan Talaga, Kab. Majalengka, Provinsi Jawa Barat, berdasarkan surat nomor 500.10.3.8/7/BPBD/2026 dari Badan Penanggulangan Bencana Daerah Kabupaten Majalengka pada tanggal 28 Maret 2026 perihal Permohonan Penelitian…",
+            "kerentanan": null,
+            "rekomendasi": null,
+            "url": "https://vsi.esdm.go.id/data/api/v2/ground-movement/fa0de4c1-f277-4a9f-9d0f-722688429466",
+            "thumbnail": "https://vsi.esdm.go.id/data/api/files/acd21e7a-02f2-4a72-ae4f-da13213dfe4f",
+            "share": {
+                "url": "https://magma.esdm.go.id/landslide/investigation/fa0de4c1-f277-4a9f-9d0f-722688429466/detail",
+                "description": "Bersama ini kami sampaikan Laporan Penyelidikan Pasca Bencana Gerakan Tanah di Kecamatan Talaga, Kab. Majalengka, Provinsi Jawa Barat, berdasarkan surat nomor 500.10.3.8/7/BPBD/2026 dari Badan Penanggulangan Bencana Daerah Kabupaten Majalengka pada tanggal 28 Maret 2026 perihal Permohonan Penelitian…"
+            }
+        },
+        {
+            "id": "ac2b64c4-a4b1-4c16-82e9-68a15da5fa07",
+            "judul": "Laporan Penyelidikan Gerakan Tanah  di Kecamatan Bantarujeg, Kabupaten Majalengka, Provinsi Jawa Barat",
+            "pelapor": "Achmad Fathoni S.T.",
+            "local_datetime": "2026-04-17 23:58:00",
+            "updated_at": "2026-04-30 19:52:57",
+            "time_zone": "WIB",
+            "iso_datetime": "2026-04-17T23:58:00+07:00",
+            "latitude": null,
+            "longitude": null,
+            "provinsi": null,
+            "kabupaten_kota": null,
+            "kecamatan": null,
+            "kelurahan": null,
+            "deskripsi": "Bersama ini kami sampaikan Laporan Penyelidikan Pasca Bencana Gerakan Tanah di Kecamatan Bantarujeg, Kab. Majalengka, Provinsi Jawa Barat, berdasarkan surat nomor 500.10.3.8/7/BPBD/2026 dari Badan Penanggulangan Bencana Daerah Kabupaten Majalengka pada tanggal 28 Maret 2026 perihal Permohonan…",
+            "kerentanan": null,
+            "rekomendasi": null,
+            "url": "https://vsi.esdm.go.id/data/api/v2/ground-movement/ac2b64c4-a4b1-4c16-82e9-68a15da5fa07",
+            "thumbnail": "https://vsi.esdm.go.id/data/api/files/f6db9bcf-318c-464e-a371-a2889a140cdd",
+            "share": {
+                "url": "https://magma.esdm.go.id/landslide/investigation/ac2b64c4-a4b1-4c16-82e9-68a15da5fa07/detail",
+                "description": "Bersama ini kami sampaikan Laporan Penyelidikan Pasca Bencana Gerakan Tanah di Kecamatan Bantarujeg, Kab. Majalengka, Provinsi Jawa Barat, berdasarkan surat nomor 500.10.3.8/7/BPBD/2026 dari Badan Penanggulangan Bencana Daerah Kabupaten Majalengka pada tanggal 28 Maret 2026 perihal Permohonan…"
+            }
+        },
+        {
+            "id": "625dcee1-e567-45e1-836b-14dd066b211a",
+            "judul": "Laporan Penyelidikan Gerakan Tanah  di Kecamatan Malausma, Kabupaten Majalengka, Provinsi Jawa Barat",
+            "pelapor": "Syegi Lenarahmi Kunrat S.Si., M.Sc.",
+            "local_datetime": "2026-04-17 22:31:00",
+            "updated_at": "2026-04-17 23:16:07",
+            "time_zone": "WIB",
+            "iso_datetime": "2026-04-17T22:31:00+07:00",
+            "latitude": null,
+            "longitude": null,
+            "provinsi": null,
+            "kabupaten_kota": null,
+            "kecamatan": null,
+            "kelurahan": null,
+            "deskripsi": "Bersama ini kami sampaikan Laporan Penyelidikan Pasca Bencana Gerakan Tanah di Kecamatan Malausma, Kabupaten Majalengka, Provinsi Jawa Barat, berdasarkan surat nomor 500.10.3.8/7/BPBD/2026 dari Badan Penanggulangan Bencana Daerah Kabupaten Majalengka pada tanggal 28 Maret 2026 perihal Permohonan…",
+            "kerentanan": null,
+            "rekomendasi": null,
+            "url": "https://vsi.esdm.go.id/data/api/v2/ground-movement/625dcee1-e567-45e1-836b-14dd066b211a",
+            "thumbnail": "https://vsi.esdm.go.id/data/api/files/fa2744d3-76e8-450e-a180-2e86d6dc8a2d",
+            "share": {
+                "url": "https://magma.esdm.go.id/landslide/investigation/625dcee1-e567-45e1-836b-14dd066b211a/detail",
+                "description": "Bersama ini kami sampaikan Laporan Penyelidikan Pasca Bencana Gerakan Tanah di Kecamatan Malausma, Kabupaten Majalengka, Provinsi Jawa Barat, berdasarkan surat nomor 500.10.3.8/7/BPBD/2026 dari Badan Penanggulangan Bencana Daerah Kabupaten Majalengka pada tanggal 28 Maret 2026 perihal Permohonan…"
+            }
+        }
+    ],
+    "links": {
+        "first": "https://vsi.esdm.go.id/data/api/v2/ground-movement/filter?start_date=2026-01-01&end_date=2026-07-13&search=&province_id=&city_id=&page=1",
+        "last": "https://vsi.esdm.go.id/data/api/v2/ground-movement/filter?start_date=2026-01-01&end_date=2026-07-13&search=&province_id=&city_id=&page=2",
+        "prev": null,
+        "next": "https://vsi.esdm.go.id/data/api/v2/ground-movement/filter?start_date=2026-01-01&end_date=2026-07-13&search=&province_id=&city_id=&page=2"
+    },
+    "meta": {
+        "from": 1,
+        "path": "https://vsi.esdm.go.id/data/api/v2/ground-movement/filter",
+        "to": 15,
+        "total": 20,
+        "current_page": 1,
+        "last_page": 2,
+        "per_page": 15
+    }
+}

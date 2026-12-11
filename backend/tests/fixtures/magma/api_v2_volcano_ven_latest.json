@@ -1,0 +1,29 @@
+{
+    "success": true,
+    "data": {
+        "id": "1ab9e0cb-575f-490c-b082-2aa1954d4554",
+        "code_ga": "SMR",
+        "nama_gunung_api": "Semeru",
+        "latitude": -8.108,
+        "longitude": 112.92,
+        "elevation": 3676.0,
+        "local_date": "2026-12-05",
+        "local_time": "12:39",
+        "local_datetime": "2026-12-05 12:39:00",
+        "time_zone": "WIB",
+        "iso_datetime": "2026-12-05T05:39:00Z",
+        "foto": null,
+        "tingkat_aktivitas": "Level III (Siaga)",
+        "rekomendasi": "Rekomendasi\n1. Tidak melakukan aktivitas apapun di sektor tenggara di sepanjang Besuk Kobokan, sejauh 13 km dari puncak (pusat erupsi). Di luar jarak tersebut, masyarakat tidak melakukan aktivitas pada jarak 500 meter dari tepi sungai (sempadan sungai) di sepanjang Besuk Kobokan karena berpotensi terlanda perluasan awan panas hingga jarak 17 km dari puncak dan aliran lahar.\n2. Tidak beraktivitas dalam radius 5 Km dari kawah/puncak Gunung Api Semeru karena rawan terhadap bahaya lontaran batu (pijar).\n3. Mewaspadai potensi awan panas, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak Gunung Api Semeru, terutama sepanjang Besuk Kobokan, Besuk Bang, Besuk Kembar, dan Besuk Sat serta potensi lahar pada sungai-sungai kecil yang merupakan anak sungai dari Besuk Kobokan.",
+        "deskripsi": {
+            "visual": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Sabtu, 05 Desember 2026, pukul 12:39 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 17.0 mm dan durasi sementara +/- 82.0 detik.",
+            "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 17.0 mm dan durasi 82.0 detik."
+        },
+        "pelapor": "Agastya Rajendra",
+        "share": {
+            "url": "https://magma.esdm.go.id/volcano/eruption-notice/1ab9e0cb-575f-490c-b082-2aa1954d4554/detail",
+            "description": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Sabtu, 05 Desember 2026, pukul 12:39 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 17.0 mm dan durasi sementara +/- 82.0 detik.",
+            "photo": null
+        }
+    }
+}

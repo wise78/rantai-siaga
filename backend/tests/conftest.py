@@ -10,6 +10,15 @@ T0 = datetime(2026, 12, 11, 7, 0, tzinfo=UTC)
 ROLES = ["KADES", "RELAWAN", "NAKES", "TAKMIR"]
 
 
+@pytest.fixture(autouse=True)
+def _isolate_from_real_env(tmp_path, monkeypatch):
+    """Tests must never read the developer's real .env (credentials) or MAGMA_* variables."""
+    monkeypatch.chdir(tmp_path)
+    for key in ("MAGMA_MODE", "MAGMA_TOKEN", "MAGMA_APP_ID", "MAGMA_SECRET_KEY", "MAGMA_BASE_URL", "JWT_SECRET",
+                "SMS_GATEWAY_TOKEN", "DELIVERY_MODE", "NTFY_URL", "NTFY_PUBLISH_TOKEN", "DB_PATH"):
+        monkeypatch.delenv(key, raising=False)
+
+
 @pytest.fixture
 def db(tmp_path):
     engine = init_db(str(tmp_path / "t.db"))
