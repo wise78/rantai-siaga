@@ -1,0 +1,452 @@
+- id: gunungapi-2-KRB3-KADES
+  hazard: volcano
+  level: 2
+  zone: KRB3
+  role: KADES
+  judul: 'Waspada: siapkan desa'
+  aksi:
+  - Aktifkan posko dan grup komunikasi siaga desa
+  - 'Perbarui data warga rentan: lansia, difabel, ibu hamil, balita'
+  - Pastikan jalur evakuasi dan titik kumpul bebas hambatan
+  - Larang warga dan pendaki masuk area bahaya sesuai rekomendasi resmi
+  sms_ringkas: Aktifkan posko, data warga rentan, cek jalur evakuasi
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Renkon Erupsi Merapi Kab. Sleman
+    2020: prosedur per tingkat aktivitas'
+- id: gunungapi-2-KRB3-RELAWAN
+  hazard: volcano
+  level: 2
+  zone: KRB3
+  role: RELAWAN
+  judul: 'Waspada: cek jalur dan alat'
+  aksi:
+  - Cek jalur evakuasi dan titik kumpul bersama warga
+  - Siapkan HT/radio dan jadwal piket pemantauan
+  - Data warga rentan dan ternak yang perlu dibantu saat evakuasi
+  - Sampaikan rekomendasi resmi kepada warga
+  sms_ringkas: Cek jalur evakuasi, siapkan HT, data warga rentan
+  sumber_panduan: 'Renkon Erupsi Merapi Prov. Jawa Tengah 2020-2023: klaster evakuasi dan komunikasi; Kepmendesa 71/2021:
+    peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-2-KRB3-NAKES
+  hazard: volcano
+  level: 2
+  zone: KRB3
+  role: NAKES
+  judul: 'Waspada: siaga kesehatan'
+  aksi:
+  - Data warga rentan dan kebutuhan obat rutinnya
+  - Siapkan masker dan perlengkapan P3K
+  - Koordinasi siaga dengan puskesmas
+  sms_ringkas: Data warga rentan, siapkan masker dan P3K
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-2-KRB3-TAKMIR
+  hazard: volcano
+  level: 2
+  zone: KRB3
+  role: TAKMIR
+  judul: 'Waspada: pengumuman'
+  aksi:
+  - Umumkan status resmi lewat pengeras suara, ajak warga tenang
+  - Sampaikan hanya informasi resmi, jangan sebar kabar belum jelas
+  - Siapkan masjid sebagai tempat pengumuman darurat
+  sms_ringkas: Umumkan status resmi, ajak warga tenang
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-2-KRB2_1-KADES
+  hazard: volcano
+  level: 2
+  zone: KRB2_1
+  role: KADES
+  judul: 'Waspada: informasikan warga'
+  aksi:
+  - Sampaikan status resmi kepada warga
+  - Perbarui data warga rentan
+  - Cek jalur evakuasi dan titik kumpul
+  sms_ringkas: Sampaikan status resmi, perbarui data warga rentan
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-2-KRB2_1-RELAWAN
+  hazard: volcano
+  level: 2
+  zone: KRB2_1
+  role: RELAWAN
+  judul: 'Waspada: pantau'
+  aksi:
+  - Pantau informasi resmi dan grup siaga desa
+  - Cek jalur evakuasi dan titik kumpul
+  - Siapkan masker untuk kemungkinan hujan abu
+  sms_ringkas: Pantau info resmi, cek jalur evakuasi, siapkan masker
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Renkon Erupsi Merapi Prov. Jawa
+    Tengah 2020-2023: klaster evakuasi dan komunikasi'
+- id: gunungapi-2-KRB2_1-NAKES
+  hazard: volcano
+  level: 2
+  zone: KRB2_1
+  role: NAKES
+  judul: 'Waspada: siaga kesehatan'
+  aksi:
+  - Siapkan masker dan obat gangguan pernapasan
+  - Data warga rentan
+  - Koordinasi siaga dengan puskesmas
+  sms_ringkas: Siapkan masker dan obat ISPA, data warga rentan
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-2-KRB2_1-TAKMIR
+  hazard: volcano
+  level: 2
+  zone: KRB2_1
+  role: TAKMIR
+  judul: 'Waspada: pengumuman'
+  aksi:
+  - Umumkan status resmi dan ajak warga tenang
+  - Imbau warga hanya percaya informasi resmi
+  - Imbau warga menyiapkan masker
+  sms_ringkas: Umumkan status resmi, imbau siapkan masker
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-2-PENERIMA-KADES
+  hazard: volcano
+  level: 2
+  zone: PENERIMA
+  role: KADES
+  judul: 'Desa bersaudara: cek kesiapan'
+  aksi:
+  - Cek kesiapan tempat pengungsian desa
+  - Koordinasi dengan kepala desa asal (desa bersaudara)
+  - Data kapasitas tempat dan kebutuhan dasar
+  sms_ringkas: Cek tempat pengungsian, koordinasi desa asal
+  sumber_panduan: Program Desa Bersaudara (Paseso) Kab. Magelang
+- id: gunungapi-2-PENERIMA-RELAWAN
+  hazard: volcano
+  level: 2
+  zone: PENERIMA
+  role: RELAWAN
+  judul: 'Desa bersaudara: siapkan fasilitas'
+  aksi:
+  - Cek air bersih, MCK dan penerangan di tempat pengungsian
+  - Siapkan denah dan papan informasi pengungsi
+  - Koordinasi dengan relawan desa asal
+  sms_ringkas: Cek air, MCK, penerangan tempat pengungsian
+  sumber_panduan: 'Program Desa Bersaudara (Paseso) Kab. Magelang; Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-2-PENERIMA-NAKES
+  hazard: volcano
+  level: 2
+  zone: PENERIMA
+  role: NAKES
+  judul: 'Desa bersaudara: siapkan pos'
+  aksi:
+  - Siapkan pos kesehatan dan obat dasar
+  - Data fasilitas kesehatan terdekat
+  - Siapkan ruang khusus kelompok rentan
+  sms_ringkas: Siapkan pos kesehatan dan ruang kelompok rentan
+  sumber_panduan: 'Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-2-PENERIMA-TAKMIR
+  hazard: volcano
+  level: 2
+  zone: PENERIMA
+  role: TAKMIR
+  judul: 'Desa bersaudara: pengumuman'
+  aksi:
+  - Umumkan kesiapan desa menerima saudara dari desa asal
+  - Siapkan masjid untuk ibadah dan informasi pengungsi
+  - Ajak warga gotong royong menyiapkan bantuan
+  sms_ringkas: Umumkan kesiapan menerima saudara desa asal
+  sumber_panduan: Program Desa Bersaudara (Paseso) Kab. Magelang
+- id: gunungapi-3-KRB3-KADES
+  hazard: volcano
+  level: 3
+  zone: KRB3
+  role: KADES
+  judul: 'Siaga: evakuasi kelompok rentan'
+  aksi:
+  - Perintahkan evakuasi kelompok rentan dan ternak sesuai SOP Siaga
+  - Aktifkan posko 24 jam dan catat warga yang mengungsi
+  - Koordinasi tempat dan angkutan dengan desa bersaudara dan BPBD
+  - Larang aktivitas di area bahaya sesuai rekomendasi resmi
+  sms_ringkas: Evakuasi kel. rentan dan ternak, posko 24 jam
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas; Program Desa Bersaudara (Paseso)
+    Kab. Magelang'
+- id: gunungapi-3-KRB3-RELAWAN
+  hazard: volcano
+  level: 3
+  zone: KRB3
+  role: RELAWAN
+  judul: 'Siaga: evakuasi kelompok rentan'
+  aksi:
+  - 'Data dan evakuasi kelompok rentan: lansia, difabel, ibu hamil, balita'
+  - Bantu mengungsikan ternak ke lokasi yang disiapkan
+  - Jaga jalur evakuasi tetap lancar
+  - Siapkan evakuasi seluruh warga bila status naik
+  sms_ringkas: Data dan evakuasi kel. rentan dan ternak
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas'
+- id: gunungapi-3-KRB3-NAKES
+  hazard: volcano
+  level: 3
+  zone: KRB3
+  role: NAKES
+  judul: 'Siaga: dampingi warga rentan'
+  aksi:
+  - Dampingi evakuasi warga sakit, difabel dan ibu hamil
+  - Bawa obat rutin warga rentan
+  - Buka pos kesehatan di tempat pengungsian
+  sms_ringkas: Dampingi evakuasi warga sakit dan rentan
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas; Renkon Merapi Prov. DIY 2019: pengungsian
+    dan logistik'
+- id: gunungapi-3-KRB3-TAKMIR
+  hazard: volcano
+  level: 3
+  zone: KRB3
+  role: TAKMIR
+  judul: 'Siaga: umumkan evakuasi'
+  aksi:
+  - Umumkan evakuasi kelompok rentan dan ternak dengan tenang
+  - Ulangi pengumuman berkala sesuai informasi resmi
+  - Tunjukkan arah titik kumpul
+  sms_ringkas: Umumkan evakuasi kel. rentan dan ternak
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas; Kepmendesa 71/2021: peringatan dini,
+    jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-3-KRB2_1-KADES
+  hazard: volcano
+  level: 3
+  zone: KRB2_1
+  role: KADES
+  judul: 'Siaga: siapkan evakuasi'
+  aksi:
+  - Siapkan rencana evakuasi dan angkutan
+  - Data warga rentan yang siap diungsikan
+  - Pantau rekomendasi resmi dan hujan abu
+  sms_ringkas: Siapkan rencana evakuasi dan angkutan
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Renkon Erupsi Merapi Prov. Jawa
+    Tengah 2020-2023: klaster evakuasi dan komunikasi'
+- id: gunungapi-3-KRB2_1-RELAWAN
+  hazard: volcano
+  level: 3
+  zone: KRB2_1
+  role: RELAWAN
+  judul: 'Siaga: bantu warga bersiap'
+  aksi:
+  - Siapkan angkutan dan jalur evakuasi
+  - Bantu warga menyiapkan tas siaga
+  - Bagikan masker untuk hujan abu
+  sms_ringkas: Siapkan angkutan, tas siaga, masker
+  sumber_panduan: 'Renkon Erupsi Merapi Prov. Jawa Tengah 2020-2023: klaster evakuasi dan komunikasi; Kepmendesa 71/2021:
+    peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-3-KRB2_1-NAKES
+  hazard: volcano
+  level: 3
+  zone: KRB2_1
+  role: NAKES
+  judul: 'Siaga: kesehatan warga'
+  aksi:
+  - Siapkan masker dan obat gangguan pernapasan
+  - Pantau warga yang sesak napas
+  - Siapkan pendampingan warga rentan
+  sms_ringkas: Siapkan masker, pantau warga sesak napas
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-3-KRB2_1-TAKMIR
+  hazard: volcano
+  level: 3
+  zone: KRB2_1
+  role: TAKMIR
+  judul: 'Siaga: pengumuman'
+  aksi:
+  - Umumkan status resmi dan ajak siapkan tas siaga
+  - Imbau warga memakai masker saat hujan abu
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan status, ajak siapkan tas siaga
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-3-PENERIMA-KADES
+  hazard: volcano
+  level: 3
+  zone: PENERIMA
+  role: KADES
+  judul: 'Desa bersaudara: terima pengungsi'
+  aksi:
+  - Buka tempat pengungsian untuk desa bersaudara
+  - 'Catat pengungsi yang datang: nama, asal, kebutuhan'
+  - Koordinasi logistik dengan BPBD
+  sms_ringkas: Buka tempat pengungsian, catat pengungsi
+  sumber_panduan: 'Program Desa Bersaudara (Paseso) Kab. Magelang; Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-3-PENERIMA-RELAWAN
+  hazard: volcano
+  level: 3
+  zone: PENERIMA
+  role: RELAWAN
+  judul: 'Desa bersaudara: sambut pengungsi'
+  aksi:
+  - Sambut dan arahkan pengungsi ke tempatnya
+  - Siapkan kandang atau lahan untuk ternak pengungsi
+  - Atur air bersih, MCK dan penerangan
+  sms_ringkas: Sambut pengungsi, siapkan tempat ternak
+  sumber_panduan: 'Program Desa Bersaudara (Paseso) Kab. Magelang; Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat
+    aktivitas'
+- id: gunungapi-3-PENERIMA-NAKES
+  hazard: volcano
+  level: 3
+  zone: PENERIMA
+  role: NAKES
+  judul: 'Desa bersaudara: pos kesehatan'
+  aksi:
+  - Buka pos kesehatan untuk pengungsi
+  - Periksa kelompok rentan yang datang
+  - Catat kebutuhan obat rutin pengungsi
+  sms_ringkas: Buka pos kesehatan, periksa kel. rentan
+  sumber_panduan: 'Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-3-PENERIMA-TAKMIR
+  hazard: volcano
+  level: 3
+  zone: PENERIMA
+  role: TAKMIR
+  judul: 'Desa bersaudara: pengumuman'
+  aksi:
+  - Umumkan kedatangan saudara pengungsi dan ajak membantu
+  - Buka masjid untuk istirahat dan ibadah pengungsi
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan kedatangan pengungsi, ajak membantu
+  sumber_panduan: Program Desa Bersaudara (Paseso) Kab. Magelang
+- id: gunungapi-4-KRB3-KADES
+  hazard: volcano
+  level: 4
+  zone: KRB3
+  role: KADES
+  judul: 'Awas: evakuasi seluruh warga'
+  aksi:
+  - Perintahkan evakuasi seluruh warga dari area bahaya sekarang
+  - Pastikan tidak ada warga tertinggal, cek per dusun
+  - Catat semua warga di tempat pengungsian
+  - Koordinasi dapur umum dan logistik dengan BPBD
+  sms_ringkas: Evakuasi SELURUH warga sekarang, cek per dusun
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas; Renkon Merapi Prov. DIY 2019: pengungsian
+    dan logistik'
+- id: gunungapi-4-KRB3-RELAWAN
+  hazard: volcano
+  level: 4
+  zone: KRB3
+  role: RELAWAN
+  judul: 'Awas: evakuasi seluruh warga'
+  aksi:
+  - Evakuasi seluruh warga, utamakan kelompok rentan
+  - Sisir rumah per dusun, pastikan sudah kosong
+  - Jaga jalur evakuasi dan cegah warga kembali
+  - Bantu pendataan di tempat pengungsian
+  sms_ringkas: Evakuasi seluruh warga, sisir rumah per dusun
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas'
+- id: gunungapi-4-KRB3-NAKES
+  hazard: volcano
+  level: 4
+  zone: KRB3
+  role: NAKES
+  judul: 'Awas: kesehatan saat evakuasi'
+  aksi:
+  - Dampingi evakuasi warga sakit dan rentan
+  - Tangani luka dan gangguan napas di pengungsian
+  - Pastikan obat rutin warga tersedia
+  sms_ringkas: Dampingi evakuasi, tangani luka dan sesak napas
+  sumber_panduan: 'Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-4-KRB3-TAKMIR
+  hazard: volcano
+  level: 4
+  zone: KRB3
+  role: TAKMIR
+  judul: 'Awas: umumkan evakuasi'
+  aksi:
+  - Umumkan evakuasi seluruh warga sekarang
+  - Ulangi pengumuman sampai warga keluar area bahaya
+  - Sampaikan titik kumpul dan jalur evakuasi
+  sms_ringkas: Umumkan evakuasi seluruh warga sekarang
+  sumber_panduan: 'Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat aktivitas; Kepmendesa 71/2021: peringatan dini,
+    jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-4-KRB2_1-KADES
+  hazard: volcano
+  level: 4
+  zone: KRB2_1
+  role: KADES
+  judul: 'Awas: siaga penuh'
+  aksi:
+  - Siapkan evakuasi bila rekomendasi resmi meluas
+  - Data warga dan angkutan siaga
+  - Bantu desa tetangga yang mengungsi
+  sms_ringkas: Siaga penuh, siapkan evakuasi bila meluas
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Renkon Erupsi Merapi Prov. Jawa
+    Tengah 2020-2023: klaster evakuasi dan komunikasi'
+- id: gunungapi-4-KRB2_1-RELAWAN
+  hazard: volcano
+  level: 4
+  zone: KRB2_1
+  role: RELAWAN
+  judul: 'Awas: siaga penuh'
+  aksi:
+  - Siagakan angkutan dan jalur evakuasi
+  - Bagikan masker, lindungi sumber air dari abu
+  - Bantu arus pengungsi yang melewati desa
+  sms_ringkas: Siagakan angkutan, bagikan masker
+  sumber_panduan: 'Renkon Erupsi Merapi Prov. Jawa Tengah 2020-2023: klaster evakuasi dan komunikasi; Kepmendesa 71/2021:
+    peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-4-KRB2_1-NAKES
+  hazard: volcano
+  level: 4
+  zone: KRB2_1
+  role: NAKES
+  judul: 'Awas: kesehatan warga'
+  aksi:
+  - Siapkan pos kesehatan dan masker
+  - Pantau warga dengan gangguan napas
+  - Dampingi warga rentan
+  sms_ringkas: Siapkan pos kesehatan dan masker
+  sumber_panduan: 'Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-4-KRB2_1-TAKMIR
+  hazard: volcano
+  level: 4
+  zone: KRB2_1
+  role: TAKMIR
+  judul: 'Awas: pengumuman'
+  aksi:
+  - Umumkan status resmi dan imbau tetap siaga
+  - Imbau warga memakai masker dan menutup sumber air
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan status resmi, imbau pakai masker
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gunungapi-4-PENERIMA-KADES
+  hazard: volcano
+  level: 4
+  zone: PENERIMA
+  role: KADES
+  judul: 'Desa bersaudara: pengungsian penuh'
+  aksi:
+  - Buka seluruh tempat pengungsian dan catat pengungsi
+  - Aktifkan dapur umum bersama BPBD
+  - Laporkan jumlah dan kebutuhan pengungsi ke BPBD
+  sms_ringkas: Buka semua tempat pengungsian, dapur umum
+  sumber_panduan: 'Program Desa Bersaudara (Paseso) Kab. Magelang; Renkon Erupsi Merapi Kab. Sleman 2020: prosedur per tingkat
+    aktivitas'
+- id: gunungapi-4-PENERIMA-RELAWAN
+  hazard: volcano
+  level: 4
+  zone: PENERIMA
+  role: RELAWAN
+  judul: 'Desa bersaudara: kelola pengungsian'
+  aksi:
+  - Atur penempatan pengungsi per keluarga atau dusun
+  - Kelola dapur umum dan distribusi logistik
+  - Sediakan tempat untuk ternak pengungsi
+  sms_ringkas: Atur penempatan pengungsi, kelola dapur umum
+  sumber_panduan: 'Renkon Merapi Prov. DIY 2019: pengungsian dan logistik; Program Desa Bersaudara (Paseso) Kab. Magelang'
+- id: gunungapi-4-PENERIMA-NAKES
+  hazard: volcano
+  level: 4
+  zone: PENERIMA
+  role: NAKES
+  judul: 'Desa bersaudara: pos 24 jam'
+  aksi:
+  - Jaga pos kesehatan 24 jam di pengungsian
+  - Prioritaskan lansia, ibu hamil, balita dan difabel
+  - Pantau penyakit menular dan sanitasi
+  sms_ringkas: Pos kesehatan 24 jam, prioritaskan kel. rentan
+  sumber_panduan: 'Renkon Merapi Prov. DIY 2019: pengungsian dan logistik'
+- id: gunungapi-4-PENERIMA-TAKMIR
+  hazard: volcano
+  level: 4
+  zone: PENERIMA
+  role: TAKMIR
+  judul: 'Desa bersaudara: pengumuman'
+  aksi:
+  - Umumkan kebutuhan bantuan dan ajak warga gotong royong
+  - Buka masjid untuk pengungsi
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan kebutuhan bantuan, ajak gotong royong
+  sumber_panduan: Program Desa Bersaudara (Paseso) Kab. Magelang

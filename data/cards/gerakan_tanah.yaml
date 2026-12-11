@@ -1,0 +1,197 @@
+- id: gerakan-tanah-GT_LOKASI-KADES
+  hazard: ground_movement
+  level: null
+  zone: GT_LOKASI
+  role: KADES
+  judul: Tindak lanjut gerakan tanah
+  aksi:
+  - Baca rekomendasi resmi untuk lokasi kejadian
+  - Batasi akses ke area longsoran dan retakan
+  - Data rumah dan warga terdampak, laporkan ke BPBD
+  sms_ringkas: Ikuti rekomendasi resmi, batasi akses lokasi
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_LOKASI-RELAWAN
+  hazard: ground_movement
+  level: null
+  zone: GT_LOKASI
+  role: RELAWAN
+  judul: Tindak lanjut gerakan tanah
+  aksi:
+  - Pasang tanda bahaya di sekitar longsoran atau retakan
+  - Pantau retakan baru dan rembesan air
+  - Bantu warga terdampak pindah sementara
+  sms_ringkas: Pasang tanda bahaya, pantau retakan baru
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Peringatan dini gerakan tanah
+    bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_LOKASI-NAKES
+  hazard: ground_movement
+  level: null
+  zone: GT_LOKASI
+  role: NAKES
+  judul: Tindak lanjut gerakan tanah
+  aksi:
+  - Periksa kesehatan warga terdampak
+  - Siapkan pos kesehatan bila ada pengungsi
+  - Data warga rentan yang terdampak
+  sms_ringkas: Periksa warga terdampak, siapkan pos kesehatan
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_LOKASI-TAKMIR
+  hazard: ground_movement
+  level: null
+  zone: GT_LOKASI
+  role: TAKMIR
+  judul: Tindak lanjut gerakan tanah
+  aksi:
+  - Umumkan larangan mendekati lokasi longsor
+  - Ajak warga melapor bila ada retakan baru
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan larangan mendekati lokasi longsor
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_SEKITAR-KADES
+  hazard: ground_movement
+  level: null
+  zone: GT_SEKITAR
+  role: KADES
+  judul: Gerakan tanah di desa tetangga
+  aksi:
+  - Informasikan kejadian di desa tetangga kepada warga
+  - Periksa lereng dan tebing di desa sendiri
+  - Siapkan jalur dan titik kumpul evakuasi
+  sms_ringkas: Waspada, periksa lereng desa, siapkan jalur
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa; Peringatan dini gerakan tanah
+    bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_SEKITAR-RELAWAN
+  hazard: ground_movement
+  level: null
+  zone: GT_SEKITAR
+  role: RELAWAN
+  judul: Gerakan tanah di desa tetangga
+  aksi:
+  - Cek retakan tanah dan rembesan di lereng desa
+  - Pantau lereng saat hujan lebat
+  - Laporkan tanda gerakan tanah ke kepala desa
+  sms_ringkas: Cek retakan dan rembesan di lereng desa
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_SEKITAR-NAKES
+  hazard: ground_movement
+  level: null
+  zone: GT_SEKITAR
+  role: NAKES
+  judul: Gerakan tanah di desa tetangga
+  aksi:
+  - Siaga membantu desa tetangga
+  - Data warga rentan yang tinggal di lereng
+  - Siapkan perlengkapan P3K
+  sms_ringkas: Siaga bantu desa tetangga, siapkan P3K
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_SEKITAR-TAKMIR
+  hazard: ground_movement
+  level: null
+  zone: GT_SEKITAR
+  role: TAKMIR
+  judul: Gerakan tanah di desa tetangga
+  aksi:
+  - Umumkan kejadian dan ajak warga waspada
+  - Imbau warga menjauhi tebing saat hujan
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan kejadian, imbau jauhi tebing saat hujan
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_PRAKIRAAN-KADES
+  hazard: ground_movement
+  level: null
+  zone: GT_PRAKIRAAN
+  role: KADES
+  judul: Prakiraan gerakan tanah bulan ini
+  aksi:
+  - Sampaikan prakiraan gerakan tanah bulan ini kepada warga
+  - Susun jadwal ronda lereng selama musim hujan
+  - Pastikan jalur dan titik kumpul evakuasi siap
+  sms_ringkas: Sampaikan prakiraan, susun jadwal ronda lereng
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam); Kepmendesa 71/2021:
+    peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_PRAKIRAAN-RELAWAN
+  hazard: ground_movement
+  level: null
+  zone: GT_PRAKIRAAN
+  role: RELAWAN
+  judul: Prakiraan gerakan tanah bulan ini
+  aksi:
+  - Ronda lereng bila hujan turun lebih dari 2 jam
+  - Cek retakan, rembesan, pohon atau tiang miring
+  - Siapkan alat dan jalur evakuasi
+  sms_ringkas: Ronda lereng bila hujan > 2 jam
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_PRAKIRAAN-NAKES
+  hazard: ground_movement
+  level: null
+  zone: GT_PRAKIRAAN
+  role: NAKES
+  judul: Prakiraan gerakan tanah bulan ini
+  aksi:
+  - Data warga rentan yang tinggal di lereng
+  - Siapkan perlengkapan P3K
+  - Koordinasi siaga dengan puskesmas
+  sms_ringkas: Data warga rentan di lereng, siapkan P3K
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_PRAKIRAAN-TAKMIR
+  hazard: ground_movement
+  level: null
+  zone: GT_PRAKIRAAN
+  role: TAKMIR
+  judul: Prakiraan gerakan tanah bulan ini
+  aksi:
+  - Umumkan prakiraan dan imbau waspada saat hujan
+  - Imbau warga melapor bila melihat retakan
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan prakiraan, imbau waspada saat hujan
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_HUJAN-KADES
+  hazard: ground_movement
+  level: null
+  zone: GT_HUJAN
+  role: KADES
+  judul: Hujan lebat di zona rawan
+  aksi:
+  - 'Aktifkan siaga: hujan lebat di zona prakiraan tinggi'
+  - Siapkan evakuasi warga di lereng dan bawah tebing
+  - Pantau laporan relawan setiap saat
+  sms_ringkas: 'Siaga: hujan lebat, siapkan evakuasi lereng'
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam); Kepmendesa 71/2021:
+    peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_HUJAN-RELAWAN
+  hazard: ground_movement
+  level: null
+  zone: GT_HUJAN
+  role: RELAWAN
+  judul: Hujan lebat di zona rawan
+  aksi:
+  - Ronda lereng sekarang, cek retakan dan rembesan
+  - Ungsikan warga di bawah tebing bila ada tanda bahaya
+  - Jauhkan warga dari tebing dan aliran sungai
+  sms_ringkas: Ronda lereng sekarang, cek retakan
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam)'
+- id: gerakan-tanah-GT_HUJAN-NAKES
+  hazard: ground_movement
+  level: null
+  zone: GT_HUJAN
+  role: NAKES
+  judul: Hujan lebat di zona rawan
+  aksi:
+  - Siagakan pos kesehatan
+  - Dampingi evakuasi warga rentan
+  - Siapkan perlengkapan P3K
+  sms_ringkas: Siagakan pos kesehatan dan P3K
+  sumber_panduan: 'Kepmendesa 71/2021: peringatan dini, jalur dan titik kumpul evakuasi desa'
+- id: gerakan-tanah-GT_HUJAN-TAKMIR
+  hazard: ground_movement
+  level: null
+  zone: GT_HUJAN
+  role: TAKMIR
+  judul: Hujan lebat di zona rawan
+  aksi:
+  - Umumkan hujan lebat dan imbau menjauhi tebing
+  - Ajak warga di lereng bersiap mengungsi
+  - Sampaikan hanya informasi resmi
+  sms_ringkas: Umumkan hujan lebat, imbau jauhi tebing
+  sumber_panduan: 'Peringatan dini gerakan tanah bulanan PVMBG (saran baku: ronda saat hujan > 2 jam); Kepmendesa 71/2021:
+    peringatan dini, jalur dan titik kumpul evakuasi desa'
