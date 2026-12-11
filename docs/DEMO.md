@@ -6,6 +6,8 @@
    grup WhatsApp). "Peringatan terkirim belum tentu sampai, dan belum tentu ditindaklanjuti."
 2. **0:20–0:40 Data resmi.** Halaman publik: status Merapi dan Slamet dari MAGMA lengkap dengan sumber, waktu dan
    keterangan bukan kanal resmi; arti tingkat aktivitas; prakiraan gerakan tanah Banyumas bulan ini (147 desa Tinggi).
+   Lalu sebagai warga di HP: **Cek desa Anda** → ketik "Kepuharjo" → KRB III Merapi, status resmi, rekomendasi asli,
+   desa bersaudara. Satu tautan `/?desa=…` bisa dibagikan ke grup warga.
 3. **0:40–1:20 Gladi Merapi.** BPBD memulai latihan; 101 desa di KRB Merapi menyala kuning. Di HP (bingkai perangkat),
    relawan desa menerima kartu: status resmi, rekomendasi PVMBG teks asli, panduan lokal. Tekan "Diterima" → desa
    berubah hijau di dashboard secara langsung.
@@ -15,7 +17,7 @@
 5. **1:50–2:15 Banyumas.** Gladi hujan lebat: peringatan BMKG nyata (Kec. Cilongok) + prakiraan MAGMA → kartu "ronda
    lereng". Satu desa membalas "9" → masuk antrean "Butuh bantuan".
 6. **2:15–2:40 Metrik dan laporan.** Persentase desa yang menerima, median waktu konfirmasi, laporan pasca-kejadian
-   yang bisa dicetak. "Untuk pertama kalinya keterlambatan di tingkat desa terukur."
+   (satu baris per desa: kartu terkirim, konfirmasi pertama, status) yang bisa dicetak. "Untuk pertama kalinya keterlambatan di tingkat desa terukur."
 7. **2:40–3:00 Andal dan patuh.** HTTPS, open source, pemindaian keamanan bersih, bukan kanal resmi PVMBG.
 
 Rekam dengan Playwright (`video: "on"`) di URL daring; gunakan bingkai perangkat untuk tampilan HP.
