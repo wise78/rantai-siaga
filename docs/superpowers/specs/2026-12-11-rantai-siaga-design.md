@@ -207,6 +207,19 @@ Budget: about 816 `/api/v2` requests per day (16% of 5,000), with a peak of 7 pe
    - The UI says: "Zona tertinggi dari 5 titik sampel layanan Geohazard Location Awareness MAGMA, diambil <tanggal>".
    - Measured evidence: the Kepuharjo centroid is KRB III, and a point ±2 km south of it is KRB II.
    - Results are saved to `data/profiles/*.json` so judges can run offline. They can be refreshed by rerunning the script.
+   - **Monthly landslide forecast (WMS, added 11 Dec after the committee sent the layer list):**
+     - Source: `GetFeatureInfo` on the public WMS `https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms`, layer **`pmbgi:prakiraan_{YYYY}_{M}`** (month without leading zero; e.g. `pmbgi:prakiraan_2026_12`).
+     - Request: version 1.1.1, EPSG:3857, bbox = the zoom-14 tile containing the point, `info_format=application/json`.
+     - The property **`zona_perki`** (e.g. `"Tinggi"`) is the official forecast class. Verified live on 11 Dec: a Banyumas point gave `zona_perki: "Tinggi"`.
+     - Per village we store `gm_forecast = {month: "2026-12", zona_perki_max, fetched_at}` from **3 sample points** (representative point + 2 interior points).
+     - Refreshed once per month by the worker job `gm_forecast` (≈1,000 GetFeatureInfo calls/month at ≤ 3/s). This is not tile pulling, and is within the committee's "cache, don't pull in bulk" guidance.
+   - **Committee WMS guidance (WhatsApp, 11 Dec):**
+     - The WMS is public, with no token, and may be called directly from Leaflet.
+     - GetMap, GetFeatureInfo and GetLegendGraphic are enabled; GetCapabilities returns 403.
+     - Layer names must include the workspace.
+     - Don't pull tiles in bulk. Cache.
+     - Stored data must carry "MAGMA Indonesia, PVMBG" plus the update time and must not be shown as current once stale.
+   - **Layers in workspace `pmbgi`:** `KRB_GA_2023_KSP`, `ga_rek` (volcano recommendation zones), `zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `peta_potensi_tsunami_indonesia`, `prakiraan_{year}_{month}`. `ga_rek` returned no feature at two test points near Merapi, so it is a **display layer only**, never used for targeting.
 3. **Sister villages (Desa Bersaudara)** go in `data/desa/bersaudara.yaml`.
    - Source: public Pemkab Magelang/Klaten/Boyolali documents, with a URL per pair.
    - Only pairs with a source are included. If there aren't enough, the feature stays P1 with a few pairs that have sources.
@@ -217,13 +230,14 @@ Budget: about 816 `/api/v2` requests per day (16% of 5,000), with a peak of 7 pe
 |---|---|---|
 | Level change of a watched volcano V (MER/SLA; status-date, verified §6.1) | Every village with `krb[V] ≥ 1` (KRB III/II/I) | `KRB3` / `KRB2` / `KRB1` |
 | VEN for volcano V (CAP feed → ven/:id) | Villages with `krb[V] ≥ 2` | `KRB3` / `KRB2` |
-| **BMKG nowcast (P1):** heavy-rain / extreme-weather warning whose area covers a Banyumas kecamatan | Villages in that kecamatan with `gm_max` ∈ {Tinggi, Menengah} | `GT_HUJAN`: card "Ronda lereng, siapkan evakuasi". Shows the original BMKG warning text + "Sumber: BMKG" attribution and the MAGMA vulnerability zone (with its MAGMA attribution) side by side. This is **not** a PVMBG landslide forecast; the UI says so |
+| **Monthly landslide forecast (P0, MAGMA WMS):** a new month's `prakiraan` fetched, or Gladi/activation | Banyumas villages with `zona_perki_max` ∈ {Tinggi, Menengah} | `GT_PRAKIRAAN`: monthly preparedness card. Shows the official class verbatim ("Prakiraan gerakan tanah Desember 2026: Tinggi") + MAGMA attribution + month. Actions follow PVMBG's standard advice (watch slopes, patrol when rain lasts > 2 hours, prepare evacuation routes) |
+| **BMKG nowcast (P1):** heavy-rain / extreme-weather warning whose area covers a Banyumas kecamatan | Villages in that kecamatan whose **current monthly forecast** is Tinggi/Menengah (fallback: static `gm_max` if the forecast is missing) | `GT_HUJAN`: card "Ronda lereng, siapkan evakuasi". Shows the original BMKG warning text + "Sumber: BMKG" attribution and the MAGMA vulnerability zone (with its MAGMA attribution) side by side. This is **not** a PVMBG landslide forecast; the UI says so |
 | Sister village of a targeted `KRB3` village | Its host village | `PENERIMA` |
 | Ground-movement response with a point inside a demo-area village polygon | The village containing the point + villages sharing a border | `GT_LOKASI` / `GT_SEKITAR` |
 | PVMBG earthquake analysis, epicentre ≤ 100 km from the demo area and M ≥ 5.0 | Demo-area villages with `eq_class` ≥ Menengah | `GEMPA` (P1) |
 | Activation / "Status saat ini" | When a village joins the network or when Gladi starts: a standing card for the current official level | As above |
 
-- **Ground-movement responses are follow-up, not early warning.** MAGMA responses are investigation reports published days to months after the event, so `GT_LOKASI`/`GT_SEKITAR` cards are framed as "Tindak lanjut rekomendasi PVMBG" (relocation, slope monitoring, etc.). They are not "terkini" if the event is more than 24 hours old. **Early warning for Banyumas** comes from the BMKG trigger (`GT_HUJAN`) combined with MAGMA vulnerability zones.
+- **Ground-movement responses are follow-up, not early warning.** MAGMA responses are investigation reports published days to months after the event, so `GT_LOKASI`/`GT_SEKITAR` cards are framed as "Tindak lanjut rekomendasi PVMBG" (relocation, slope monitoring, etc.). They are not "terkini" if the event is more than 24 hours old. **Early warning for Banyumas** comes from the **official MAGMA monthly forecast** (`GT_PRAKIRAAN`, P0). The BMKG heavy-rain trigger (`GT_HUJAN`, P1) sharpens it into "act now" for villages with a Tinggi/Menengah forecast.
 - **Slamet scope:** only demo-area villages (all of Banyumas) inside Slamet's KRB, taken from the `krb` profile. Other kabupaten around Slamet are out of scope.
 - These rules decide **who gets a card**. They never change or predict a status.
 - The cards show *why the village was chosen* (e.g. "Desa Anda memiliki wilayah di KRB III").
@@ -234,7 +248,7 @@ Budget: about 816 `/api/v2` requests per day (16% of 5,000), with a peak of 7 pe
 - **Template keys are condensed** so card content doesn't become the critical path. *My call.*
   - Volcano: level II/III/IV × zone {`KRB3`, `KRB2_1` (KRB II and I merged), `PENERIMA`} × 4 roles = 36 cards. Level I sends no card (info only).
   - VEN reuses the card for the current level, with an "Erupsi terjadi <time>" header.
-  - Ground movement: 2 zones × 4 roles = 8 cards, plus `GT_HUJAN` (BMKG, P1) × 4 roles = 4. **Total ±48 cards.**
+  - Ground movement: 2 zones × 4 roles = 8 cards, plus `GT_PRAKIRAAN` (MAGMA forecast, P0) × 4 roles = 4, plus `GT_HUJAN` (BMKG, P1) × 4 roles = 4. **Total ±52 cards.**
   - Templates are generic per volcano (the volcano name comes from the data), so they also work for any other volcano that gets enabled.
   - Sources: Renkon Erupsi Merapi Sleman 2020, Renkon Merapi Prov. DIY 2019, Renkon Merapi Jateng 2020–2023, Kepmendesa 71/2021, and PVMBG's standard ground-movement recommendations.
 - **Ground-movement event with `rekomendasi: null`:** the card says "PVMBG belum menerbitkan rekomendasi untuk kejadian ini" and links to the report. We never write a recommendation in PVMBG's name. *My call.*
@@ -314,7 +328,7 @@ Every contact on the demo instance is synthetic.
   - "Masuk BPBD" link.
   - About & licences page.
 - **`/bpbd` (login):**
-  - **Map:** Leaflet + OSM; village polygons coloured by status. MAGMA WMS layers once the names arrive (P2).
+  - **Map:** Leaflet + OSM; village polygons coloured by status. MAGMA WMS overlays loaded straight from Leaflet (P1): `pmbgi:KRB_GA_2023_KSP`, `pmbgi:prakiraan_{current month}`, `pmbgi:zkgt_indonesia`, `pmbgi:ga_rek`. Each has a GetLegendGraphic legend and the attribution "Peta: MAGMA Indonesia, PVMBG · bulan/tahun". The browser cache is respected (max-age 3600), and no tiles are prefetched.
   - **Live board (SSE):** active events, KPIs, a "Telepon sekarang" queue, and a help-request queue.
   - **Village panel:** roles, statuses, timestamps, delivery history, the card that was sent.
   - **Gladi:** choose a scenario → start/stop → report.
@@ -468,7 +482,7 @@ Every contact on the demo instance is synthetic.
 
 **P0: must work (end of 12 Dec)**
 1. MAGMA client (guard, limiter, live/replay), pollers, snapshots, events, consistency check.
-2. Prepared village data + `my-location` profiles (Merapi ≤ 20 km + Banyumas).
+2. Prepared village data + `my-location` profiles (Merapi ≤ 20 km + Banyumas) + **monthly landslide forecast per village (WMS `prakiraan`) → `GT_PRAKIRAAN` cards for Banyumas**.
 3. Targeting volcano + ground movement; card templates for Merapi I–IV × KRB1–3 × 4 roles, and ground-movement location/surroundings × 4 roles.
 4. Staff PWA: inbox, card, buttons 1/2/3/9, offline.
 5. SMS simulator + parser.
@@ -491,7 +505,7 @@ Every contact on the demo instance is synthetic.
 **P2: if time allows**
 - espeak-ng audio
 - real SMS gateway via Termux
-- MAGMA WMS layers / monthly landslide forecast
+- (moved up: the monthly landslide forecast is now P0, WMS overlays P1)
 - Recharts timeline
 - vulnerable-group checks per person
 
@@ -578,7 +592,7 @@ Recording: Playwright (script) + a device frame for the phone shots. Narrated by
 | Login collision or token invalid | Single login + `MAGMA_TOKEN` copied over; persisted guard; replay mode for development |
 | No Banyumas ground-movement record in MAGMA | Use a real record from a neighbouring kabupaten at its original location (§10) |
 | Azure email verification fails or is slow | Laptop + tunnel fallback for demo and recording; app runs locally |
-| WMS layer names don't arrive | P2; the app doesn't depend on them |
+| WMS GetFeatureInfo returns nothing at some points, or the next month's `prakiraan` layer isn't published yet | Keep the last month's value labelled with its month (staleness rule). A missing value means "tidak ada data prakiraan", never a guess |
 | BMKG CAP area format doesn't match kecamatan names, or no warnings while we build | Match by area description + polygon if present. Feature is P1 and can be dropped. Never fake a warning |
 | Time runs out | Strict P0 list; P1/P2 can be dropped without breaking the demo |
 | Operator blocks bulk SMS | Real SMS is P2; the simulator is the main channel in the demo |
