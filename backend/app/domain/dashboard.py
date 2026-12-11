@@ -228,12 +228,14 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
     fetched = "Data rekaman diputar ulang untuk latihan" if event.drill_run_id else "MAGMA diambil oleh Rantai Siaga"
     timeline.append({"at": iso(event.fetched_at), "what": f"{fetched}: {event.title}"})
     alerts = session.exec(select(Alert).where(Alert.event_id == event_id)).all()
-    ack_times, reached = [], 0
+    ack_times, reached, demo_held = [], 0, 0
     for alert in alerts:
         desa = session.get(Desa, alert.kode_desa)
         name = desa.nama if desa else alert.kode_desa
         timeline.append({"at": iso(alert.created_at), "what": f"Desa {name} ditetapkan ({alert.zone})"})
         deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
+        if deliveries and all(d.state == "SIAP_KIRIM_DEMO" for d in deliveries):
+            demo_held += 1  # demo mode: nothing was sent, so it cannot count as unreached
         for d in deliveries:
             for log in session.exec(select(DeliveryLog).where(DeliveryLog.delivery_id == d.id)).all():
                 label = {"TERKIRIM": "kartu terkirim", "DITERIMA": "Diterima", "DIKERJAKAN": "Sedang dikerjakan",
@@ -244,7 +246,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
             ack_times.append(seconds)
             reached += 1
     timeline.sort(key=lambda t: t["at"] or "")
-    villages = len(alerts)
+    villages = len(alerts) - demo_held
     return {
         "event": {"id": event.id, "title": event.title, "status_text": event.status_text, "kind": event.kind,
                   "is_drill": bool(event.drill_run_id), "attribution": event_attribution(event)},
@@ -253,7 +255,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
             "p90_ack_s": round(sorted(ack_times)[max(0, int(len(ack_times) * 0.9) - 1)]) if ack_times else None,
             "escalations": sum(a.escalation_level for a in alerts),
-            "unreachable": sum(1 for a in alerts if a.tidak_terjangkau),
+            "unreachable": sum(1 for a in alerts if a.tidak_terjangkau), "demo_held": demo_held,
         },
         "timeline": timeline[:500],
     }

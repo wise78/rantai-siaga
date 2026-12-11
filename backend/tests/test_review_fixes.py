@@ -222,3 +222,14 @@ def test_ntfy_published_only_after_dispatch_commit(db, village, merapi_event, ca
 
     dispatch_outbox(db, T0, cards, ntfy=Probe())
     assert seen and set(seen) == {"TERKIRIM"}
+
+
+# --- re-graded minor: report reach in demo mode -----------------------------------------------
+def test_report_excludes_demo_held_villages_from_reach(db, village, merapi_event, cards):
+    from app.domain.dashboard import event_report
+
+    create_alerts_and_deliveries(db, merapi_event, TARGET, cards, T0, "demo")  # real event, nothing sent
+    db.commit()
+    metrics = event_report(db, merapi_event.id)["metrics"]
+    assert metrics["villages"] == 0
+    assert metrics["demo_held"] == 1
