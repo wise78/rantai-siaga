@@ -60,6 +60,11 @@ export function PublicHome() {
           <div className="space-y-4">
             {error && <p className="rounded-lg bg-surface p-4 text-sm">Status tidak dapat dimuat: {error}</p>}
             {!data && !error && <p className="text-muted">Memuat status resmi…</p>}
+            {data && data.volcanoes.length === 0 && (
+              <p className="rounded-xl border border-line bg-surface p-5 text-muted">
+                Status resmi belum diambil dari MAGMA. Halaman ini akan menampilkannya setelah pembaruan berikutnya.
+              </p>
+            )}
             {data?.volcanoes.map((v) => (
               <article key={v.code} className="rounded-xl border border-line bg-surface p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
