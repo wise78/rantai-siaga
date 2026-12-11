@@ -1,0 +1,8 @@
+.env
+*.db
+*.db-*
+data/fixtures/private/
+node_modules/
+.venv/
+__pycache__/
+dist/
