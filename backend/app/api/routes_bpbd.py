@@ -3,6 +3,7 @@ from sqlmodel import Session
 
 from app.api.security import csrf_guard, get_db, mask_phone, require_drill_access, require_roles
 from app.domain.dashboard import desa_detail, event_report, health, overview
+from app.domain.report import village_summary
 from app.models import AdminUser, AuditLog, Contact, HazardEvent
 
 router = APIRouter(prefix="/api/bpbd")
@@ -32,13 +33,15 @@ def get_desa(kode: str, request: Request, db: Session = Depends(get_db), user: A
 
 
 @router.get("/report/{event_id}")
-def get_report(event_id: int, db: Session = Depends(get_db), user: AdminUser = Depends(viewer)) -> dict:
+def get_report(event_id: int, request: Request, db: Session = Depends(get_db),
+               user: AdminUser = Depends(viewer)) -> dict:
     event = db.get(HazardEvent, event_id)
     if event is not None:
         require_drill_access(db, user, event.drill_run_id or 0)
     report = event_report(db, event_id)
     if report is None:
         raise HTTPException(404, "Kejadian tidak ditemukan")
+    report["villages"] = village_summary(db, event_id, request.app.state.ctx.clock.now())
     return report
 
 
