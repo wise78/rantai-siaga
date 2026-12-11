@@ -34,6 +34,15 @@ def iso(value: datetime | None) -> str | None:
     return as_utc(value).isoformat() if value else None
 
 
+def event_attribution(event: HazardEvent) -> str:
+    """Rule 8.1 text for one event; drill events say their time is a replay, BMKG warnings name BMKG."""
+    replayed = bool(event.drill_run_id)
+    if event.kind == "BMKG_RAIN":
+        return (f"{attribution_bmkg(event.published_at or event.fetched_at)} · Zona prakiraan gerakan tanah: "
+                f"{attribution_long(None, event.fetched_at, replayed=replayed)}")
+    return attribution_long(event.published_at, event.fetched_at, replayed=replayed)
+
+
 def event_view(event: HazardEvent, now: datetime) -> dict[str, Any]:
     return {
         "id": event.id, "kind": event.kind, "title": event.title, "status_text": event.status_text,
@@ -41,7 +50,7 @@ def event_view(event: HazardEvent, now: datetime) -> dict[str, Any]:
         "fetched_at": iso(event.fetched_at), "url": event.url, "volcano_code": event.volcano_code,
         "is_drill": bool(event.drill_run_id), "drill_run_id": event.drill_run_id,
         "stale": is_stale("event", event.published_at or event.fetched_at, now) and not event.drill_run_id,
-        "extra": json.loads(event.extra or "{}"),
+        "extra": json.loads(event.extra or "{}"), "attribution": event_attribution(event),
     }
 
 
@@ -152,6 +161,8 @@ def public_status(session: Session, settings: Settings, engine: Engine, now: dat
             "since": row.since, "fetched_at": iso(row.fetched_at),
             "stale": replay or is_stale("status", row.fetched_at, now),
             "consistency_hold": row.consistency_hold, "rekomendasi": row.rekomendasi,
+            "rekomendasi_stale": bool(row.rekomendasi) and (
+                replay or row.var_published_at is None or is_stale("var", row.var_published_at, now, row.level)),
             "var_published_at": iso(row.var_published_at),
             "attribution": attribution_long(row.var_published_at, row.fetched_at, tz),
         })
@@ -195,10 +206,7 @@ def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardL
             "event": event_view(event, now),
             "card": {"id": card.id, "judul": card.judul, "aksi": list(card.aksi),
                      "sumber_panduan": card.sumber_panduan} if card else None,
-            "attribution": (
-                f"{attribution_bmkg(event.published_at or event.fetched_at)} · Zona prakiraan gerakan tanah: "
-                f"{attribution_long(None, event.fetched_at)}" if event.kind == "BMKG_RAIN"
-                else attribution_long(event.published_at, event.fetched_at)),
+            "attribution": event_attribution(event),
         })
     return {
         "contact": {"id": contact.id, "nama": contact.nama, "role": contact.role, "is_simulated": contact.is_simulated},
@@ -217,7 +225,8 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
     timeline: list[dict[str, Any]] = []
     if event.published_at:
         timeline.append({"at": iso(event.published_at), "what": f"MAGMA/BMKG menerbitkan: {event.title}"})
-    timeline.append({"at": iso(event.fetched_at), "what": f"MAGMA diambil oleh Rantai Siaga: {event.title}"})
+    fetched = "Data rekaman diputar ulang untuk latihan" if event.drill_run_id else "MAGMA diambil oleh Rantai Siaga"
+    timeline.append({"at": iso(event.fetched_at), "what": f"{fetched}: {event.title}"})
     alerts = session.exec(select(Alert).where(Alert.event_id == event_id)).all()
     ack_times, reached = [], 0
     for alert in alerts:
@@ -238,7 +247,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
     villages = len(alerts)
     return {
         "event": {"id": event.id, "title": event.title, "status_text": event.status_text, "kind": event.kind,
-                  "is_drill": bool(event.drill_run_id), "attribution": attribution_long(event.published_at, event.fetched_at)},
+                  "is_drill": bool(event.drill_run_id), "attribution": event_attribution(event)},
         "metrics": {
             "villages": villages, "reached_pct": round(100 * reached / villages) if villages else 0,
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,

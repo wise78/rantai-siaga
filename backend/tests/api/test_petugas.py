@@ -69,6 +69,7 @@ def test_admin_can_revoke_contact(env):
 def test_petugas_toa_script_for_own_delivery(env):
     delivery = env["client"].get("/api/petugas/me", headers=hdr()).json()["deliveries"][0]
     resp = env["client"].get(f"/api/petugas/deliveries/{delivery['id']}/toa", headers=hdr())
-    assert resp.status_code == 200 and resp.json()["text"].startswith("Perhatian, perhatian.")
+    text = resp.json()["text"]  # env event is a drill: the script opens with the LATIHAN line
+    assert resp.status_code == 200 and text.startswith("LATIHAN") and "Perhatian, perhatian." in text
     other = env["client"].get("/api/petugas/me", headers=hdr("RELAWAN")).json()["deliveries"][0]["id"]
     assert env["client"].get(f"/api/petugas/deliveries/{other}/toa", headers=hdr()).status_code == 404

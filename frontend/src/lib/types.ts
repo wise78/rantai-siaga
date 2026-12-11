@@ -8,6 +8,8 @@ export type Volcano = {
   stale: boolean
   consistency_hold: boolean
   rekomendasi: string | null
+  rekomendasi_stale: boolean
+  var_published_at: string | null
   attribution: string
 }
 
@@ -44,6 +46,7 @@ export type EventView = {
   fetched_at: string
   is_drill: boolean
   stale: boolean
+  attribution: string
 }
 
 export type Overview = {

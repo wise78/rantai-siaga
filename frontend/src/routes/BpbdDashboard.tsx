@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { DesaMap } from '../components/DesaMap'
 import { DrillBanner } from '../components/DrillBanner'
+import { StaleBadge } from '../components/StaleBadge'
+import { SumberMagma } from '../components/SumberMagma'
 import { VillageDrawer } from '../components/VillageDrawer'
 import { ApiError, apiGet, apiPost } from '../lib/api'
 import { subscribe } from '../lib/sse'
@@ -214,11 +216,15 @@ export function BpbdDashboard() {
           {tab === 'desa' && overview && overview.events.length > 0 && (
             <section className="rounded-xl border border-line bg-surface p-4">
               <h2 className="font-bold">Kejadian</h2>
-              <ul className="mt-2 space-y-1 text-sm">
+              <ul className="mt-2 divide-y divide-line text-sm" data-testid="event-list">
                 {overview.events.slice(0, 6).map((e) => (
-                  <li key={e.id} className="flex justify-between gap-3">
-                    <span>{e.title}</span>
-                    <Link to={`/bpbd/laporan/${e.id}`} className="shrink-0 font-semibold text-primary underline">Laporan</Link>
+                  <li key={e.id} className="py-2">
+                    <div className="flex justify-between gap-3">
+                      <span>{e.title}</span>
+                      <Link to={`/bpbd/laporan/${e.id}`} className="shrink-0 font-semibold text-primary underline">Laporan</Link>
+                    </div>
+                    <StaleBadge stale={e.stale} fetchedAt={e.fetched_at} />
+                    <SumberMagma text={e.attribution} className="mt-1" />
                   </li>
                 ))}
               </ul>

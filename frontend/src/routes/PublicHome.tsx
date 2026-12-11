@@ -6,12 +6,14 @@ import { StaleBadge } from '../components/StaleBadge'
 import { StatusLevel } from '../components/StatusLevel'
 import { SumberMagma } from '../components/SumberMagma'
 import { apiGet } from '../lib/api'
+import { formatLocal } from '../lib/time'
 import type { PublicStatus } from '../lib/types'
 
 const ZONA_ORDER = ['Tinggi', 'Menengah', 'Rendah', 'Sangat Rendah', 'Tidak ada data']
 const ZONA_COLOR: Record<string, string> = {
   Tinggi: 'bg-st-merah', Menengah: 'bg-st-kuning', Rendah: 'bg-st-hijau', 'Sangat Rendah': 'bg-level-1/60', 'Tidak ada data': 'bg-line',
 }
+const REFRESH_MS = 60_000 // the worker polls MAGMA every few minutes; a minute keeps the page honest
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 
 export function PublicHome() {
@@ -19,7 +21,13 @@ export function PublicHome() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    apiGet<PublicStatus>('/api/public/status').then(setData).catch((e) => setError(e.message))
+    const load = () =>
+      apiGet<PublicStatus>('/api/public/status')
+        .then((s) => { setData(s); setError(null) })
+        .catch((e) => setError(e.message))
+    load()
+    const timer = setInterval(load, REFRESH_MS)
+    return () => clearInterval(timer)
   }, [])
 
   const counts = data?.banyumas.forecast_counts ?? {}
@@ -80,6 +88,12 @@ export function PublicHome() {
                 {v.rekomendasi && (
                   <details className="mt-4 text-sm">
                     <summary className="cursor-pointer font-semibold">Rekomendasi PVMBG (teks asli)</summary>
+                    {v.rekomendasi_stale && (
+                      <p className="mt-2 rounded-md bg-line px-3 py-2 font-semibold">
+                        Rekomendasi ini dari laporan lama (diterbitkan {formatLocal(v.var_published_at)}). Rujuk magma.esdm.go.id
+                        untuk rekomendasi terbaru.
+                      </p>
+                    )}
                     <pre className="mt-2 whitespace-pre-wrap font-sans leading-relaxed">{v.rekomendasi}</pre>
                   </details>
                 )}

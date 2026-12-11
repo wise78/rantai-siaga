@@ -3,6 +3,8 @@ import { apiGet } from '../lib/api'
 import { formatClock } from '../lib/time'
 import type { EventView } from '../lib/types'
 import { RantaiLine } from './RantaiLine'
+import { StaleBadge } from './StaleBadge'
+import { SumberMagma } from './SumberMagma'
 
 type Detail = {
   desa: { kode: string; nama: string; kecamatan: string; kabupaten: string }
@@ -23,7 +25,7 @@ export function VillageDrawer({ kode, event, version, onClose }: { kode: string;
   const sent = dels.map((x) => x.sent_at).filter(Boolean).sort()[0] ?? null
   const ack = dels.filter((x) => ['KADES', 'RELAWAN'].includes(x.role)).map((x) => x.ack_at).filter(Boolean).sort()[0] ?? null
   return (
-    <aside className="rounded-xl border border-line bg-surface p-5" aria-label={`Detail desa ${d.desa.nama}`}>
+    <aside data-testid="village-drawer" className="rounded-xl border border-line bg-surface p-5" aria-label={`Detail desa ${d.desa.nama}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">{d.desa.nama}</h2>
@@ -51,6 +53,12 @@ export function VillageDrawer({ kode, event, version, onClose }: { kode: string;
               ]}
             />
           </div>
+          {event && (
+            <div className="mt-3 space-y-1">
+              <StaleBadge stale={event.stale} fetchedAt={event.fetched_at} />
+              <SumberMagma text={event.attribution} />
+            </div>
+          )}
           <table className="mt-4 w-full text-sm">
             <thead>
               <tr className="text-left text-muted"><th className="py-1 font-semibold">Peran</th><th className="font-semibold">Status</th><th className="font-semibold">Dikonfirmasi</th></tr>

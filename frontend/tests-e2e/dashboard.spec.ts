@@ -44,7 +44,7 @@ test('post-event report and TOA script open', async ({ page, request }) => {
   await page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ }).click()
   await page.getByRole('link', { name: 'Laporan' }).first().click()
   await expect(page.getByRole('heading', { name: 'Laporan pasca-kejadian' })).toBeVisible()
-  await expect(page.getByText(/MAGMA diambil oleh Rantai Siaga/)).toBeVisible()
+  await expect(page.getByText(/MAGMA diambil oleh Rantai Siaga|Data rekaman diputar ulang untuk latihan/)).toBeVisible()
   const { loginJuri, staffLink } = await import('./helpers')
   await loginJuri(request)
   const runs = (await (await request.get('/api/gladi/runs')).json()) as { id: number }[]
@@ -52,4 +52,15 @@ test('post-event report and TOA script open', async ({ page, request }) => {
   await page.goto(link)
   await page.getByRole('link', { name: /naskah pengumuman/ }).first().click()
   await expect(page.getByText('Perhatian, perhatian.')).toBeVisible()
+})
+
+test('dashboard events and village drawer carry source, time and the replay label (rule 8.x)', async ({ page }) => {
+  await loginUi(page)
+  await page.getByRole('button', { name: /Mulai Gladi: Gunung Merapi/ }).click()
+  const events = page.getByTestId('event-list')
+  await expect(events.getByText(/Sumber: MAGMA Indonesia, PVMBG \(data rekaman\)/).first()).toBeVisible()
+  await expect(events.getByText(/diputar ulang/).first()).toBeVisible()
+  await page.getByTestId('village-row').first().getByRole('button').click()
+  const drawer = page.getByTestId('village-drawer')
+  await expect(drawer.getByText(/bukan kanal peringatan resmi PVMBG/)).toBeVisible()
 })

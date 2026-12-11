@@ -151,3 +151,55 @@ def test_event_staleness_judged_from_published_at(db):
 
 def _unused():  # keep imports referenced for linters
     return datetime, UTC
+
+
+# --- #5 rule 8.x gaps -------------------------------------------------------------------------
+def _drill_event(**kw):
+    from app.models import HazardEvent
+
+    base = {"kind": "VOLCANO_LEVEL", "source_ref": "MER:3", "volcano_code": "MER", "level": 3, "status_text": "Level III (Siaga)",
+                "title": "Gunung Merapi: Level III (Siaga)", "rekomendasi_asli": "1. Asli",
+                "published_at": T0 - timedelta(days=30), "fetched_at": T0, "drill_run_id": 7}
+    base.update(kw)
+    return HazardEvent(**base)
+
+
+def test_toa_script_for_drill_says_latihan_and_replayed():
+    from app.domain.toa import toa_script
+
+    text = toa_script(_drill_event(), None, "Kepuharjo", T0)
+    assert text.splitlines()[0].startswith("LATIHAN")
+    assert "diputar ulang" in text and "diambil" not in text
+
+
+def test_drill_attribution_labels_replay_time():
+    from app.domain.dashboard import event_attribution
+
+    text = event_attribution(_drill_event())
+    assert "diputar ulang" in text and "Diambil" not in text
+    assert "bukan kanal peringatan resmi PVMBG" in text
+    real = event_attribution(_drill_event(drill_run_id=0))
+    assert "Diambil" in real and "diputar ulang" not in real
+
+
+def test_event_view_and_report_carry_attribution_bmkg_included():
+    from app.domain.dashboard import event_view
+
+    view = event_view(_drill_event(kind="BMKG_RAIN", drill_run_id=0, title="Hujan lebat"), T0)
+    assert view["attribution"].startswith("Sumber: BMKG")
+    assert "MAGMA Indonesia, PVMBG" in view["attribution"]
+
+
+def test_public_status_flags_old_var_recommendation(db):
+    from app.domain.dashboard import public_status
+    from app.models import VolcanoStatus
+
+    db.add(VolcanoStatus(code="MER", name="Merapi", level=3, status_text="Level III (Siaga)", since="2020-11-05",
+                         fetched_at=T0, event_level=3, rekomendasi="1. Lama", var_published_at=T0 - timedelta(hours=8)))
+    db.add(VolcanoStatus(code="SLA", name="Slamet", level=2, status_text="Level II (Waspada)", since="2025-01-01",
+                         fetched_at=T0, event_level=2, rekomendasi="Baru", var_published_at=T0 - timedelta(hours=2)))
+    db.commit()
+    settings = Settings(magma_mode="live", magma_token="t")
+    out = {v["code"]: v for v in public_status(db, settings, db.get_bind(), T0)["volcanoes"]}
+    assert out["MER"]["rekomendasi_stale"] is True
+    assert out["SLA"]["rekomendasi_stale"] is False

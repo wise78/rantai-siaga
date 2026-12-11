@@ -17,8 +17,8 @@ from app.api import (
     routes_stream,
 )
 from app.api.security import RateLimiter
-from app.clock import Clock, SystemClock
 from app.channels.ntfy import NtfyPublisher
+from app.clock import Clock, SystemClock
 from app.config import Settings, get_settings
 from app.db import init_db
 from app.domain.cards import CardLibrary

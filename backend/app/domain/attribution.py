@@ -20,7 +20,13 @@ def format_local(value: datetime | None, tz_label: str = "WIB") -> str:
     return f"{local.day} {MONTHS[local.month - 1]} {local.year} {local:%H:%M} {tz_label}"
 
 
-def attribution_long(published_at: datetime | None, fetched_at: datetime, tz_label: str = "WIB") -> str:
+def attribution_long(published_at: datetime | None, fetched_at: datetime, tz_label: str = "WIB",
+                     replayed: bool = False) -> str:
+    if replayed:  # drill: recorded data, the second time is when the drill replayed it (rule 8.4)
+        return (
+            f"Sumber: MAGMA Indonesia, PVMBG (data rekaman) · Diterbitkan: {format_local(published_at, tz_label)} · "
+            f"Latihan, diputar ulang: {format_local(fetched_at, tz_label)} · {DISCLAIMER}"
+        )
     return (
         f"Sumber: MAGMA Indonesia, PVMBG · Diterbitkan: {format_local(published_at, tz_label)} · "
         f"Diambil: {format_local(fetched_at, tz_label)} · {DISCLAIMER}"
