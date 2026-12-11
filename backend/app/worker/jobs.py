@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 from datetime import timedelta
 
 from sqlmodel import select
@@ -30,6 +31,8 @@ from app.magma.parsers import (
 from app.magma.wms import feature_info, forecast_layer
 from app.models import Desa, DesaProfile, HazardEvent
 from app.worker.runner import JobFn, WorkerContext
+
+log = logging.getLogger(__name__)
 
 
 async def job_volcano_list(ctx: WorkerContext) -> None:
@@ -165,7 +168,12 @@ async def job_bmkg_nowcast(ctx: WorkerContext) -> None:
     replay = ctx.settings.magma_mode == "replay"
     fixtures = DATA / "fixtures" / "bmkg"
     async with httpx.AsyncClient(timeout=20, headers={"User-Agent": "RantaiSiaga/0.1"}) as http:
-        feed = (fixtures / "nowcast_feed.xml").read_bytes() if replay else (await http.get(FEED_URL)).content
+        if replay:
+            feed = (fixtures / "nowcast_feed.xml").read_bytes()
+        else:
+            resp = await http.get(FEED_URL)
+            resp.raise_for_status()  # an error page must fail the job visibly, not parse as "no warnings"
+            feed = resp.content
         for item in parse_nowcast_feed(feed):
             if "Jawa Tengah" not in item.title:
                 continue
@@ -176,8 +184,17 @@ async def job_bmkg_nowcast(ctx: WorkerContext) -> None:
             local = fixtures / Path(item.link).name
             if replay and not local.exists():
                 continue
-            raw = local.read_bytes() if replay else (await http.get(item.link)).content
-            alert = parse_cap_alert(raw)
+            try:  # one expired or broken alert link must not stop the other warnings
+                if replay:
+                    raw = local.read_bytes()
+                else:
+                    resp = await http.get(item.link)
+                    resp.raise_for_status()
+                    raw = resp.content
+                alert = parse_cap_alert(raw)
+            except (httpx.HTTPError, AttributeError, ValueError, SyntaxError) as exc:
+                log.warning("BMKG alert %s skipped: %s", key, type(exc).__name__)
+                continue
             active = alert.expires is None or alert.expires > now
             kecamatan = match_kecamatan(alert, ctx.index) if active else set()
             with open_session(ctx.engine) as s:
