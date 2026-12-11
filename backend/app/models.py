@@ -136,6 +136,7 @@ class Alert(SQLModel, table=True):
     reason: str
     created_at: datetime
     tidak_terjangkau: bool = False
+    escalation_level: int = 0  # 0 none, 1 T1 done, 2 T2 done, 3 T3 (unreachable)
     drill_run_id: int = Field(default=0, index=True)
 
 
