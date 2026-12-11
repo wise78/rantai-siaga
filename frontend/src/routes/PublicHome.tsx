@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { SiteHeader } from '../components/Brand'
+import { CekDesa } from '../components/CekDesa'
 import { RantaiLine } from '../components/RantaiLine'
 import { StaleBadge } from '../components/StaleBadge'
 import { StatusLevel } from '../components/StatusLevel'
@@ -19,6 +20,7 @@ const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 
 export function PublicHome() {
   const [data, setData] = useState<PublicStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [params] = useSearchParams()
 
   useEffect(() => {
     const load = () =>
@@ -102,6 +104,8 @@ export function PublicHome() {
             ))}
           </div>
         </section>
+
+        <CekDesa initialKode={params.get('desa')} />
 
         <section className="border-t border-line py-12">
           <div className="flex items-start gap-5">

@@ -43,3 +43,15 @@ test('no mascot on alert screens', async ({ page, request }) => {
   await page.goto('/')
   expect(await page.locator('img[data-mascot]').count()).toBe(1)
 })
+
+test('resident finds their village and sees official zone, status and attribution', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Nama desa').fill('Kepuharjo')
+  await page.getByRole('button', { name: /Kepuharjo/ }).first().click()
+  const result = page.getByRole('heading', { name: 'Desa Kepuharjo' })
+  await expect(result).toBeVisible()
+  await expect(page.getByText(/KRB III Gunung Merapi/)).toBeVisible()
+  await expect(page.getByText(/Geohazard Location Awareness, 5 titik sampel/)).toBeVisible()
+  await page.goto('/?desa=34.04.17.2004')
+  await expect(page.getByRole('heading', { name: 'Desa Kepuharjo' })).toBeVisible()
+})
