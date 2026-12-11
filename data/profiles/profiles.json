@@ -1,0 +1,42 @@
+{
+ "33.02.01.2001": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Tinggi",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:32:15+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:32:19+00:00"
+  }
+ },
+ "33.02.01.2002": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Tinggi",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:32:22+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:32:25+00:00"
+  }
+ }
+}
