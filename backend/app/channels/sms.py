@@ -15,7 +15,7 @@ REPLY_RE = re.compile(r"^\s*([1239])(?:\s+([A-Za-z0-9]{3}))?\s*$")
 USAGE_TEXT = ("[RANTAI SIAGA] Format balasan: 1=terima 2=proses 3=selesai 9=bantuan, "
               "boleh ditambah kode ref, contoh: 1 K7Q")
 USAGE_COOLDOWN = timedelta(minutes=10)
-OPEN_STATES = ("ANTRE", "TERKIRIM", "DITERIMA", "DIKERJAKAN", "SIAP_KIRIM_DEMO")
+OPEN_STATES = ("ANTRE", "TERKIRIM", "DITERIMA", "DIKERJAKAN")
 
 
 def to_ascii(text: str) -> str:
@@ -53,22 +53,23 @@ def parse_reply(text: str) -> tuple[int, str | None] | None:
     return int(match.group(1)), (match.group(2).upper() if match.group(2) else None)
 
 
-def _send_usage(session: Session, phone: str, now: datetime) -> bool:
+def _send_usage(session: Session, phone: str, now: datetime, drill_run_id: int = 0, status: str = "SIM") -> bool:
     recent = session.exec(select(SmsOutbox).where(SmsOutbox.phone == phone, SmsOutbox.body == USAGE_TEXT)
                           .order_by(SmsOutbox.created_at.desc())).first()
     if recent is not None:
         created = recent.created_at if recent.created_at.tzinfo else recent.created_at.replace(tzinfo=now.tzinfo)
         if now - created < USAGE_COOLDOWN:
             return False
-    session.add(SmsOutbox(phone=phone, body=USAGE_TEXT, segments=sms_segments(USAGE_TEXT), created_at=now))
+    session.add(SmsOutbox(phone=phone, body=USAGE_TEXT, segments=sms_segments(USAGE_TEXT), created_at=now,
+                          drill_run_id=drill_run_id, status=status))
     return True
 
 
 def handle_inbound_sms(session: Session, phone: str, text: str, now: datetime,
-                       drill_run_id: int | None = None) -> str:
+                       drill_run_id: int | None = None, sms_status: str = "SIM") -> str:
     from app.domain.delivery import apply_action
 
-    inbox = SmsInbox(phone=phone, body=text[:320], received_at=now)
+    inbox = SmsInbox(phone=phone, body=text[:320], received_at=now, drill_run_id=drill_run_id or 0)
     session.add(inbox)
     contact = session.exec(select(Contact).where(Contact.phone == phone, Contact.active == True)).first()
     if contact is None:
@@ -77,7 +78,8 @@ def handle_inbound_sms(session: Session, phone: str, text: str, now: datetime,
         return "ignored"
     parsed = parse_reply(text)
     if parsed is None:
-        inbox.result = "usage_sent" if _send_usage(session, phone, now) else "ignored"
+        status = "SIM" if contact.is_simulated else sms_status
+        inbox.result = "usage_sent" if _send_usage(session, phone, now, drill_run_id or 0, status) else "ignored"
         session.commit()
         return inbox.result
     action, ref = parsed
@@ -85,7 +87,12 @@ def handle_inbound_sms(session: Session, phone: str, text: str, now: datetime,
     if drill_run_id is not None:
         stmt = stmt.where(Delivery.drill_run_id == drill_run_id)
     open_deliveries = session.exec(stmt.order_by(Delivery.created_at.desc(), Delivery.id.desc())).all()
-    target = next((d for d in open_deliveries if ref and d.ref_code == ref), None)
+    target = None
+    if ref:  # a known ref always means that delivery, even if it is already closed (duplicate replies)
+        known = select(Delivery).where(Delivery.contact_id == contact.id, Delivery.ref_code == ref)
+        if drill_run_id is not None:
+            known = known.where(Delivery.drill_run_id == drill_run_id)
+        target = session.exec(known.order_by(Delivery.id.desc())).first()
     target = target or (open_deliveries[0] if open_deliveries else None)
     if target is None:
         inbox.result = "ignored"

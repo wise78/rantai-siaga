@@ -71,7 +71,7 @@ async def test_job_not_run_before_due(engine):
 
 
 async def test_replay_once_creates_events_then_zero(engine):
-    clock = FakeClock(T0)
+    clock = FakeClock(datetime(2026, 11, 25, 6, 0, tzinfo=UTC))  # fixture ground movement published 05:21 UTC
     ctx = ctx_with(engine, default_jobs(Settings(magma_mode="replay")), clock)
 
     await run_once(ctx)

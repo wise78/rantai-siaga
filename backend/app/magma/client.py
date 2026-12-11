@@ -18,7 +18,7 @@ from typing import Any, Literal
 
 import httpx
 from sqlalchemy.engine import Engine
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.clock import Clock, as_utc
 from app.config import Settings
@@ -72,8 +72,13 @@ for _name in ("httpx", "httpcore", "app.magma.client"):
 
 
 def register_secret(value: str | None) -> None:
+    from urllib.parse import quote, quote_plus
+
     if value and len(value) >= 6:
-        _SECRETS.add(value)
+        _SECRETS.update({value, quote(value, safe=""), quote_plus(value)})
+
+
+logging.getLogger("httpx").setLevel(logging.WARNING)  # request URLs (login query) never reach INFO logs
 
 
 # --- client -----------------------------------------------------------------------------------
@@ -135,10 +140,11 @@ class MagmaClient:
 
     async def _ensure_token(self, s: Session, state: AuthState, now: datetime) -> str:
         env = self._env_token()
-        if env and not (state.token_invalid and state.token == env):
-            if state.token != env:
-                state.token, state.token_invalid = env, False
-            return env
+        if env:
+            env_hash = hashlib.sha256(env.encode()).hexdigest()
+            if state.env_token_hash != env_hash:  # a new MAGMA_TOKEN value: adopt it once
+                state.env_token_hash, state.token, state.token_invalid = env_hash, env, False
+                return env
         if state.token and not state.token_invalid:
             return state.token
 
@@ -224,11 +230,17 @@ class MagmaClient:
         digest = hashlib.sha256(raw).hexdigest()
         content_type = resp.headers.get("content-type", "")
         payload: Any = resp.json() if "json" in content_type else resp.text
+        params_json = json.dumps(params or {}, sort_keys=True)
         with session(self.engine) as s:
+            last = s.exec(select(MagmaSnapshot.sha256).where(MagmaSnapshot.endpoint == path,
+                                                             MagmaSnapshot.params == params_json)
+                          .order_by(MagmaSnapshot.id.desc())).first()
+            if last == digest:
+                return MagmaResult(payload=payload, raw=raw, fetched_at=now, sha256=digest, status=200)
             s.add(
                 MagmaSnapshot(
                     endpoint=path,
-                    params=json.dumps(params or {}, sort_keys=True),
+                    params=params_json,
                     payload=resp.text,
                     sha256=digest,
                     fetched_at=now,
@@ -244,11 +256,13 @@ def token_state(settings: Settings, engine: Engine) -> Literal["active", "invali
     with session(engine) as s:
         state = s.get(AuthState, 1)
     env = settings.magma_token.get_secret_value() if settings.magma_token else None
-    if state is not None and state.token_invalid and (env is None or state.token == env):
+    if state is None:
+        return "active" if env else "missing"
+    if env and state.env_token_hash != hashlib.sha256(env.encode()).hexdigest():
+        return "active"  # a new env token not tried yet
+    if state.token_invalid:
         return "invalid"
-    if env or (state is not None and state.token):
-        return "active"
-    return "missing"
+    return "active" if state.token else "missing"
 
 
 def _retry_after(resp: httpx.Response) -> int:

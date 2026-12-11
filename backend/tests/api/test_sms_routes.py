@@ -8,12 +8,12 @@ def test_gateway_requires_bearer(env):
     assert c.get("/api/sms-gateway/outbox", headers={"Authorization": "Bearer gw-secret-123456"}).status_code == 200
 
 
-def test_gateway_inbox_applies_reply(env):
+def test_gateway_inbox_never_touches_drill_deliveries(env):
     c = env["client"]
-    phone = env["contacts"]["KADES"].phone
+    phone = env["contacts"]["KADES"].phone  # this contact only has drill deliveries
     resp = c.post("/api/sms-gateway/inbox", json={"phone": phone, "text": "1"},
                   headers={"Authorization": "Bearer gw-secret-123456"})
-    assert resp.json()["result"] == "applied"
+    assert resp.json()["result"] == "ignored"
 
 
 def test_sim_sms_lists_and_replies_for_drill(env):

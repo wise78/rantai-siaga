@@ -40,7 +40,7 @@ def event_view(event: HazardEvent, now: datetime) -> dict[str, Any]:
         "level": event.level, "rekomendasi_asli": event.rekomendasi_asli, "published_at": iso(event.published_at),
         "fetched_at": iso(event.fetched_at), "url": event.url, "volcano_code": event.volcano_code,
         "is_drill": bool(event.drill_run_id), "drill_run_id": event.drill_run_id,
-        "stale": is_stale("event", event.fetched_at, now) and not event.drill_run_id,
+        "stale": is_stale("event", event.published_at or event.fetched_at, now) and not event.drill_run_id,
         "extra": json.loads(event.extra or "{}"),
     }
 

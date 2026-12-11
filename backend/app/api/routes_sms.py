@@ -48,7 +48,8 @@ def outbox(request: Request, db: Session = Depends(get_db)) -> list[dict]:
 
 @router.post("/api/sms-gateway/inbox", dependencies=gateway)
 def inbox(body: InboundIn, request: Request, db: Session = Depends(get_db)) -> dict:
-    return {"result": handle_inbound_sms(db, body.phone, body.text, request.app.state.ctx.clock.now())}
+    now = request.app.state.ctx.clock.now()
+    return {"result": handle_inbound_sms(db, body.phone, body.text, now, drill_run_id=0, sms_status="ANTRE")}
 
 
 @router.get("/api/sim/sms")

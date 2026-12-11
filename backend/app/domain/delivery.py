@@ -107,6 +107,8 @@ def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_sta
 
 
 def apply_action(session: Session, delivery: Delivery, action: int, via: str, now: datetime) -> bool:
+    if delivery.state == "SIAP_KIRIM_DEMO":  # held in demo mode: nothing was sent, nothing can be confirmed
+        return False
     alert = session.get(Alert, delivery.alert_id)
     if action == 9:
         if delivery.help_at is not None:

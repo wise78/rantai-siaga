@@ -12,6 +12,7 @@ class AuthState(SQLModel, table=True):
     id: int = Field(default=1, primary_key=True)
     token: str | None = None
     token_invalid: bool = False
+    env_token_hash: str | None = None  # which MAGMA_TOKEN value was last adopted
     last_login_attempt_at: datetime | None = None
     retry_at: datetime | None = None
     day_utc: str | None = None

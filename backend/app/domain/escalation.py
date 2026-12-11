@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from sqlmodel import Session, select
 
+from app.channels.sms import sms_segments
 from app.clock import as_utc
 from app.domain.delivery import ACK_ROLES, RANK, _ref_code, clock_factor
 from app.domain.ingest import emit
@@ -29,8 +30,10 @@ def _resend(session: Session, deliveries: list[Delivery], now: datetime) -> None
         last = session.exec(select(SmsOutbox).where(SmsOutbox.delivery_id == delivery.id)
                             .order_by(SmsOutbox.id.desc())).first()
         if last is not None:
-            session.add(SmsOutbox(phone=last.phone, body=f"[ULANG] {last.body}"[:459], segments=last.segments,
-                                  status=last.status, delivery_id=delivery.id, drill_run_id=delivery.drill_run_id,
+            status = "SIM" if last.status == "SIM" else "ANTRE"  # resend through the same channel
+            body = f"[ULANG] {last.body}"
+            session.add(SmsOutbox(phone=last.phone, body=body, segments=sms_segments(body),
+                                  status=status, delivery_id=delivery.id, drill_run_id=delivery.drill_run_id,
                                   created_at=now))
 
 

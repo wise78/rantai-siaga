@@ -101,7 +101,17 @@ def record_var(session: Session, report: VarReport, now: datetime) -> None:
     session.add(row)
 
 
+EVENT_MAX_AGE = timedelta(hours=24)
+
+
+def _too_old(published_at: datetime | None, now: datetime) -> bool:
+    """Items already older than 24 h at first sight are history, not new events (first boot, resets)."""
+    return published_at is not None and now - as_utc(published_at) > EVENT_MAX_AGE
+
+
 def ingest_ven(session: Session, ven: Ven, now: datetime, drill_run_id: int = 0) -> HazardEvent | None:
+    if not drill_run_id and _too_old(ven.published_at, now):
+        return None
     return _add_event(session, HazardEvent(
         kind="VEN", source_ref=ven.id, volcano_code=ven.code, level=level_from_text(ven.tingkat_aktivitas),
         status_text=ven.tingkat_aktivitas, title=f"Erupsi Gunung {ven.name}",
@@ -113,6 +123,8 @@ def ingest_ven(session: Session, ven: Ven, now: datetime, drill_run_id: int = 0)
 def ingest_ground_movement(
     session: Session, gm: GroundMovement, now: datetime, drill_run_id: int = 0
 ) -> HazardEvent | None:
+    if not drill_run_id and _too_old(gm.published_at, now):
+        return None
     return _add_event(session, HazardEvent(
         kind="GROUND_MOVEMENT", source_ref=gm.id, title=gm.judul, rekomendasi_asli=gm.rekomendasi,
         published_at=gm.published_at, fetched_at=now, lat=gm.lat, lng=gm.lng, url=gm.url,
@@ -122,6 +134,8 @@ def ingest_ground_movement(
 
 
 def ingest_earthquake(session: Session, eq: Earthquake, now: datetime, drill_run_id: int = 0) -> HazardEvent | None:
+    if not drill_run_id and _too_old(eq.published_at, now):
+        return None
     return _add_event(session, HazardEvent(
         kind="EARTHQUAKE", source_ref=eq.id, title=eq.judul, rekomendasi_asli=eq.rekomendasi_html,
         published_at=eq.published_at, fetched_at=now, lat=eq.lat, lng=eq.lng,
