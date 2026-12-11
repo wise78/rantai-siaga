@@ -12,6 +12,7 @@ from sqlmodel import Session
 from app.clock import Clock, as_utc
 from app.config import Settings
 from app.db import session as open_session
+from app.domain.geo import DesaIndex
 from app.magma.client import MagmaClient, MagmaUnavailable
 from app.magma.parsers import VarReport, VolcanoRef
 from app.models import HazardEvent, PollJob
@@ -35,6 +36,8 @@ class WorkerContext:
     var_cache: dict[str, VarReport] = field(default_factory=dict)
     on_event: list[EventHook] = field(default_factory=list)
     ticks: list[TickFn] = field(default_factory=list)
+    index: DesaIndex | None = None
+    wms_delay_s: float = 0.34
 
     def handle_events(self, session: Session, events: list[HazardEvent | None]) -> None:
         for event in events:

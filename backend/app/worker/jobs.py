@@ -1,11 +1,17 @@
 """One function per MAGMA poller (spec §6.1 table). Each is idempotent."""
 
+import asyncio
+import json
+from datetime import timedelta
+
 from sqlmodel import select
 
 from app.config import Settings
 from app.db import session as open_session
+from app.domain.geo import GM_ORDER, sample_points
 from app.domain.ingest import (
     ingest_earthquake,
+    ingest_forecast,
     ingest_ground_movement,
     ingest_status,
     ingest_ven,
@@ -21,7 +27,8 @@ from app.magma.parsers import (
     parse_ven,
     parse_volcano_list,
 )
-from app.models import HazardEvent
+from app.magma.wms import feature_info, forecast_layer
+from app.models import Desa, DesaProfile, HazardEvent
 from app.worker.runner import JobFn, WorkerContext
 
 
@@ -98,6 +105,49 @@ async def job_rektek(ctx: WorkerContext) -> None:
     await ctx.client.get("/api/v2/geohazard-dashboard/rektek")  # stored as a snapshot for the info panel
 
 
+async def job_gm_forecast(ctx: WorkerContext) -> None:
+    """Monthly landslide forecast per Banyumas village (MAGMA WMS). Fetches only when the month changes."""
+    now = ctx.clock.now()
+    wib = now + timedelta(hours=7)
+    month = f"{wib.year}-{wib.month:02d}"
+    with open_session(ctx.engine) as s:
+        rows = s.exec(select(DesaProfile).join(Desa, Desa.kode == DesaProfile.kode)
+                      .where(Desa.area == "banyumas")).all()
+        current = [r for r in rows if r.gm_forecast and json.loads(r.gm_forecast).get("month") == month]
+        if rows and len(current) == len(rows):
+            ctx.handle_events(s, [ingest_forecast(s, month, {}, now)])
+            s.commit()
+            return
+    if not rows or ctx.index is None:
+        return
+    layer = forecast_layer(wib.date())
+    per_desa: dict[str, str | None] = {}
+    for row in rows:
+        feature = ctx.index.features.get(row.kode)
+        if feature is None:
+            continue
+        best: str | None = None
+        for lat, lng in sample_points(feature["geometry"], row.kode, None, interior=2):
+            for props in await feature_info(ctx.client, layer, lat, lng):
+                zona = props.get("zona_perki")
+                if zona in GM_ORDER and (best is None or GM_ORDER.index(zona) > GM_ORDER.index(best)):
+                    best = zona
+            await asyncio.sleep(ctx.wms_delay_s)
+        per_desa[row.kode] = best
+    with open_session(ctx.engine) as s:
+        if all(v is None for v in per_desa.values()):  # layer not published yet: keep last month, mark stale
+            for row in rows:
+                if row.gm_forecast:
+                    forecast = json.loads(row.gm_forecast)
+                    forecast["stale"] = True
+                    row.gm_forecast = json.dumps(forecast)
+                    s.add(row)
+            s.commit()
+            return
+        ctx.handle_events(s, [ingest_forecast(s, month, per_desa, now, layer)])
+        s.commit()
+
+
 def default_jobs(settings: Settings) -> dict[str, tuple[int, JobFn]]:
     jobs: dict[str, tuple[int, JobFn]] = {
         "cap_feed": (60, job_cap_feed),
@@ -106,6 +156,7 @@ def default_jobs(settings: Settings) -> dict[str, tuple[int, JobFn]]:
         "ground_movement": (600, job_ground_movement),
         "rektek": (1800, job_rektek),
         "volcano_list": (86400, job_volcano_list),
+        "gm_forecast": (86400, job_gm_forecast),
     }
     for code in settings.watched_volcanoes:
         jobs[f"var_{code}"] = (900, make_var_job(code))

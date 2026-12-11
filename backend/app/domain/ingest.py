@@ -127,3 +127,29 @@ def ingest_earthquake(session: Session, eq: Earthquake, now: datetime, drill_run
         published_at=eq.published_at, fetched_at=now, lat=eq.lat, lng=eq.lng,
         extra=json.dumps({"magnitude": eq.magnitude}), drill_run_id=drill_run_id,
     ))
+
+
+MONTHS_FULL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
+               "Oktober", "November", "Desember"]
+
+
+def ingest_forecast(
+    session: Session, month: str, per_desa: dict[str, str | None], fetched_at: datetime, layer: str | None = None
+) -> HazardEvent | None:
+    """Store the monthly landslide forecast per village and create one GM_FORECAST event per month."""
+    from app.models import DesaProfile
+
+    year, mon = (int(x) for x in month.split("-"))
+    layer = layer or f"pmbgi:prakiraan_{year}_{mon}"
+    for kode, zona in per_desa.items():
+        row = session.get(DesaProfile, kode)
+        if row is None:
+            continue
+        row.gm_forecast = json.dumps({"month": month, "layer": layer, "zona_perki_max": zona,
+                                      "fetched_at": fetched_at.isoformat(timespec="seconds")})
+        session.add(row)
+    label = f"Prakiraan gerakan tanah {MONTHS_FULL[mon - 1]} {year}"
+    return _add_event(session, HazardEvent(
+        kind="GM_FORECAST", source_ref=f"prakiraan_{year}_{mon}", title=label, status_text=label,
+        fetched_at=fetched_at, extra=json.dumps({"layer": layer, "month": month}),
+    ))

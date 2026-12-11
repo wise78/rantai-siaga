@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 rantai-worker = "app.worker.main:main"
+rantai-init = "app.cli:init"
 
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff", "pip-audit", "respx"]

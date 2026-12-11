@@ -7,7 +7,9 @@ import logging
 from app.clock import Clock, SystemClock
 from app.config import Settings, get_settings
 from app.db import init_db
+from app.domain.geo import DesaIndex
 from app.magma.client import MagmaClient
+from app.paths import DESA_FILES
 from app.worker.jobs import default_jobs
 from app.worker.runner import WorkerContext, run_forever, run_once
 
@@ -17,8 +19,9 @@ def build_context(settings: Settings | None = None, clock: Clock | None = None) 
     clock = clock or SystemClock()
     engine = init_db(settings.db_path)
     client = MagmaClient(settings, engine, clock)
+    index = DesaIndex.load(DESA_FILES) if DESA_FILES else None
     return WorkerContext(settings=settings, engine=engine, client=client, clock=clock,
-                         jobs=default_jobs(settings))
+                         jobs=default_jobs(settings), index=index)
 
 
 def main() -> None:
