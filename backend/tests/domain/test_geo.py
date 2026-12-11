@@ -55,9 +55,8 @@ def test_load_profiles(tmp_path):
 
 
 def test_sample_points_inside_polygon_and_deterministic():
-    from shapely.geometry import Point, shape
-
     from app.domain.geo import sample_points
+    from shapely.geometry import Point, shape
 
     feature = square("33.02.01.2001", 109.0, -7.4, size=0.02)
     pts = sample_points(feature["geometry"], "33.02.01.2001", volcano=(-7.242, 109.208), interior=3)

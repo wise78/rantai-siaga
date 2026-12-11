@@ -16,7 +16,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.geodata import min_distance_km, parse_boundary_rows, parse_names, row_to_feature  # noqa: E402
+from app.geodata import min_distance_km, parse_boundary_rows, parse_names, row_to_feature
 
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "desa"

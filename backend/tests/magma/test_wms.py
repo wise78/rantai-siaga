@@ -2,7 +2,6 @@ from datetime import UTC, date, datetime
 
 import httpx
 import respx
-
 from app.clock import FakeClock
 from app.config import Settings
 from app.db import init_db

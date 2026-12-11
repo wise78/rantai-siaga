@@ -1,0 +1,112 @@
+"""One function per MAGMA poller (spec §6.1 table). Each is idempotent."""
+
+from sqlmodel import select
+
+from app.config import Settings
+from app.db import session as open_session
+from app.domain.ingest import (
+    ingest_earthquake,
+    ingest_ground_movement,
+    ingest_status,
+    ingest_ven,
+    record_var,
+)
+from app.magma.parsers import (
+    normalise_name,
+    parse_cap_feed,
+    parse_earthquake,
+    parse_ground_movement,
+    parse_status_date,
+    parse_var,
+    parse_ven,
+    parse_volcano_list,
+)
+from app.models import HazardEvent
+from app.worker.runner import JobFn, WorkerContext
+
+
+async def job_volcano_list(ctx: WorkerContext) -> None:
+    result = await ctx.client.get("/api/v2/volcano/list")
+    ctx.refs = parse_volcano_list(result.payload)
+
+
+async def _ensure_refs(ctx: WorkerContext) -> None:
+    if not ctx.refs:
+        await job_volcano_list(ctx)
+
+
+async def job_volcano_status(ctx: WorkerContext) -> None:
+    await _ensure_refs(ctx)
+    result = await ctx.client.get("/api/v2/volcano/list/status-date")
+    statuses = parse_status_date(result.payload, ctx.refs)
+    with open_session(ctx.engine) as s:
+        events = ingest_status(s, statuses, ctx.var_cache, result.fetched_at, set(ctx.settings.watched_volcanoes))
+        ctx.handle_events(s, list(events))
+        s.commit()
+
+
+def make_var_job(code: str) -> JobFn:
+    async def job_var(ctx: WorkerContext) -> None:
+        result = await ctx.client.get(f"/api/v2/volcano/var/{code}")
+        report = parse_var(result.payload)
+        ctx.var_cache[code] = report
+        with open_session(ctx.engine) as s:
+            record_var(s, report, result.fetched_at)
+            s.commit()
+
+    return job_var
+
+
+async def job_cap_feed(ctx: WorkerContext) -> None:
+    await _ensure_refs(ctx)
+    result = await ctx.client.get("/api/public/cap/feed", auth=False)
+    raw = result.raw if isinstance(result.raw, bytes) else str(result.payload).encode()
+    watched = {normalise_name(ctx.refs[c].name): c for c in ctx.settings.watched_volcanoes if c in ctx.refs}
+    for entry in parse_cap_feed(raw):
+        if entry.kind != "ven" or normalise_name(entry.volcano_name) not in watched:
+            continue
+        with open_session(ctx.engine) as s:
+            known = s.exec(select(HazardEvent.id).where(
+                HazardEvent.kind == "VEN", HazardEvent.source_ref == entry.ref,
+                HazardEvent.drill_run_id == 0)).first()
+        if known:
+            continue
+        detail = await ctx.client.get(f"/api/v2/volcano/ven/{entry.ref}")
+        with open_session(ctx.engine) as s:
+            ctx.handle_events(s, [ingest_ven(s, parse_ven(detail.payload), detail.fetched_at)])
+            s.commit()
+
+
+async def job_earthquake(ctx: WorkerContext) -> None:
+    result = await ctx.client.get("/api/v2/earthquake-tsunami/latest")
+    with open_session(ctx.engine) as s:
+        ctx.handle_events(s, [ingest_earthquake(s, parse_earthquake(result.payload["data"]), result.fetched_at)])
+        s.commit()
+
+
+async def job_ground_movement(ctx: WorkerContext) -> None:
+    # The list carries coordinates; the /latest detail does not (ledger ruling, Task 4).
+    result = await ctx.client.get("/api/v2/ground-movement")
+    with open_session(ctx.engine) as s:
+        events = [ingest_ground_movement(s, parse_ground_movement(item), result.fetched_at)
+                  for item in result.payload.get("data", [])]
+        ctx.handle_events(s, events)
+        s.commit()
+
+
+async def job_rektek(ctx: WorkerContext) -> None:
+    await ctx.client.get("/api/v2/geohazard-dashboard/rektek")  # stored as a snapshot for the info panel
+
+
+def default_jobs(settings: Settings) -> dict[str, tuple[int, JobFn]]:
+    jobs: dict[str, tuple[int, JobFn]] = {
+        "cap_feed": (60, job_cap_feed),
+        "volcano_status": (300, job_volcano_status),
+        "earthquake": (600, job_earthquake),
+        "ground_movement": (600, job_ground_movement),
+        "rektek": (1800, job_rektek),
+        "volcano_list": (86400, job_volcano_list),
+    }
+    for code in settings.watched_volcanoes:
+        jobs[f"var_{code}"] = (900, make_var_job(code))
+    return jobs

@@ -38,5 +38,405 @@
    "zona_perki_max": "Tinggi",
    "fetched_at": "2026-12-11T08:32:25+00:00"
   }
+ },
+ "33.02.01.2003": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:32:37+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:32:41+00:00"
+  }
+ },
+ "33.02.01.2004": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:32:44+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:32:48+00:00"
+  }
+ },
+ "33.02.01.2005": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Tinggi",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:32:52+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:32:59+00:00"
+  }
+ },
+ "33.02.01.2006": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:33:02+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:33:09+00:00"
+  }
+ },
+ "33.02.01.2007": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Tinggi",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T08:33:12+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:33:15+00:00"
+  }
+ },
+ "33.02.01.2008": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Tinggi",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Tinggi",
+  "fetched_at": "2026-12-11T08:33:19+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:33:25+00:00"
+  }
+ },
+ "33.02.01.2009": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T08:33:28+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:33:34+00:00"
+  }
+ },
+ "33.02.01.2010": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Menengah",
+  "fetched_at": "2026-12-11T08:33:37+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:33:43+00:00"
+  }
+ },
+ "33.02.02.2001": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:33:46+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:33:50+00:00"
+  }
+ },
+ "33.02.02.2002": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:33:54+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:34:00+00:00"
+  }
+ },
+ "33.02.02.2003": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:03+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:34:10+00:00"
+  }
+ },
+ "33.02.02.2004": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Sangat Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:13+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Rendah",
+   "fetched_at": "2026-12-11T08:34:16+00:00"
+  }
+ },
+ "33.02.02.2005": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:19+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Rendah",
+   "fetched_at": "2026-12-11T08:34:21+00:00"
+  }
+ },
+ "33.02.02.2006": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:24+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Menengah",
+   "fetched_at": "2026-12-11T08:34:28+00:00"
+  }
+ },
+ "33.02.02.2007": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:31+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:34:39+00:00"
+  }
+ },
+ "33.02.02.2008": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:42+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:34:45+00:00"
+  }
+ },
+ "33.02.02.2009": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:48+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:34:53+00:00"
+  }
+ },
+ "33.02.02.2010": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Menengah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:34:56+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Menengah",
+   "fetched_at": "2026-12-11T08:35:00+00:00"
+  }
+ },
+ "33.02.02.2011": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Tinggi",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:35:03+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Tinggi",
+   "fetched_at": "2026-12-11T08:35:07+00:00"
+  }
+ },
+ "33.02.02.2012": {
+  "krb": {},
+  "krb_by_sample": [
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "gm_max": "Sangat Rendah",
+  "eq_class": "Kawasan Rawan Bencana Gempabumi Rendah",
+  "fetched_at": "2026-12-11T08:35:10+00:00",
+  "samples": 5,
+  "gm_forecast": {
+   "month": "2026-12",
+   "layer": "pmbgi:prakiraan_2026_12",
+   "zona_perki_max": "Rendah",
+   "fetched_at": "2026-12-11T08:35:12+00:00"
+  }
  }
 }

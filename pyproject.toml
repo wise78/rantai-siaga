@@ -18,6 +18,9 @@ dependencies = [
     "defusedxml>=0.7.1",
 ]
 
+[project.scripts]
+rantai-worker = "app.worker.main:main"
+
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff", "pip-audit", "respx"]
 

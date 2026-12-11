@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.clock import SystemClock  # noqa: E402
-from app.config import Settings  # noqa: E402
-from app.db import init_db  # noqa: E402
-from app.domain.geo import GM_ORDER, merge_samples, sample_points  # noqa: E402
-from app.magma.client import MagmaClient, MagmaUnavailable  # noqa: E402
-from app.magma.wms import feature_info, forecast_layer  # noqa: E402
+from app.clock import SystemClock
+from app.config import Settings
+from app.db import init_db
+from app.domain.geo import GM_ORDER, merge_samples, sample_points
+from app.magma.client import MagmaClient, MagmaUnavailable
+from app.magma.wms import feature_info, forecast_layer
 
 DESA = ROOT / "data" / "desa"
 OUT = ROOT / "data" / "profiles" / "profiles.json"
