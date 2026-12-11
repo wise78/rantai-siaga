@@ -111,3 +111,14 @@ async def test_ticks_keep_running_while_a_slow_job_is_busy(engine, monkeypatch):
     finally:
         release.set()
         task.cancel()
+
+
+async def test_first_run_stores_official_recommendation(engine):
+    # Walkthrough finding: var_* sorted before volcano_status, so on first boot the VAR had no row to land in
+    from app.models import VolcanoStatus
+
+    ctx = ctx_with(engine, default_jobs(Settings(magma_mode="replay")), FakeClock(datetime(2026, 12, 11, 6, 0, tzinfo=UTC)))
+    await run_once(ctx)
+    with Session(engine) as s:
+        mer = s.get(VolcanoStatus, "MER")
+    assert mer is not None and mer.rekomendasi and mer.var_published_at is not None

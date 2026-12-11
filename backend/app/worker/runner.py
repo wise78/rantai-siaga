@@ -49,7 +49,7 @@ class WorkerContext:
 def _due_jobs(ctx: WorkerContext, now: datetime) -> list[str]:
     due = []
     with open_session(ctx.engine) as s:
-        for name in sorted(ctx.jobs):  # deterministic; volcano_list sorts after others, so it is forced first
+        for name in sorted(ctx.jobs):  # deterministic; the volcano jobs are moved to the front below
             row = s.get(PollJob, name)
             if row is None:
                 s.add(PollJob(name=name, interval_s=ctx.jobs[name][0], next_run_at=now))
@@ -57,9 +57,11 @@ def _due_jobs(ctx: WorkerContext, now: datetime) -> list[str]:
             elif row.next_run_at is None or as_utc(row.next_run_at) <= now:
                 due.append(name)
         s.commit()
-    if "volcano_list" in due:
-        due.remove("volcano_list")
-        due.insert(0, "volcano_list")
+    # names, then status rows, then everything else: VAR reports need a status row to land in
+    for name in ("volcano_status", "volcano_list"):
+        if name in due:
+            due.remove(name)
+            due.insert(0, name)
     return due
 
 
