@@ -1,6 +1,7 @@
 [Unit]
 Description=Rantai Siaga worker (MAGMA pollers, escalation, dispatch)
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 User=rantai

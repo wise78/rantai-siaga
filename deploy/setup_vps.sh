@@ -21,8 +21,8 @@ fi
 # ntfy (official repository)
 if ! command -v ntfy >/dev/null; then
   sudo mkdir -p /etc/apt/keyrings
-  curl -fsSL https://archive.heckel.io/apt/pubkey.txt | sudo gpg --dearmor -o /etc/apt/keyrings/archive.heckel.io.gpg
-  echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/archive.heckel.io.gpg] https://archive.heckel.io/apt debian main" | sudo tee /etc/apt/sources.list.d/archive.heckel.io.list
+  sudo curl -fsSL -o /etc/apt/keyrings/ntfy.gpg https://archive.ntfy.sh/apt/keyring.gpg
+  echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/ntfy.gpg] https://archive.ntfy.sh/apt stable main" | sudo tee /etc/apt/sources.list.d/ntfy.list
   sudo apt-get update -y && sudo apt-get install -y ntfy
 fi
 sed "s/\${DOMAIN}/$DOMAIN/" "$REPO_DIR/deploy/ntfy/server.yml" | sudo tee /etc/ntfy/server.yml >/dev/null
@@ -31,13 +31,15 @@ sed "s/\${DOMAIN}/$DOMAIN/" "$REPO_DIR/deploy/ntfy/server.yml" | sudo tee /etc/n
 id rantai >/dev/null 2>&1 || sudo useradd --system --home "$REPO_DIR" --shell /usr/sbin/nologin rantai
 sudo mkdir -p "$REPO_DIR/var" && sudo chown -R rantai:rantai "$REPO_DIR/var" && sudo chmod 700 "$REPO_DIR/var"
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin sh
-cd "$REPO_DIR" && sudo uv python install 3.12 && sudo uv sync --frozen --no-dev
+# Python goes in a shared dir: under root's home the rantai service user could not execute it
+cd "$REPO_DIR" && sudo env UV_PYTHON_INSTALL_DIR=/opt/uv-python uv python install 3.12 && sudo env UV_PYTHON_INSTALL_DIR=/opt/uv-python uv sync --frozen --no-dev
 sudo chown -R rantai:rantai "$REPO_DIR/.venv"
 
 # .env must exist (copied by hand, never committed); DB lives in var/ with tight permissions
 test -f "$REPO_DIR/.env" || { echo "Copy your .env to $REPO_DIR/.env first (scp)"; exit 1; }
 sudo chown rantai:rantai "$REPO_DIR/.env" && sudo chmod 600 "$REPO_DIR/.env"
-sudo -u rantai env $(sudo cat "$REPO_DIR/.env" | grep -v '^#' | xargs) "$REPO_DIR/.venv/bin/rantai-init"
+# Settings read .env from the working directory, so no secret ever appears on a command line
+(cd "$REPO_DIR" && sudo -u rantai "$REPO_DIR/.venv/bin/rantai-init")
 
 # Services
 sudo cp "$REPO_DIR"/deploy/systemd/*.service /etc/systemd/system/

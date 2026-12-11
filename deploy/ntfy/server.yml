@@ -1,5 +1,5 @@
 # Self-hosted ntfy (Apache-2.0/GPL-2.0) behind Caddy at /ntfy
-base-url: "https://${DOMAIN}/ntfy"
+base-url: "https://${DOMAIN}"  # ntfy rejects a path here; Caddy strips the /ntfy prefix (handle_path)
 listen-http: "127.0.0.1:2586"
 behind-proxy: true
 cache-file: "/var/cache/ntfy/cache.db"

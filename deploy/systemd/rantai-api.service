@@ -1,6 +1,7 @@
 [Unit]
 Description=Rantai Siaga API
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 User=rantai
