@@ -84,3 +84,30 @@ async def test_replay_once_creates_events_then_zero(engine):
 
     assert first > 0
     assert second == first
+
+
+async def test_ticks_keep_running_while_a_slow_job_is_busy(engine, monkeypatch):
+    # Review #7: dispatch/escalation must not wait for a long poller such as gm_forecast
+    import asyncio
+
+    from app.worker import runner
+
+    monkeypatch.setattr(runner, "TICK_SECONDS", 0.01)
+    release = asyncio.Event()
+
+    async def slow(ctx):
+        await release.wait()
+
+    ticks = []
+    ctx = ctx_with(engine, {"slow": (60, slow)})
+    ctx.ticks.append(lambda c, now: ticks.append(now))
+    task = asyncio.create_task(runner.run_forever(ctx))
+    try:
+        for _ in range(200):
+            if len(ticks) >= 2:
+                break
+            await asyncio.sleep(0.01)
+        assert len(ticks) >= 2, "ticks stalled behind the slow job"
+    finally:
+        release.set()
+        task.cancel()

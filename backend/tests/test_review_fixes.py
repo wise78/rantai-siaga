@@ -203,3 +203,22 @@ def test_public_status_flags_old_var_recommendation(db):
     out = {v["code"]: v for v in public_status(db, settings, db.get_bind(), T0)["volcanoes"]}
     assert out["MER"]["rekomendasi_stale"] is True
     assert out["SLA"]["rekomendasi_stale"] is False
+
+
+# --- #7 ntfy after commit ---------------------------------------------------------------------
+def test_ntfy_published_only_after_dispatch_commit(db, village, merapi_event, cards):
+    from sqlmodel import Session
+
+    create_alerts_and_deliveries(db, merapi_event, TARGET, cards, T0, "live")
+    db.commit()
+    engine = db.get_bind()
+    seen = []
+
+    class Probe:
+        def publish(self, contact, delivery, card, event, raw, is_drill):
+            with Session(engine) as other:  # a second connection sees committed rows only
+                seen.append(other.get(Delivery, delivery.id).state)
+            return True
+
+    dispatch_outbox(db, T0, cards, ntfy=Probe())
+    assert seen and set(seen) == {"TERKIRIM"}

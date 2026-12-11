@@ -82,6 +82,7 @@ def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_sta
         stmt = stmt.where(Delivery.drill_run_id == drill_run_id)
     queued = session.exec(stmt).all()
     by_id = {c.id: c for c in cards.cards}
+    pushes = []
     for delivery in queued:
         alert = session.get(Alert, delivery.alert_id)
         event = session.get(HazardEvent, alert.event_id)
@@ -100,13 +101,14 @@ def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_sta
 
             raw = new_token()
             delivery.ack_token_hash = hash_token(raw)
-            ntfy.publish(contact, delivery, by_id.get(delivery.card_id or ""), event, raw,
-                         is_drill=bool(delivery.drill_run_id))
+            pushes.append((contact, delivery, by_id.get(delivery.card_id or ""), event, raw))
         session.add(DeliveryLog(delivery_id=delivery.id, from_state="ANTRE", to_state="TERKIRIM", via="dispatch",
                                 at=now))
         emit(session, "delivery", {"delivery_id": delivery.id, "kode": alert.kode_desa, "state": "TERKIRIM"},
              delivery.drill_run_id, now)
     session.commit()
+    for contact, delivery, card, event, raw in pushes:  # network only after the write lock is released
+        ntfy.publish(contact, delivery, card, event, raw, is_drill=bool(delivery.drill_run_id))
     return len(queued)
 
 

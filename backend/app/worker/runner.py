@@ -63,7 +63,7 @@ def _due_jobs(ctx: WorkerContext, now: datetime) -> list[str]:
     return due
 
 
-async def run_once(ctx: WorkerContext) -> None:
+async def run_jobs(ctx: WorkerContext) -> None:
     now = ctx.clock.now()
     for name in _due_jobs(ctx, now):
         interval, fn = ctx.jobs[name]
@@ -87,6 +87,10 @@ async def run_once(ctx: WorkerContext) -> None:
                 row.last_error, row.consecutive_failures, row.last_ok_at = None, 0, now
             s.add(row)
             s.commit()
+
+
+def run_ticks(ctx: WorkerContext) -> None:
+    now = ctx.clock.now()
     for tick in ctx.ticks:
         try:
             tick(ctx, now)
@@ -94,7 +98,22 @@ async def run_once(ctx: WorkerContext) -> None:
             log.exception("tick %s failed", getattr(tick, "__name__", tick))
 
 
-async def run_forever(ctx: WorkerContext) -> None:
+async def run_once(ctx: WorkerContext) -> None:
+    await run_jobs(ctx)
+    run_ticks(ctx)
+
+
+async def _jobs_loop(ctx: WorkerContext) -> None:
     while True:
-        await run_once(ctx)
+        await run_jobs(ctx)
         await asyncio.sleep(TICK_SECONDS)
+
+
+async def _ticks_loop(ctx: WorkerContext) -> None:
+    while True:  # own loop and thread: dispatch/escalation never wait for a slow poller (gm_forecast)
+        await asyncio.to_thread(run_ticks, ctx)
+        await asyncio.sleep(TICK_SECONDS)
+
+
+async def run_forever(ctx: WorkerContext) -> None:
+    await asyncio.gather(_jobs_loop(ctx), _ticks_loop(ctx))
