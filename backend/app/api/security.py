@@ -20,6 +20,7 @@ SESSION_COOKIE = "rs_session"
 SESSION_TTL = timedelta(hours=8)
 LOCKOUT_AFTER = 5
 LOCKOUT_FOR = timedelta(minutes=15)
+ACCOUNT_LOCK_AFTER = 30  # failures from all clients together; per-client lock stays at LOCKOUT_AFTER
 
 
 def hash_password(password: str) -> str:

@@ -63,3 +63,18 @@ def test_lockout_is_per_client_so_one_guesser_cannot_lock_out_the_judges(env):
         assert login(guesser, "juri", "wrong").status_code == 401
     assert login(guesser, "juri", "juri-pass-123").status_code == 423
     assert login(judge, "juri", "juri-pass-123").status_code == 200
+
+
+def test_distributed_guessing_still_locks_the_account(env):
+    # Security review of the per-client lockout: many IPs must not get unlimited guesses at one account
+    from app.api.security import ACCOUNT_LOCK_AFTER, LOCKOUT_AFTER
+    from fastapi.testclient import TestClient
+
+    app = env["client"].app
+    clients_needed = -(-ACCOUNT_LOCK_AFTER // LOCKOUT_AFTER)
+    for i in range(clients_needed):
+        bot = TestClient(app, base_url="http://localhost", client=(f"203.0.113.{i + 1}", 5000))
+        for _ in range(LOCKOUT_AFTER):
+            login(bot, "juri", "wrong")
+    fresh = TestClient(app, base_url="http://localhost", client=("198.51.100.7", 5000))
+    assert login(fresh, "juri", "juri-pass-123").status_code == 423
