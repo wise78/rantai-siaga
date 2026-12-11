@@ -15,5 +15,6 @@ export type PublicStatus = {
   volcanoes: Volcano[]
   banyumas: { forecast_month: string | null; forecast_counts: Record<string, number> }
   credentials_expired: boolean
+  replay: boolean
   disclaimer: string
 }

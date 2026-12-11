@@ -1,0 +1,11 @@
+id: merapi_siaga
+judul: "Gladi: Gunung Merapi Level III (Siaga)"
+deskripsi: >
+  Memutar ulang catatan resmi MAGMA tingkat aktivitas Gunung Merapi (status-date) beserta laporan aktivitas
+  (VAR) terakhirnya, tanpa diubah. Desa di KRB Merapi menerima kartu tugas per peran.
+steps:
+  - kind: VOLCANO_LEVEL
+    volcano_code: MER
+    list_fixture: api_v2_volcano_list.json
+    status_fixture: api_v2_volcano_list_status-date.json
+    var_fixture: api_v2_volcano_var_MER.json

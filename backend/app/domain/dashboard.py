@@ -140,6 +140,7 @@ def health(session: Session, settings: Settings, engine: Engine, now: datetime) 
 
 def public_status(session: Session, settings: Settings, engine: Engine, now: datetime) -> dict[str, Any]:
     state = token_state(settings, engine)
+    replay = settings.magma_mode == "replay"  # recorded data must never look current (rule 8.4)
     volcanoes = []
     for code in settings.watched_volcanoes:
         row = session.get(VolcanoStatus, code)
@@ -148,7 +149,8 @@ def public_status(session: Session, settings: Settings, engine: Engine, now: dat
         tz = TZ_BY_CODE.get(code, "WIB")
         volcanoes.append({
             "code": code, "name": row.name, "level": row.level, "status_text": row.status_text,
-            "since": row.since, "fetched_at": iso(row.fetched_at), "stale": is_stale("status", row.fetched_at, now),
+            "since": row.since, "fetched_at": iso(row.fetched_at),
+            "stale": replay or is_stale("status", row.fetched_at, now),
             "consistency_hold": row.consistency_hold, "rekomendasi": row.rekomendasi,
             "var_published_at": iso(row.var_published_at),
             "attribution": attribution_long(row.var_published_at, row.fetched_at, tz),
@@ -165,7 +167,8 @@ def public_status(session: Session, settings: Settings, engine: Engine, now: dat
     return {
         "volcanoes": volcanoes,
         "banyumas": {"forecast_month": month, "forecast_counts": forecast_counts},
-        "credentials_expired": state != "active" and any_stale,
+        "credentials_expired": not replay and state != "active" and any_stale,
+        "replay": replay,
         "disclaimer": "Aplikasi ini bukan kanal peringatan resmi PVMBG.",
     }
 

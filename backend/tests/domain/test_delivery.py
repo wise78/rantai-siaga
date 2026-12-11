@@ -84,3 +84,9 @@ def test_village_status_colors(db, cards, village, merapi_event):
     apply_action(db, nakes, 9, "pwa", T0)
     assert village_status(ds, T0) == "UNGU"
     assert village_status([], T0) == "ABU"
+
+
+def test_synthetic_contacts_never_queued_for_real_sms(db, cards, village, merapi_event):
+    make(db, cards, merapi_event, mode="live")
+    dispatch_outbox(db, T0, cards, sms_status="ANTRE")
+    assert {m.status for m in db.exec(select(SmsOutbox)).all()} == {"SIM"}  # fixture contacts are simulated

@@ -1,0 +1,75 @@
+import json
+
+import pytest
+from app.api.main import create_app
+from app.api.security import hash_password, petugas_token
+from app.clock import FakeClock
+from app.config import Settings
+from app.db import init_db
+from app.models import AdminUser, Desa, DesaProfile
+from app.seed import seed_contacts
+from fastapi.testclient import TestClient
+from sqlmodel import Session
+
+from tests.api.conftest import CSRF, login
+from tests.conftest import T0
+
+SECRET = "y" * 40
+
+
+def test_petugas_token_deterministic_and_secret_bound():
+    assert petugas_token(SECRET, 5) == petugas_token(SECRET, 5)
+    assert petugas_token(SECRET, 5) != petugas_token(SECRET, 6)
+    assert petugas_token(SECRET, 5) != petugas_token("z" * 40, 5)
+
+
+@pytest.fixture
+def gl(tmp_path, cards):
+    settings = Settings(magma_mode="replay", jwt_secret=SECRET, db_path=str(tmp_path / "g.db"))
+    engine = init_db(settings.db_path)
+    with Session(engine, expire_on_commit=False) as s:
+        s.add(AdminUser(username="juri", password_hash=hash_password("juri-pass-123"), role="demo"))
+        s.add(AdminUser(username="juri2", password_hash=hash_password("juri-pass-123"), role="demo"))
+        s.add(Desa(kode="33.02.01.2001", nama="Cirahab", kecamatan="Lumbir", kabupaten="Kabupaten Banyumas",
+                   area="banyumas", lat=-7.47, lng=109.03))
+        s.add(DesaProfile(kode="33.02.01.2001", krb="{}", gm_max="Tinggi",
+                          gm_forecast=json.dumps({"month": "2026-12", "zona_perki_max": "Tinggi"})))
+        s.commit()
+        assert seed_contacts(s, SECRET) == 6
+        s.commit()
+    from app.domain.geo import DesaIndex
+
+    ring = [[109.02, -7.48], [109.04, -7.48], [109.04, -7.46], [109.02, -7.46], [109.02, -7.48]]
+    index = DesaIndex([{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [ring]},
+                        "properties": {"kode": "33.02.01.2001", "nama": "Cirahab", "kecamatan": "Lumbir",
+                                       "kabupaten": "Kabupaten Banyumas", "area": "banyumas",
+                                       "centroid": [-7.47, 109.03]}}])
+    from app.domain.cards import CardLibrary
+    from app.paths import CARDS
+
+    app = create_app(settings=settings, engine=engine, clock=FakeClock(T0), cards=CardLibrary.load(CARDS),
+                     index=index, stream_max_seconds=0)
+    return TestClient(app, base_url="http://localhost")
+
+
+def test_gladi_start_contacts_and_staff_link(gl):
+    login(gl, "juri", "juri-pass-123")
+    scenarios = gl.get("/api/gladi/scenarios").json()
+    assert {s["id"] for s in scenarios} >= {"prakiraan_banyumas"}
+    run = gl.post("/api/gladi/start", json={"scenario_id": "prakiraan_banyumas"}, headers=CSRF).json()
+    villages = gl.get(f"/api/gladi/{run['drill_run_id']}/contacts").json()
+    assert villages[0]["nama"] == "Cirahab"
+    kades = next(c for c in villages[0]["contacts"] if c["role"] == "KADES")
+    assert kades["link"].startswith("/d/") and "****" in kades["phone"]
+    token = kades["link"][3:]
+    me = gl.get("/api/petugas/me", headers={"X-Petugas-Token": token}).json()
+    assert me["deliveries"][0]["is_drill"] is True
+    assert me["deliveries"][0]["card"]["judul"] == "Prakiraan gerakan tanah bulan ini"
+
+
+def test_other_demo_user_cannot_stop_drill(gl):
+    login(gl, "juri", "juri-pass-123")
+    run = gl.post("/api/gladi/start", json={"scenario_id": "prakiraan_banyumas"}, headers=CSRF).json()
+    gl.cookies.clear()
+    login(gl, "juri2", "juri-pass-123")
+    assert gl.post(f"/api/gladi/{run['drill_run_id']}/stop", headers=CSRF).status_code == 403

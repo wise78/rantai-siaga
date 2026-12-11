@@ -7,15 +7,26 @@ from dataclasses import dataclass
 from fastapi import FastAPI, Request
 from sqlalchemy.engine import Engine
 
-from app.api import routes_auth, routes_bpbd, routes_petugas, routes_public, routes_sms, routes_stream
+from app.api import (
+    routes_auth,
+    routes_bpbd,
+    routes_gladi,
+    routes_petugas,
+    routes_public,
+    routes_sms,
+    routes_stream,
+)
 from app.api.security import RateLimiter
 from app.clock import Clock, SystemClock
 from app.config import Settings, get_settings
 from app.db import init_db
 from app.domain.cards import CardLibrary
-from app.paths import CARDS
+from app.domain.geo import DesaIndex
+from app.domain.pipeline import Pipeline
+from app.paths import CARDS, DESA_FILES
 
 log = logging.getLogger(__name__)
+VOLCANO_KRB_NAMES = {"MER": "MERAPI", "SLA": "SLAMET"}  # MAGMA volcano code -> KRB layer name (namobj)
 
 
 @dataclass
@@ -27,10 +38,12 @@ class ApiContext:
     jwt_secret: str
     limiter: RateLimiter
     stream_max_seconds: float | None
+    pipeline: Pipeline
 
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None, clock: Clock | None = None,
-               cards: CardLibrary | None = None, stream_max_seconds: float | None = None) -> FastAPI:
+               cards: CardLibrary | None = None, stream_max_seconds: float | None = None,
+               index: DesaIndex | None = None) -> FastAPI:
     settings = settings or get_settings()
     if settings.jwt_secret is not None:
         jwt_secret = settings.jwt_secret.get_secret_value()
@@ -40,10 +53,13 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None, c
     else:
         raise RuntimeError("JWT_SECRET must be set in .env for live mode")
     app = FastAPI(title="Rantai Siaga API", docs_url=None, redoc_url=None, openapi_url=None)
+    cards = cards or CardLibrary.load(CARDS)
+    index = index or DesaIndex.load(DESA_FILES)
+    pipeline = Pipeline(index=index, cards=cards, names=VOLCANO_KRB_NAMES, delivery_mode=settings.delivery_mode)
     app.state.ctx = ApiContext(
         settings=settings, engine=engine or init_db(settings.db_path), clock=clock or SystemClock(),
-        cards=cards or CardLibrary.load(CARDS), jwt_secret=jwt_secret, limiter=RateLimiter(),
-        stream_max_seconds=stream_max_seconds,
+        cards=cards, jwt_secret=jwt_secret, limiter=RateLimiter(), stream_max_seconds=stream_max_seconds,
+        pipeline=pipeline,
     )
 
     @app.middleware("http")
@@ -56,7 +72,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None, c
             response.headers.setdefault("Cache-Control", "no-store")
         return response
 
-    for module in (routes_public, routes_auth, routes_bpbd, routes_petugas, routes_sms, routes_stream):
+    for module in (routes_public, routes_auth, routes_bpbd, routes_petugas, routes_sms, routes_stream, routes_gladi):
         app.include_router(module.router)
     app.include_router(routes_bpbd.admin_router)
     return app

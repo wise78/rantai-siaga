@@ -1,0 +1,7 @@
+id: prakiraan_banyumas
+judul: "Gladi: Prakiraan gerakan tanah Banyumas bulan ini"
+deskripsi: >
+  Memakai prakiraan gerakan tanah bulanan resmi MAGMA (peta WMS) per desa. Desa dengan zona Tinggi atau
+  Menengah menerima kartu kesiapsiagaan: ronda lereng saat hujan lebih dari 2 jam.
+steps:
+  - kind: GM_FORECAST

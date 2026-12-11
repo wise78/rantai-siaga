@@ -136,3 +136,15 @@ def utcnow() -> datetime:
 def mask_phone(phone: str) -> str:
     """Judges' demo role never sees full phone numbers."""
     return phone if len(phone) < 8 else f"{phone[:6]}****{phone[-4:]}"
+
+
+def petugas_token(secret: str, contact_id: int) -> str:
+    """Staff link token for SYNTHETIC demo contacts, derived from the server secret (nothing stored raw).
+
+    Real contacts get random tokens (new_token) shown once at creation.
+    """
+    import base64
+    import hmac
+
+    digest = hmac.new(secret.encode(), f"petugas:{contact_id}".encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest[:24]).decode().rstrip("=")

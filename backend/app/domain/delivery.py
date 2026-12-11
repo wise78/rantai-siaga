@@ -87,7 +87,8 @@ def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_sta
         delivery.next_escalation_at = now + T1 / factor
         body = format_sms(delivery, by_id.get(delivery.card_id or ""), event, desa.nama if desa else alert.kode_desa,
                           event.fetched_at, is_drill=bool(delivery.drill_run_id))
-        session.add(SmsOutbox(phone=contact.phone, body=body, segments=sms_segments(body), status=sms_status,
+        status = "SIM" if contact.is_simulated else sms_status  # synthetic people never get a real SMS
+        session.add(SmsOutbox(phone=contact.phone, body=body, segments=sms_segments(body), status=status,
                               delivery_id=delivery.id, drill_run_id=delivery.drill_run_id, created_at=now))
         session.add(DeliveryLog(delivery_id=delivery.id, from_state="ANTRE", to_state="TERKIRIM", via="dispatch",
                                 at=now))

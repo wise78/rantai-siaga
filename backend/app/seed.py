@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.models import Desa, DesaProfile
 
@@ -29,3 +29,59 @@ def load_reference_data(session: Session, desa_paths: list[Path | str], profiles
                 gm_forecast=json.dumps(prof["gm_forecast"]) if prof.get("gm_forecast") else None,
             ))
     return count
+
+
+ROLES = ["KADES", "RELAWAN", "NAKES", "TAKMIR", "CADANGAN", "CAMAT"]
+
+
+def _target_villages(session: Session) -> list[str]:
+    """Villages that any scenario can target: inside a volcano KRB, or Banyumas with a Tinggi/Menengah forecast."""
+    kodes = []
+    for p in session.exec(select(DesaProfile)).all():
+        krb = json.loads(p.krb or "{}")
+        forecast = json.loads(p.gm_forecast) if p.gm_forecast else {}
+        if any(v >= 1 for v in krb.values()) or forecast.get("zona_perki_max") in ("Tinggi", "Menengah") \
+                or p.gm_max in ("Tinggi", "Menengah"):
+            kodes.append(p.kode)
+    return sorted(kodes)
+
+
+def seed_contacts(session: Session, secret: str) -> int:
+    """Synthetic staff (clearly labelled SIMULASI) for every village a scenario can reach. Idempotent."""
+    from app.api.security import hash_token, petugas_token
+    from app.models import Contact
+
+    created = 0
+    serial = len(session.exec(select(Contact)).all())
+    for kode in _target_villages(session):
+        existing = {c.role for c in session.exec(select(Contact).where(Contact.kode_desa == kode)).all()}
+        for role in ROLES:
+            if role in existing:
+                continue
+            serial += 1
+            contact = Contact(kode_desa=kode, role=role, nama=f"Petugas Simulasi {serial:04d}",
+                              phone=f"+62800{serial:08d}", access_token_hash="pending", is_simulated=True)
+            session.add(contact)
+            session.flush()
+            contact.access_token_hash = hash_token(petugas_token(secret, contact.id))
+            session.add(contact)
+            created += 1
+    return created
+
+
+def seed_users(session: Session, admin_password: str | None, juri_password: str | None) -> list[tuple[str, str]]:
+    """Create admin and juri accounts if missing. Returns generated passwords to print once."""
+    import secrets as _secrets
+
+    from app.api.security import hash_password
+    from app.models import AdminUser
+
+    generated = []
+    for username, role, password in (("admin", "admin", admin_password), ("juri", "demo", juri_password)):
+        if session.exec(select(AdminUser).where(AdminUser.username == username)).first():
+            continue
+        if not password:
+            password = _secrets.token_urlsafe(12)
+            generated.append((username, password))
+        session.add(AdminUser(username=username, password_hash=hash_password(password), role=role))
+    return generated

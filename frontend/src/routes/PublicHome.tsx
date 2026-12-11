@@ -30,6 +30,11 @@ export function PublicHome() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
+      {data?.replay && (
+        <p role="status" className="bg-line px-5 py-2 text-center text-sm font-semibold">
+          Mode rekaman: data di halaman ini adalah rekaman MAGMA, bukan status terkini. Rujuk magma.esdm.go.id
+        </p>
+      )}
       {data?.credentials_expired && (
         <p role="status" className="bg-line px-5 py-2 text-center text-sm font-semibold">
           Kredensial hackathon berakhir; status tidak lagi diperbarui — rujuk magma.esdm.go.id
