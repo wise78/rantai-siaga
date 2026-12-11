@@ -28,6 +28,10 @@ export default defineConfig({
       workbox: { navigateFallback: '/index.html', navigateFallbackDenylist: [/^\/api/, /^\/healthz/] },
     }),
   ],
+  build: {
+    // Fonts are always served as files: the production CSP (font-src 'self') blocks data: URIs
+    assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   server: {
     proxy: { '/api': 'http://127.0.0.1:8000', '/healthz': 'http://127.0.0.1:8000' },
   },

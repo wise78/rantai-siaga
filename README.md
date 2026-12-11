@@ -56,7 +56,7 @@ Fitur utama:
 
 | Data | Endpoint | Interval | Untuk |
 |---|---|---|---|
-| Tingkat aktivitas + tanggal berlaku | `GET /api/v2/volcano/list/status-date` | 5 menit | Sumber status resmi (teks persis) dan pemicu perubahan level |
+| Tingkat aktivitas + tanggal laporan terakhir | `GET /api/v2/volcano/list/status-date` | 5 menit | Sumber status resmi (teks persis) dan pemicu perubahan level |
 | Laporan aktivitas (VAR) | `GET /api/v2/volcano/var/{MER,SLA}` | 15 menit | Rekomendasi resmi + pengecekan konsistensi |
 | Letusan (VEN) | `GET /api/public/cap/feed` → `GET /api/v2/volcano/ven/{id}` | 60 detik (feed publik) | Pemicu erupsi tanpa memakai kuota |
 | Gempa bumi | `GET /api/v2/earthquake-tsunami/latest` | 10 menit | Kartu pemeriksaan bangunan (M ≥ 5, ≤ 100 km) |

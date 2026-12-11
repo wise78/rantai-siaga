@@ -1,3 +1,11 @@
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+/** "2026-12-11" -> "11 Des 2026" (a calendar date from MAGMA, no time zone to convert). */
+function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : iso
+}
+
 const COLOR: Record<number, string> = {
   1: 'bg-level-1 text-white',
   2: 'bg-level-2 text-ink',
@@ -16,7 +24,8 @@ export function StatusLevel({ level, text, since, size = 'md' }: { level: number
       >
         {text}
       </span>
-      {since && <span className="text-sm text-muted">berlaku sejak {since}</span>}
+      {/* status-date gives the date of MAGMA's latest report, not the day the level began */}
+      {since && <span className="text-sm text-muted">laporan terakhir {formatDate(since)}</span>}
     </div>
   )
 }

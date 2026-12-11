@@ -27,6 +27,13 @@ describe('compliance components', () => {
     expect(screen.getByText('Level III (Siaga)')).toBeInTheDocument()
   })
 
+  it('StatusLevel labels the status-date date as the report date, not the start of the status', () => {
+    // MAGMA status-date gives the date of the latest report (every volcano shows today), not when the level began
+    render(<StatusLevel level={3} text="Level III (Siaga)" since="2026-12-11" />)
+    expect(screen.getByText(/laporan terakhir 11 Des 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/berlaku sejak/)).not.toBeInTheDocument()
+  })
+
   it('ActionCard shows rekomendasi asli label and local-guidance label', () => {
     render(
       <ActionCard
