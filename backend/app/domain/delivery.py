@@ -74,7 +74,8 @@ def clock_factor(session: Session, drill_run_id: int) -> float:
     return run.clock_factor if run else 1.0
 
 
-def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_status: str = "SIM") -> int:
+def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_status: str = "SIM",
+                    ntfy=None) -> int:
     queued = session.exec(select(Delivery).where(Delivery.state == "ANTRE")).all()
     by_id = {c.id: c for c in cards.cards}
     for delivery in queued:
@@ -90,6 +91,13 @@ def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_sta
         status = "SIM" if contact.is_simulated else sms_status  # synthetic people never get a real SMS
         session.add(SmsOutbox(phone=contact.phone, body=body, segments=sms_segments(body), status=status,
                               delivery_id=delivery.id, drill_run_id=delivery.drill_run_id, created_at=now))
+        if ntfy is not None:
+            from app.api.security import hash_token, new_token
+
+            raw = new_token()
+            delivery.ack_token_hash = hash_token(raw)
+            ntfy.publish(contact, delivery, by_id.get(delivery.card_id or ""), event, raw,
+                         is_drill=bool(delivery.drill_run_id))
         session.add(DeliveryLog(delivery_id=delivery.id, from_state="ANTRE", to_state="TERKIRIM", via="dispatch",
                                 at=now))
         emit(session, "delivery", {"delivery_id": delivery.id, "kode": alert.kode_desa, "state": "TERKIRIM"},

@@ -64,6 +64,7 @@ def seed_contacts(session: Session, secret: str) -> int:
             session.add(contact)
             session.flush()
             contact.access_token_hash = hash_token(petugas_token(secret, contact.id))
+            contact.ntfy_topic = "rs_" + hash_token(f"ntfy:{secret}:{contact.id}")[:32]
             session.add(contact)
             created += 1
     return created
