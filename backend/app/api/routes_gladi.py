@@ -37,7 +37,7 @@ def start(body: StartIn, request: Request, db: Session = Depends(get_db), user: 
         raise HTTPException(404, "Skenario tidak ditemukan")
     now = ctx.clock.now()
     run = start_drill(db, scenario, ctx.pipeline, user.id, now)
-    dispatch_outbox(db, now, ctx.cards)
+    dispatch_outbox(db, now, ctx.cards, ntfy=ctx.ntfy, drill_run_id=run.id)
     db.add(AuditLog(at=now, actor=user.username, action="gladi_start", target=scenario.id))
     db.commit()
     return {"drill_run_id": run.id, "clock_factor": run.clock_factor, "scenario": scenario.judul}
@@ -51,7 +51,7 @@ def start_from_event(event_id: int, request: Request, db: Session = Depends(get_
         run = from_event(db, event_id, ctx.pipeline, user.id, ctx.clock.now())
     except KeyError:
         raise HTTPException(404, "Kejadian tidak ditemukan") from None
-    dispatch_outbox(db, ctx.clock.now(), ctx.cards)
+    dispatch_outbox(db, ctx.clock.now(), ctx.cards, ntfy=ctx.ntfy, drill_run_id=run.id)
     return {"drill_run_id": run.id, "clock_factor": run.clock_factor}
 
 

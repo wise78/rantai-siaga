@@ -20,6 +20,15 @@ class NtfyPublisher:
     public_base_url: str
     link_secret: str
 
+    @classmethod
+    def from_settings(cls, settings) -> "NtfyPublisher | None":
+        if not (settings.ntfy_url and settings.jwt_secret):
+            return None
+        token = settings.ntfy_publish_token.get_secret_value() if settings.ntfy_publish_token else None
+        return cls(base_url=settings.ntfy_url.rstrip("/"), token=token,
+                   public_base_url=settings.public_base_url.rstrip("/"),
+                   link_secret=settings.jwt_secret.get_secret_value())
+
     def publish(self, contact: Contact, delivery: Delivery, card: Card | None, event: HazardEvent,
                 ack_token_raw: str, is_drill: bool) -> bool:
         from app.api.security import petugas_token

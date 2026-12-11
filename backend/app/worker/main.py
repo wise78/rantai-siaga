@@ -34,14 +34,9 @@ def build_context(settings: Settings | None = None, clock: Clock | None = None) 
                             delivery_mode=settings.delivery_mode)
         ctx.on_event.append(pipeline.hook)
     sms_status = "ANTRE" if settings.sms_gateway_token else "SIM"
-    ntfy = None
-    if settings.ntfy_url and settings.jwt_secret:
-        from app.channels.ntfy import NtfyPublisher
+    from app.channels.ntfy import NtfyPublisher
 
-        ntfy = NtfyPublisher(base_url=settings.ntfy_url.rstrip("/"),
-                             token=settings.ntfy_publish_token.get_secret_value() if settings.ntfy_publish_token else None,
-                             public_base_url=settings.public_base_url.rstrip("/"),
-                             link_secret=settings.jwt_secret.get_secret_value())
+    ntfy = NtfyPublisher.from_settings(settings)
 
     def tick_dispatch(c: WorkerContext, now) -> None:
         with open_session(c.engine) as s:

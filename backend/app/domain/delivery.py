@@ -75,8 +75,12 @@ def clock_factor(session: Session, drill_run_id: int) -> float:
 
 
 def dispatch_outbox(session: Session, now: datetime, cards: CardLibrary, sms_status: str = "SIM",
-                    ntfy=None) -> int:
-    queued = session.exec(select(Delivery).where(Delivery.state == "ANTRE")).all()
+                    ntfy=None, drill_run_id: int | None = None) -> int:
+    """Send queued deliveries; with drill_run_id, only that drill's (the real queue stays with the worker)."""
+    stmt = select(Delivery).where(Delivery.state == "ANTRE")
+    if drill_run_id is not None:
+        stmt = stmt.where(Delivery.drill_run_id == drill_run_id)
+    queued = session.exec(stmt).all()
     by_id = {c.id: c for c in cards.cards}
     for delivery in queued:
         alert = session.get(Alert, delivery.alert_id)

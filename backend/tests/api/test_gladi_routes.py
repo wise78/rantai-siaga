@@ -73,3 +73,28 @@ def test_other_demo_user_cannot_stop_drill(gl):
     gl.cookies.clear()
     login(gl, "juri2", "juri-pass-123")
     assert gl.post(f"/api/gladi/{run['drill_run_id']}/stop", headers=CSRF).status_code == 403
+
+
+def test_gladi_start_leaves_real_queue_to_the_worker(gl):
+    # Review #2: starting a drill must only send the drill's own deliveries; real ones belong to the worker
+    from app.domain.delivery import create_alerts_and_deliveries
+    from app.domain.targeting import Target
+    from app.models import Delivery, HazardEvent, SmsOutbox
+    from sqlmodel import select
+
+    engine = gl.app.state.ctx.engine
+    with Session(engine, expire_on_commit=False) as s:
+        real = HazardEvent(kind="GM_FORECAST", source_ref="real-1", level=3, status_text="Tinggi",
+                           title="Prakiraan", fetched_at=T0, drill_run_id=0)
+        s.add(real)
+        s.commit()
+        create_alerts_and_deliveries(s, real, [Target("33.02.01.2001", "GT_PRAKIRAAN", "x")],
+                                     gl.app.state.ctx.cards, T0, "live")
+        s.commit()
+    login(gl, "juri", "juri-pass-123")
+    gl.post("/api/gladi/start", json={"scenario_id": "prakiraan_banyumas"}, headers=CSRF)
+    with Session(engine) as s:
+        real_states = {d.state for d in s.exec(select(Delivery).where(Delivery.drill_run_id == 0)).all()}
+        real_sms = s.exec(select(SmsOutbox).where(SmsOutbox.drill_run_id == 0)).all()
+    assert real_states == {"ANTRE"}
+    assert real_sms == []

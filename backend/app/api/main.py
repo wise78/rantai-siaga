@@ -18,6 +18,7 @@ from app.api import (
 )
 from app.api.security import RateLimiter
 from app.clock import Clock, SystemClock
+from app.channels.ntfy import NtfyPublisher
 from app.config import Settings, get_settings
 from app.db import init_db
 from app.domain.cards import CardLibrary
@@ -39,6 +40,7 @@ class ApiContext:
     limiter: RateLimiter
     stream_max_seconds: float | None
     pipeline: Pipeline
+    ntfy: NtfyPublisher | None = None
 
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None, clock: Clock | None = None,
@@ -59,7 +61,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None, c
     app.state.ctx = ApiContext(
         settings=settings, engine=engine or init_db(settings.db_path), clock=clock or SystemClock(),
         cards=cards, jwt_secret=jwt_secret, limiter=RateLimiter(), stream_max_seconds=stream_max_seconds,
-        pipeline=pipeline,
+        pipeline=pipeline, ntfy=NtfyPublisher.from_settings(settings),
     )
 
     @app.middleware("http")
