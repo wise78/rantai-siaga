@@ -7,7 +7,7 @@ Tim Magma Mia! (Universitas Jenderal Soedirman) · MAGMA API Hackathon 2026
 > Rantai Siaga melengkapi MAGMA Indonesia dan **bukan kanal peringatan resmi PVMBG**. Semua informasi kebencanaan
 > ditampilkan dengan sumber "MAGMA Indonesia, PVMBG" dan waktu pembaruannya.
 
-- Aplikasi daring: `https://<domain>` (diisi setelah deploy)
+- Aplikasi daring: <https://rantai-siaga.eastasia.cloudapp.azure.com>
 - Akun juri: dikirim di formulir pengumpulan, tidak ditulis di repositori
 - Video demo: (tautan di formulir pengumpulan)
 
@@ -51,6 +51,10 @@ Fitur utama:
    dengan waktu dipercepat 30×. Setiap sesi latihan terpisah, jadi beberapa juri bisa mencoba bersamaan.
 9. **Naskah pengumuman TOA** untuk takmir dan **laporan pasca-kejadian** yang bisa dicetak (rantai waktu dari terbit di
    MAGMA sampai konfirmasi tiap desa).
+10. **Cek desa Anda (untuk warga)**: warga mengetik nama desa atau memakai lokasinya, lalu melihat zona KRB dari peta
+    MAGMA, status resmi gunung api beserta rekomendasi aslinya, zona prakiraan gerakan tanah bulan ini, dan desa
+    bersaudaranya. Tautan `/?desa=<kode>` bisa dibagikan lewat WhatsApp atau SMS. Aplikasi tidak pernah menyatakan
+    sebuah desa "aman"; lokasi tidak disimpan.
 
 ## Pemanfaatan API MAGMA
 
@@ -87,12 +91,24 @@ permintaan `/api/v2` per hari (16% kuota).
 
 Python 3.12 · FastAPI · SQLModel/SQLite (WAL) · httpx · Shapely · argon2 · PyJWT · defusedxml ·
 React 19 + Vite + TypeScript · Tailwind CSS · Leaflet + OpenStreetMap · Lucide · vite-plugin-pwa ·
-ntfy (push, self-hosted) · Caddy (HTTPS) · systemd. Pengujian: pytest (149 tes), Vitest, Playwright (10 tes e2e).
+ntfy (push, self-hosted) · Caddy (HTTPS) · systemd. Pengujian: pytest, Vitest, Playwright (e2e).
 Daftar lengkap komponen, versi dan lisensi: [`docs/COMPONENTS.md`](docs/COMPONENTS.md). Keamanan dan hasil pemindaian
 dependensi: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 Arsitektur: dua proses Python (`rantai-api` untuk HTTP/SSE, `rantai-worker` untuk polling MAGMA, eskalasi dan
 pengiriman) berbagi satu file SQLite, di belakang Caddy. Rincian desain: `docs/superpowers/specs/`.
+
+## Keberlanjutan dan pengembangan
+
+- **Biaya rendah**: satu VM kecil (2 vCPU, ±1 GB RAM) menjalankan semuanya; seluruh komponen open source, tanpa layanan
+  berbayar. Notifikasi lewat ntfy yang dipasang sendiri; kuota MAGMA terpakai ±16% per hari.
+- **Wilayah baru dengan sedikit kerja**: tambah batas desa (`scripts/prepare_desa.py --kab`), ambil profil bahaya
+  dari MAGMA (`scripts/profile_desa.py`), dan isi daftar desa bersaudara. Gunung api yang dipantau diatur lewat
+  `WATCHED_VOLCANOES` di `.env`; gunung baru cukup ditambah satu baris pemetaan kode ke nama lapisan KRB.
+- **Siap dipakai BPBD**: kartu tugas disusun dari Renkon/SOP dan bisa ditinjau BPBD (`data/cards/`). Gladi memakai
+  data MAGMA asli, sehingga latihan rutin desa bisa diukur (persentase desa menjawab, waktu konfirmasi) dan dicetak.
+- **Pekerjaan berikutnya**: antarmuka impor kontak nyata (saat ini lewat skrip seed), aplikasi gerbang SMS di HP
+  Android (endpoint `/api/sms-gateway/*` sudah ada), dan uji lapangan bersama satu desa dan BPBD.
 
 ## Menjalankan secara lokal (mode rekaman, tanpa kredensial)
 
