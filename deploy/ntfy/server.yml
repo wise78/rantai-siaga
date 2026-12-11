@@ -1,0 +1,9 @@
+# Self-hosted ntfy (Apache-2.0/GPL-2.0) behind Caddy at /ntfy
+base-url: "https://${DOMAIN}/ntfy"
+listen-http: "127.0.0.1:2586"
+behind-proxy: true
+cache-file: "/var/cache/ntfy/cache.db"
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+# The backend publishes with its own user; staff subscribe to their unguessable rs_* topic (read-only).
+# After install: ntfy user add --role=user rantai-backend ; ntfy access rantai-backend 'rs_*' write-only ; ntfy access '*' 'rs_*' read-only

@@ -1,0 +1,18 @@
+[Unit]
+Description=Rantai Siaga worker (MAGMA pollers, escalation, dispatch)
+After=network-online.target
+
+[Service]
+User=rantai
+WorkingDirectory=/srv/rantai
+EnvironmentFile=/srv/rantai/.env
+ExecStart=/srv/rantai/.venv/bin/rantai-worker
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/rantai/var
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

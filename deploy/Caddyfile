@@ -1,0 +1,31 @@
+# Rantai Siaga reverse proxy. DOMAIN comes from /etc/default/caddy-rantai (e.g. rantaisiaga.southeastasia.cloudapp.azure.com)
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://vsi.esdm.go.id; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000 {
+			flush_interval -1
+		}
+	}
+	handle /healthz {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle_path /ntfy/* {
+		reverse_proxy 127.0.0.1:2586
+	}
+	handle {
+		root * /srv/rantai/frontend/dist
+		try_files {path} /index.html
+		file_server
+	}
+}
