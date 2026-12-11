@@ -1,0 +1,200 @@
+"""Read models for the BPBD dashboard, the public page and the staff PWA."""
+
+import json
+import statistics
+from datetime import datetime, timedelta
+from typing import Any
+
+from sqlalchemy.engine import Engine
+from sqlmodel import Session, select
+
+from app.clock import as_utc
+from app.config import Settings
+from app.domain.attribution import attribution_long
+from app.domain.cards import CardLibrary
+from app.domain.delivery import ACK_ROLES, RANK, T2, clock_factor, village_status
+from app.domain.staleness import is_stale
+from app.magma.client import token_state
+from app.models import (
+    Alert,
+    Contact,
+    Delivery,
+    Desa,
+    DesaProfile,
+    DrillRun,
+    HazardEvent,
+    PollJob,
+    VolcanoStatus,
+)
+
+TZ_BY_CODE = {"MER": "WIB", "SLA": "WIB"}
+
+
+def iso(value: datetime | None) -> str | None:
+    return as_utc(value).isoformat() if value else None
+
+
+def event_view(event: HazardEvent, now: datetime) -> dict[str, Any]:
+    return {
+        "id": event.id, "kind": event.kind, "title": event.title, "status_text": event.status_text,
+        "level": event.level, "rekomendasi_asli": event.rekomendasi_asli, "published_at": iso(event.published_at),
+        "fetched_at": iso(event.fetched_at), "url": event.url, "volcano_code": event.volcano_code,
+        "is_drill": bool(event.drill_run_id), "drill_run_id": event.drill_run_id,
+        "stale": is_stale("event", event.fetched_at, now) and not event.drill_run_id,
+        "extra": json.loads(event.extra or "{}"),
+    }
+
+
+def _ack_seconds(deliveries: list[Delivery]) -> float | None:
+    sent = [as_utc(d.sent_at) for d in deliveries if d.sent_at]
+    acks = [as_utc(d.ack_at) for d in deliveries if d.role in ACK_ROLES and d.ack_at]
+    if not sent or not acks:
+        return None
+    return (min(acks) - min(sent)).total_seconds()
+
+
+def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, Any]:
+    factor = clock_factor(session, drill_run_id)
+    alerts = session.exec(select(Alert).where(Alert.drill_run_id == drill_run_id)
+                          .order_by(Alert.created_at.desc())).all()
+    latest_by_desa: dict[str, Alert] = {}
+    for alert in alerts:
+        latest_by_desa.setdefault(alert.kode_desa, alert)
+    villages, ack_times, phone_queue, help_queue = [], [], [], []
+    reached = escalations = 0
+    for kode, alert in latest_by_desa.items():
+        deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
+        live = [d for d in deliveries if d.state != "SIAP_KIRIM_DEMO"]
+        status = village_status(live, now, T2 / factor) if live else "ABU"
+        desa = session.get(Desa, kode)
+        reached += status in ("HIJAU", "UNGU") and any(
+            d.role in ACK_ROLES and RANK.get(d.state, 0) >= RANK["DITERIMA"] for d in live)
+        seconds = _ack_seconds(live)
+        if seconds is not None:
+            ack_times.append(seconds)
+        escalations += alert.escalation_level
+        row = {"kode": kode, "nama": desa.nama if desa else kode, "kecamatan": desa.kecamatan if desa else "",
+               "zone": alert.zone, "status": status, "alert_id": alert.id, "event_id": alert.event_id,
+               "escalation_level": alert.escalation_level, "tidak_terjangkau": alert.tidak_terjangkau,
+               "demo_hold": bool(deliveries) and not live}
+        villages.append(row)
+        if alert.escalation_level >= 2 and status not in ("HIJAU", "UNGU"):
+            phones = session.exec(select(Contact).where(Contact.kode_desa == kode,
+                                                        Contact.role.in_(("KADES", "CADANGAN", "CAMAT")))).all()
+            phone_queue.append({**row, "contacts": [{"role": c.role, "nama": c.nama, "phone": c.phone} for c in phones]})
+        for d in live:
+            if d.help_at:
+                help_queue.append({**row, "role": d.role, "at": iso(d.help_at)})
+    targeted = len([v for v in villages if not v["demo_hold"]])
+    events = session.exec(select(HazardEvent).where(HazardEvent.drill_run_id == drill_run_id)
+                          .order_by(HazardEvent.fetched_at.desc())).all()
+    event_ids = {a.event_id for a in alerts}
+    return {
+        "drill_run_id": drill_run_id, "clock_factor": factor,
+        "kpi": {
+            "villages_targeted": targeted,
+            "reached_pct": round(100 * reached / targeted) if targeted else 0,
+            "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
+            "p90_ack_s": round(sorted(ack_times)[max(0, int(len(ack_times) * 0.9) - 1)]) if ack_times else None,
+            "escalations": escalations, "help_requests": len(help_queue),
+        },
+        "villages": villages, "phone_queue": phone_queue, "help_queue": help_queue,
+        "events": [event_view(e, now) for e in events if e.id in event_ids][:20],
+    }
+
+
+def desa_detail(session: Session, kode: str, now: datetime, cards: CardLibrary) -> dict[str, Any] | None:
+    desa = session.get(Desa, kode)
+    if desa is None:
+        return None
+    profile = session.get(DesaProfile, kode)
+    alerts = session.exec(select(Alert).where(Alert.kode_desa == kode).order_by(Alert.created_at.desc())).all()
+    alert_ids = [a.id for a in alerts[:5]]
+    deliveries = session.exec(select(Delivery).where(Delivery.alert_id.in_(alert_ids))).all() if alert_ids else []
+    by_card = {c.id: c for c in cards.cards}
+    return {
+        "desa": desa.model_dump(),
+        "profile": {
+            "krb": json.loads(profile.krb) if profile else {}, "gm_max": profile.gm_max if profile else None,
+            "eq_class": profile.eq_class if profile else None,
+            "gm_forecast": json.loads(profile.gm_forecast) if profile and profile.gm_forecast else None,
+            "fetched_at": iso(profile.fetched_at) if profile else None,
+        },
+        "alerts": [{"id": a.id, "zone": a.zone, "reason": a.reason, "created_at": iso(a.created_at),
+                    "escalation_level": a.escalation_level, "drill_run_id": a.drill_run_id} for a in alerts[:5]],
+        "deliveries": [{"id": d.id, "alert_id": d.alert_id, "role": d.role, "state": d.state, "ref_code": d.ref_code,
+                        "sent_at": iso(d.sent_at), "ack_at": iso(d.ack_at), "help_at": iso(d.help_at),
+                        "card": by_card[d.card_id].judul if d.card_id in by_card else None} for d in deliveries],
+    }
+
+
+def health(session: Session, settings: Settings, engine: Engine, now: datetime) -> dict[str, Any]:
+    jobs = session.exec(select(PollJob)).all()
+    recent_ok = any(j.last_ok_at and now - as_utc(j.last_ok_at) <= timedelta(minutes=15) for j in jobs)
+    return {
+        "db": "ok", "last_poll_ok": recent_ok, "token": token_state(settings, engine),
+        "jobs": [{"name": j.name, "last_ok_at": iso(j.last_ok_at), "last_error": j.last_error,
+                  "next_run_at": iso(j.next_run_at)} for j in sorted(jobs, key=lambda j: j.name)],
+    }
+
+
+def public_status(session: Session, settings: Settings, engine: Engine, now: datetime) -> dict[str, Any]:
+    state = token_state(settings, engine)
+    volcanoes = []
+    for code in settings.watched_volcanoes:
+        row = session.get(VolcanoStatus, code)
+        if row is None:
+            continue
+        tz = TZ_BY_CODE.get(code, "WIB")
+        volcanoes.append({
+            "code": code, "name": row.name, "level": row.level, "status_text": row.status_text,
+            "since": row.since, "fetched_at": iso(row.fetched_at), "stale": is_stale("status", row.fetched_at, now),
+            "consistency_hold": row.consistency_hold, "rekomendasi": row.rekomendasi,
+            "var_published_at": iso(row.var_published_at),
+            "attribution": attribution_long(row.var_published_at, row.fetched_at, tz),
+        })
+    forecast_counts: dict[str, int] = {}
+    month = None
+    for profile in session.exec(select(DesaProfile).join(Desa, Desa.kode == DesaProfile.kode)
+                                .where(Desa.area == "banyumas")).all():
+        forecast = json.loads(profile.gm_forecast) if profile.gm_forecast else {}
+        month = forecast.get("month", month)
+        zona = forecast.get("zona_perki_max") or "Tidak ada data"
+        forecast_counts[zona] = forecast_counts.get(zona, 0) + 1
+    any_stale = any(v["stale"] for v in volcanoes)
+    return {
+        "volcanoes": volcanoes,
+        "banyumas": {"forecast_month": month, "forecast_counts": forecast_counts},
+        "credentials_expired": state != "active" and any_stale,
+        "disclaimer": "Aplikasi ini bukan kanal peringatan resmi PVMBG.",
+    }
+
+
+def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardLibrary) -> dict[str, Any]:
+    desa = session.get(Desa, contact.kode_desa)
+    deliveries = session.exec(select(Delivery).where(Delivery.contact_id == contact.id)
+                              .order_by(Delivery.created_at.desc(), Delivery.id.desc()).limit(20)).all()
+    by_card = {c.id: c for c in cards.cards}
+    items = []
+    for d in deliveries:
+        alert = session.get(Alert, d.alert_id)
+        event = session.get(HazardEvent, alert.event_id) if alert else None
+        if event is None:
+            continue
+        card = by_card.get(d.card_id or "")
+        drill = session.get(DrillRun, d.drill_run_id) if d.drill_run_id else None
+        items.append({
+            "id": d.id, "state": d.state, "ref_code": d.ref_code, "role": d.role, "help": d.help_at is not None,
+            "created_at": iso(d.created_at), "sent_at": iso(d.sent_at), "is_drill": bool(d.drill_run_id),
+            "drill_run_id": d.drill_run_id, "drill_active": bool(drill and drill.ended_at is None),
+            "alert": {"zone": alert.zone, "reason": alert.reason},
+            "event": event_view(event, now),
+            "card": {"id": card.id, "judul": card.judul, "aksi": list(card.aksi),
+                     "sumber_panduan": card.sumber_panduan} if card else None,
+            "attribution": attribution_long(event.published_at, event.fetched_at),
+        })
+    return {
+        "contact": {"id": contact.id, "nama": contact.nama, "role": contact.role, "is_simulated": contact.is_simulated},
+        "desa": {"kode": desa.kode, "nama": desa.nama, "kecamatan": desa.kecamatan} if desa else None,
+        "deliveries": items,
+    }

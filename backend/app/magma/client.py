@@ -116,16 +116,7 @@ class MagmaClient:
         return self.settings.magma_token.get_secret_value() if self.settings.magma_token else None
 
     def token_state(self) -> Literal["active", "invalid", "missing"]:
-        if self.replay:
-            return "active"
-        with session(self.engine) as s:
-            state = s.get(AuthState, 1)
-        env = self._env_token()
-        if state is not None and state.token_invalid and (env is None or state.token == env):
-            return "invalid"
-        if env or (state is not None and state.token):
-            return "active"
-        return "missing"
+        return token_state(self.settings, self.engine)
 
     def _consume_quota(self, state: AuthState, now: datetime) -> None:
         today = now.date().isoformat()
@@ -245,6 +236,19 @@ class MagmaClient:
             )
             s.commit()
         return MagmaResult(payload=payload, raw=raw, fetched_at=now, sha256=digest, status=200)
+
+
+def token_state(settings: Settings, engine: Engine) -> Literal["active", "invalid", "missing"]:
+    if settings.magma_mode == "replay":
+        return "active"
+    with session(engine) as s:
+        state = s.get(AuthState, 1)
+    env = settings.magma_token.get_secret_value() if settings.magma_token else None
+    if state is not None and state.token_invalid and (env is None or state.token == env):
+        return "invalid"
+    if env or (state is not None and state.token):
+        return "active"
+    return "missing"
 
 
 def _retry_after(resp: httpx.Response) -> int:

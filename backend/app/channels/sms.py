@@ -64,7 +64,8 @@ def _send_usage(session: Session, phone: str, now: datetime) -> bool:
     return True
 
 
-def handle_inbound_sms(session: Session, phone: str, text: str, now: datetime) -> str:
+def handle_inbound_sms(session: Session, phone: str, text: str, now: datetime,
+                       drill_run_id: int | None = None) -> str:
     from app.domain.delivery import apply_action
 
     inbox = SmsInbox(phone=phone, body=text[:320], received_at=now)
@@ -80,10 +81,10 @@ def handle_inbound_sms(session: Session, phone: str, text: str, now: datetime) -
         session.commit()
         return inbox.result
     action, ref = parsed
-    open_deliveries = session.exec(
-        select(Delivery).where(Delivery.contact_id == contact.id, Delivery.state.in_(OPEN_STATES))
-        .order_by(Delivery.created_at.desc(), Delivery.id.desc())
-    ).all()
+    stmt = select(Delivery).where(Delivery.contact_id == contact.id, Delivery.state.in_(OPEN_STATES))
+    if drill_run_id is not None:
+        stmt = stmt.where(Delivery.drill_run_id == drill_run_id)
+    open_deliveries = session.exec(stmt.order_by(Delivery.created_at.desc(), Delivery.id.desc())).all()
     target = next((d for d in open_deliveries if ref and d.ref_code == ref), None)
     target = target or (open_deliveries[0] if open_deliveries else None)
     if target is None:

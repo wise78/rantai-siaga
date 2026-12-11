@@ -1,0 +1,47 @@
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlmodel import Session
+
+from app.api.security import csrf_guard, get_db, require_roles
+from app.domain.dashboard import desa_detail, health, overview
+from app.models import AdminUser, AuditLog, Contact
+
+router = APIRouter(prefix="/api/bpbd")
+viewer = require_roles("admin", "bpbd", "demo")
+
+
+@router.get("/overview")
+def get_overview(request: Request, drill_run_id: int = 0, db: Session = Depends(get_db),
+                 user: AdminUser = Depends(viewer)) -> dict:
+    return overview(db, drill_run_id, request.app.state.ctx.clock.now())
+
+
+@router.get("/desa/{kode}")
+def get_desa(kode: str, request: Request, db: Session = Depends(get_db), user: AdminUser = Depends(viewer)) -> dict:
+    ctx = request.app.state.ctx
+    data = desa_detail(db, kode[:20], ctx.clock.now(), ctx.cards)
+    if data is None:
+        raise HTTPException(404, "Desa tidak ditemukan")
+    return data
+
+
+@router.get("/health")
+def get_health(request: Request, db: Session = Depends(get_db), user: AdminUser = Depends(viewer)) -> dict:
+    ctx = request.app.state.ctx
+    return health(db, ctx.settings, ctx.engine, ctx.clock.now())
+
+
+admin_router = APIRouter(prefix="/api/admin", dependencies=[Depends(csrf_guard)])
+
+
+@admin_router.post("/contacts/{contact_id}/revoke")
+def revoke_contact(contact_id: int, request: Request, db: Session = Depends(get_db),
+                   user: AdminUser = Depends(require_roles("admin"))) -> dict:
+    contact = db.get(Contact, contact_id)
+    if contact is None:
+        raise HTTPException(404, "Kontak tidak ditemukan")
+    contact.active = False
+    db.add(contact)
+    db.add(AuditLog(at=request.app.state.ctx.clock.now(), actor=user.username, action="revoke_contact",
+                    target=str(contact_id)))
+    db.commit()
+    return {"ok": True}

@@ -12,7 +12,6 @@ dependencies = [
     "shapely",
     "pyjwt",
     "argon2-cffi",
-    "slowapi",
     "pydantic-settings",
     "pyyaml",
     "defusedxml>=0.7.1",
@@ -21,6 +20,7 @@ dependencies = [
 [project.scripts]
 rantai-worker = "app.worker.main:main"
 rantai-init = "app.cli:init"
+rantai-api = "app.api.main:serve"
 
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff", "pip-audit", "respx"]

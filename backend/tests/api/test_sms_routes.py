@@ -1,0 +1,28 @@
+from tests.api.conftest import CSRF, login
+
+
+def test_gateway_requires_bearer(env):
+    c = env["client"]
+    assert c.get("/api/sms-gateway/outbox").status_code == 401
+    assert c.get("/api/sms-gateway/outbox", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert c.get("/api/sms-gateway/outbox", headers={"Authorization": "Bearer gw-secret-123456"}).status_code == 200
+
+
+def test_gateway_inbox_applies_reply(env):
+    c = env["client"]
+    phone = env["contacts"]["KADES"].phone
+    resp = c.post("/api/sms-gateway/inbox", json={"phone": phone, "text": "1"},
+                  headers={"Authorization": "Bearer gw-secret-123456"})
+    assert resp.json()["result"] == "applied"
+
+
+def test_sim_sms_lists_and_replies_for_drill(env):
+    c = env["client"]
+    login(c, "juri", "juri-pass-123")
+    listing = c.get(f"/api/sim/sms?drill_run_id={env['drill']}").json()
+    assert len(listing["outbox"]) == 4 and listing["outbox"][0]["body"].startswith("[LATIHAN]")
+    phone = env["contacts"]["RELAWAN"].phone
+    resp = c.post("/api/sim/sms/reply", json={"phone": phone, "text": "9", "drill_run_id": env["drill"]}, headers=CSRF)
+    assert resp.json()["result"] == "applied"
+    overview = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()
+    assert overview["help_queue"][0]["kode"] == "34.04.17.2004"

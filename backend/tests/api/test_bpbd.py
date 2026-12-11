@@ -1,0 +1,26 @@
+from tests.api.conftest import RAW_TOKENS, later, login
+
+
+def test_overview_kpis_and_village_status(env):
+    c = env["client"]
+    login(c)
+    data = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()
+    assert data["kpi"]["villages_targeted"] == 1
+    assert data["villages"][0]["status"] == "KUNING"
+    d = c.get("/api/petugas/me", headers={"X-Petugas-Token": RAW_TOKENS["RELAWAN"]}).json()["deliveries"][0]
+    later(env, 1)
+    c.post(f"/api/petugas/deliveries/{d['id']}/action", json={"action": 1},
+           headers={"X-Petugas-Token": RAW_TOKENS["RELAWAN"], "X-Requested-With": "rantai"})
+    data = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()
+    assert data["villages"][0]["status"] == "HIJAU"
+    assert data["kpi"]["reached_pct"] == 100
+    assert data["kpi"]["median_ack_s"] == 60
+
+
+def test_desa_detail_and_health(env):
+    c = env["client"]
+    login(c)
+    detail = c.get("/api/bpbd/desa/34.04.17.2004").json()
+    assert detail["desa"]["nama"] == "Kepuharjo" and len(detail["deliveries"]) == 4
+    health = c.get("/api/bpbd/health").json()
+    assert health["token"] in ("active", "invalid", "missing") and "jobs" in health
