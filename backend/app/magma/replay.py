@@ -25,8 +25,7 @@ class ReplayTransport(httpx.AsyncBaseTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         prefix = "/data"
         path = request.url.path
-        if path.startswith(prefix):
-            path = path[len(prefix):]
+        path = path.removeprefix(prefix)
         params = dict(request.url.params)
         slug = fixture_slug(path, params)
         for ext, content_type in ((".json", "application/json"), (".xml", "application/xml")):

@@ -4,13 +4,12 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 import respx
-from sqlmodel import Session, select
-
 from app.clock import FakeClock
 from app.config import Settings
 from app.db import init_db
 from app.magma.client import MagmaClient, MagmaUnavailable
 from app.models import AuthState, MagmaSnapshot
+from sqlmodel import Session, select
 
 BASE = "https://vsi.esdm.go.id/data"
 STATUS = "/api/v2/volcano/list/status-date"
@@ -24,7 +23,7 @@ def engine(tmp_path):
 
 
 def live_settings(**kw):
-    base = dict(magma_mode="live", magma_base_url=BASE)
+    base = {"magma_mode": "live", "magma_base_url": BASE}
     base.update(kw)
     return Settings(**base)
 

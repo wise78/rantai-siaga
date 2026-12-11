@@ -1,7 +1,6 @@
 from datetime import UTC, datetime
 
 import pytest
-
 from app.clock import FakeClock
 from app.config import Settings
 from app.db import init_db
