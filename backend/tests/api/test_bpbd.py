@@ -24,3 +24,9 @@ def test_desa_detail_and_health(env):
     assert detail["desa"]["nama"] == "Kepuharjo" and len(detail["deliveries"]) == 4
     health = c.get("/api/bpbd/health").json()
     assert health["token"] in ("active", "invalid", "missing") and "jobs" in health
+
+
+def test_demo_role_sees_masked_phones(env):
+    from app.api.security import mask_phone
+
+    assert mask_phone("+6280000000001") == "+62800****0001"

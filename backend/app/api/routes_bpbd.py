@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import Session
 
-from app.api.security import csrf_guard, get_db, require_roles
+from app.api.security import csrf_guard, get_db, mask_phone, require_roles
 from app.domain.dashboard import desa_detail, health, overview
 from app.models import AdminUser, AuditLog, Contact
 
@@ -13,7 +13,12 @@ admin_only = require_roles("admin")
 @router.get("/overview")
 def get_overview(request: Request, drill_run_id: int = 0, db: Session = Depends(get_db),
                  user: AdminUser = Depends(viewer)) -> dict:
-    return overview(db, drill_run_id, request.app.state.ctx.clock.now())
+    data = overview(db, drill_run_id, request.app.state.ctx.clock.now())
+    if user.role == "demo":
+        for row in data["phone_queue"]:
+            for contact in row["contacts"]:
+                contact["phone"] = mask_phone(contact["phone"])
+    return data
 
 
 @router.get("/desa/{kode}")

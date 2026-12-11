@@ -26,3 +26,9 @@ def test_sim_sms_lists_and_replies_for_drill(env):
     assert resp.json()["result"] == "applied"
     overview = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()
     assert overview["help_queue"][0]["kode"] == "34.04.17.2004"
+
+
+def test_demo_role_cannot_list_real_sms(env):
+    c = env["client"]
+    login(c, "juri", "juri-pass-123")
+    assert c.get("/api/sim/sms?drill_run_id=0").status_code == 403

@@ -131,3 +131,8 @@ def current_petugas(request: Request, db: Session = Depends(get_db)) -> Contact:
 
 def utcnow() -> datetime:
     return datetime.now(UTC)
+
+
+def mask_phone(phone: str) -> str:
+    """Judges' demo role never sees full phone numbers."""
+    return phone if len(phone) < 8 else f"{phone[:6]}****{phone[-4:]}"

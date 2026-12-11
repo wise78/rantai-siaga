@@ -54,6 +54,8 @@ def inbox(body: InboundIn, request: Request, db: Session = Depends(get_db)) -> d
 @router.get("/api/sim/sms")
 def sim_list(drill_run_id: int = 0, db: Session = Depends(get_db),
              user: AdminUser = Depends(viewer)) -> dict:
+    if user.role == "demo" and drill_run_id <= 0:
+        raise HTTPException(403, "Akun demo hanya untuk Gladi")
     out = db.exec(select(SmsOutbox).where(SmsOutbox.drill_run_id == drill_run_id).order_by(SmsOutbox.id)).all()
     inn = db.exec(select(SmsInbox).where(SmsInbox.drill_run_id == drill_run_id).order_by(SmsInbox.id)).all()
     return {
