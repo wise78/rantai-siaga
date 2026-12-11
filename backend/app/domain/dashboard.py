@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 
 from app.clock import as_utc
 from app.config import Settings
-from app.domain.attribution import attribution_long
+from app.domain.attribution import attribution_bmkg, attribution_long
 from app.domain.cards import CardLibrary
 from app.domain.delivery import ACK_ROLES, RANK, T2, clock_factor, village_status
 from app.domain.staleness import is_stale
@@ -194,7 +194,10 @@ def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardL
             "event": event_view(event, now),
             "card": {"id": card.id, "judul": card.judul, "aksi": list(card.aksi),
                      "sumber_panduan": card.sumber_panduan} if card else None,
-            "attribution": attribution_long(event.published_at, event.fetched_at),
+            "attribution": (
+                f"{attribution_bmkg(event.published_at or event.fetched_at)} · Zona prakiraan gerakan tanah: "
+                f"{attribution_long(None, event.fetched_at)}" if event.kind == "BMKG_RAIN"
+                else attribution_long(event.published_at, event.fetched_at)),
         })
     return {
         "contact": {"id": contact.id, "nama": contact.nama, "role": contact.role, "is_simulated": contact.is_simulated},

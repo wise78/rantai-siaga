@@ -27,9 +27,10 @@ def attribution_long(published_at: datetime | None, fetched_at: datetime, tz_lab
     )
 
 
-def attribution_sms(fetched_at: datetime) -> str:
+def attribution_sms(fetched_at: datetime, source: str = "MAGMA") -> str:
     local = to_local(fetched_at)
-    return f"Sumber: MAGMA Indonesia, PVMBG {local:%d/%m %H:%M}. Bukan kanal resmi."
+    label = "BMKG & MAGMA Indonesia, PVMBG" if source == "BMKG" else "MAGMA Indonesia, PVMBG"
+    return f"Sumber: {label} {local:%d/%m %H:%M}. Bukan kanal resmi."
 
 
 def attribution_bmkg(issued_at: datetime) -> str:

@@ -1,0 +1,8 @@
+id: hujan_banyumas
+judul: "Gladi: Hujan lebat di zona prakiraan gerakan tanah Banyumas"
+deskripsi: >
+  Peringatan dini cuaca BMKG yang nyata (11 Des 2026, Kec. Cilongok) digabung dengan prakiraan gerakan tanah
+  bulanan MAGMA. Desa berzona Tinggi atau Menengah menerima kartu "ronda lereng, siapkan evakuasi".
+steps:
+  - kind: BMKG_RAIN
+    bmkg_fixture: CJH20261211003_alert.xml

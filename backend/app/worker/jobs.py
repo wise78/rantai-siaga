@@ -148,6 +148,43 @@ async def job_gm_forecast(ctx: WorkerContext) -> None:
         s.commit()
 
 
+async def job_bmkg_nowcast(ctx: WorkerContext) -> None:
+    """BMKG heavy-rain warnings for Central Java; only active warnings covering Banyumas kecamatan count."""
+    from pathlib import Path
+
+    import httpx
+
+    from app.channels.bmkg import FEED_URL, match_kecamatan, parse_cap_alert, parse_nowcast_feed
+    from app.domain.ingest import ingest_bmkg
+    from app.models import BmkgWarning
+    from app.paths import DATA
+
+    if ctx.index is None:
+        return
+    now = ctx.clock.now()
+    replay = ctx.settings.magma_mode == "replay"
+    fixtures = DATA / "fixtures" / "bmkg"
+    async with httpx.AsyncClient(timeout=20, headers={"User-Agent": "RantaiSiaga/0.1"}) as http:
+        feed = (fixtures / "nowcast_feed.xml").read_bytes() if replay else (await http.get(FEED_URL)).content
+        for item in parse_nowcast_feed(feed):
+            if "Jawa Tengah" not in item.title:
+                continue
+            key = Path(item.link).stem
+            with open_session(ctx.engine) as s:
+                if s.get(BmkgWarning, key) is not None:
+                    continue
+            local = fixtures / Path(item.link).name
+            if replay and not local.exists():
+                continue
+            raw = local.read_bytes() if replay else (await http.get(item.link)).content
+            alert = parse_cap_alert(raw)
+            active = alert.expires is None or alert.expires > now
+            kecamatan = match_kecamatan(alert, ctx.index) if active else set()
+            with open_session(ctx.engine) as s:
+                ctx.handle_events(s, [ingest_bmkg(s, alert, kecamatan, now, key=key)])
+                s.commit()
+
+
 def default_jobs(settings: Settings) -> dict[str, tuple[int, JobFn]]:
     jobs: dict[str, tuple[int, JobFn]] = {
         "cap_feed": (60, job_cap_feed),
@@ -157,6 +194,7 @@ def default_jobs(settings: Settings) -> dict[str, tuple[int, JobFn]]:
         "rektek": (1800, job_rektek),
         "volcano_list": (86400, job_volcano_list),
         "gm_forecast": (86400, job_gm_forecast),
+        "bmkg_nowcast": (300, job_bmkg_nowcast),
     }
     for code in settings.watched_volcanoes:
         jobs[f"var_{code}"] = (900, make_var_job(code))

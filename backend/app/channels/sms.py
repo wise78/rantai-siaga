@@ -41,7 +41,7 @@ def format_sms(delivery: Delivery, card: Card | None, event: HazardEvent, desa_n
         ("[LATIHAN] " if is_drill else "") + f"[RANTAI SIAGA] {event_summary(event)}.",
         f"Desa {desa_nama}-{delivery.role}: {action}.",
         f"Balas 1=terima 2=proses 3=selesai 9=bantuan (ref {delivery.ref_code}).",
-        attribution_sms(fetched_at),
+        attribution_sms(fetched_at, source="BMKG" if event.kind == "BMKG_RAIN" else "MAGMA"),
     ]
     return to_ascii(" ".join(parts))
 

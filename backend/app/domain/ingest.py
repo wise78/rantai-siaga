@@ -153,3 +153,23 @@ def ingest_forecast(
         kind="GM_FORECAST", source_ref=f"prakiraan_{year}_{mon}", title=label, status_text=label,
         fetched_at=fetched_at, extra=json.dumps({"layer": layer, "month": month}),
     ))
+
+
+def ingest_bmkg(session: Session, alert, kecamatan: set[str], now: datetime, drill_run_id: int = 0,
+                key: str | None = None) -> HazardEvent | None:
+    """A BMKG warning that covers demo-area kecamatan. BMKG text is stored verbatim with BMKG attribution."""
+    from app.models import BmkgWarning
+
+    if key and session.get(BmkgWarning, key) is None:
+        session.add(BmkgWarning(identifier=key, event=alert.event, severity=alert.severity,
+                                areas=json.dumps(alert.areas), kecamatan=json.dumps(sorted(kecamatan)),
+                                effective=alert.effective, expires=alert.expires, raw=alert.description,
+                                fetched_at=now))
+    if not kecamatan:
+        return None
+    return _add_event(session, HazardEvent(
+        kind="BMKG_RAIN", source_ref=alert.identifier, title=alert.headline, status_text=alert.event,
+        rekomendasi_asli=alert.description, published_at=alert.sent, fetched_at=now, drill_run_id=drill_run_id,
+        extra=json.dumps({"kecamatan": sorted(kecamatan), "expires": alert.expires.isoformat() if alert.expires else None,
+                          "source": "BMKG"}),
+    ))

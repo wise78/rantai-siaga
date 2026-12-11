@@ -65,7 +65,7 @@ def _load(fixtures: Path, name: str) -> Any:
 
 
 def _build_events(session: Session, step: dict[str, Any], run_id: int, now: datetime,
-                  fixtures: Path) -> list[HazardEvent]:
+                  fixtures: Path, pipeline: Pipeline | None = None) -> list[HazardEvent]:
     kind = step["kind"]
     replay = {"replay": True, "replayed_at": now.isoformat()}
     if kind == "VOLCANO_LEVEL":
@@ -106,6 +106,16 @@ def _build_events(session: Session, step: dict[str, Any], run_id: int, now: date
         return [HazardEvent(kind=kind, source_ref=f"prakiraan_{year}_{mon}", title=label, status_text=label,
                             fetched_at=now, drill_run_id=run_id,
                             extra=json.dumps({**replay, "layer": forecasts[0].get("layer"), "month": month}))]
+    if kind == "BMKG_RAIN":
+        from app.channels.bmkg import match_kecamatan, parse_cap_alert
+
+        alert = parse_cap_alert((fixtures.parent / "bmkg" / step["bmkg_fixture"]).read_bytes())
+        kecamatan = match_kecamatan(alert, pipeline.index) if pipeline else set()
+        return [HazardEvent(kind=kind, source_ref=alert.identifier, title=alert.headline, status_text=alert.event,
+                            rekomendasi_asli=alert.description, published_at=alert.sent, fetched_at=now,
+                            drill_run_id=run_id,
+                            extra=json.dumps({**replay, "kecamatan": sorted(kecamatan), "source": "BMKG",
+                                              "fixture": step["bmkg_fixture"]}))]
     raise ValueError(f"unknown step kind {kind}")
 
 
@@ -125,7 +135,7 @@ def start_drill(session: Session, scenario: Scenario, pipeline: Pipeline, user_i
     session.flush()
     events: list[HazardEvent] = []
     for step in scenario.steps:
-        events.extend(_build_events(session, step, run.id, now, fixtures))
+        events.extend(_build_events(session, step, run.id, now, fixtures, pipeline))
     _run_events(session, run, events, pipeline, now)
     return run
 

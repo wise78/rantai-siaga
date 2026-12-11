@@ -104,6 +104,18 @@ def target_villages(
             for k, p in profiles.items()
             if k in index.features and any(w in (p.get("eq_class") or "") for w in ("Menengah", "Tinggi"))
         ]
+    if kind == "BMKG_RAIN":
+        kecamatan = set(json.loads(event.extra or "{}").get("kecamatan", []))
+        targets = []
+        for kode, profile in profiles.items():
+            if kode not in index.features or index.get(kode)["kecamatan"] not in kecamatan:
+                continue
+            zona = (profile.get("gm_forecast") or {}).get("zona_perki_max") or profile.get("gm_max")
+            if zona in FORECAST_ZONES:
+                targets.append(Target(kode, "GT_HUJAN",
+                                      f"Peringatan hujan lebat BMKG di Kec. {index.get(kode)['kecamatan']}; "
+                                      f"prakiraan gerakan tanah desa Anda: {zona} (MAGMA)"))
+        return targets
     if kind == "GM_FORECAST":
         targets = []
         for kode, profile in profiles.items():
