@@ -15,6 +15,7 @@ dependencies = [
     "slowapi",
     "pydantic-settings",
     "pyyaml",
+    "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]

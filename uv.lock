@@ -692,6 +692,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "argon2-cffi" },
+    { name = "defusedxml" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "pydantic-settings" },
@@ -715,6 +716,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "argon2-cffi" },
+    { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "pydantic-settings" },
