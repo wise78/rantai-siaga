@@ -104,7 +104,7 @@ export function DesaMap({ villages, selected, onSelect }: Props) {
         const f = (l as L.Polygon).feature as GeoJSON.Feature | undefined
         return Boolean(f && byKode.current[f.properties?.kode])
       })
-      if (layers.length) map.current.fitBounds(L.featureGroup(layers).getBounds(), { padding: [20, 20] })
+      if (layers.length) map.current.fitBounds(L.featureGroup(layers).getBounds(), { padding: [20, 20], animate: false })
       fitted.current = key
     }
   })
