@@ -18,3 +18,62 @@ export type PublicStatus = {
   replay: boolean
   disclaimer: string
 }
+
+export type VillageRow = {
+  kode: string
+  nama: string
+  kecamatan: string
+  zone: string
+  status: 'HIJAU' | 'KUNING' | 'MERAH' | 'UNGU' | 'ABU'
+  alert_id: number
+  event_id: number
+  escalation_level: number
+  tidak_terjangkau: boolean
+  demo_hold: boolean
+}
+
+export type EventView = {
+  id: number
+  kind: string
+  title: string | null
+  status_text: string | null
+  level: number | null
+  rekomendasi_asli: string | null
+  published_at: string | null
+  fetched_at: string
+  is_drill: boolean
+  stale: boolean
+}
+
+export type Overview = {
+  drill_run_id: number
+  clock_factor: number
+  kpi: {
+    villages_targeted: number
+    reached_pct: number
+    median_ack_s: number | null
+    p90_ack_s: number | null
+    escalations: number
+    help_requests: number
+  }
+  villages: VillageRow[]
+  phone_queue: (VillageRow & { contacts: { role: string; nama: string; phone: string }[] })[]
+  help_queue: (VillageRow & { role: string; at: string })[]
+  events: EventView[]
+}
+
+export const STATUS_LABEL: Record<VillageRow['status'], string> = {
+  HIJAU: 'Diterima',
+  KUNING: 'Menunggu jawaban',
+  MERAH: 'Belum menjawab',
+  UNGU: 'Butuh bantuan',
+  ABU: 'Tidak dikirim (mode demo)',
+}
+
+export const STATUS_COLOR: Record<VillageRow['status'], string> = {
+  HIJAU: '#2e7d32',
+  KUNING: '#f2b400',
+  MERAH: '#c62828',
+  UNGU: '#6a1b9a',
+  ABU: '#9aa5a8',
+}

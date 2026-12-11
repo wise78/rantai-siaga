@@ -7,15 +7,16 @@ const DOT: Record<Link['state'], string> = {
   missing: 'bg-surface border-line',
 }
 
-export function RantaiLine({ links }: { links: Link[] }) {
+export function RantaiLine({ links, vertical = false }: { links: Link[]; vertical?: boolean }) {
+  const h = !vertical
   return (
-    <ol className="grid gap-0 md:grid-cols-5">
+    <ol className={`grid gap-0 ${h ? 'md:grid-cols-5' : ''}`}>
       {links.map((link, i) => (
-        <li key={link.label} className="relative flex gap-3 pb-6 md:flex-col md:gap-2 md:pb-0 md:pr-4">
+        <li key={link.label} className={`relative flex gap-3 pb-6 ${h ? 'md:flex-col md:gap-2 md:pb-0 md:pr-4' : ''}`}>
           {i < links.length - 1 && (
             <span
               aria-hidden
-              className={`absolute left-[11px] top-6 h-[calc(100%-1rem)] w-[3px] md:left-6 md:top-[10px] md:h-[3px] md:w-[calc(100%-1rem)] ${
+              className={`absolute left-[11px] top-6 h-[calc(100%-1rem)] w-[3px] ${h ? 'md:left-6 md:top-[10px] md:h-[3px] md:w-[calc(100%-1rem)]' : ''} ${
                 link.state === 'done' ? 'bg-primary' : 'bg-line'
               }`}
             />

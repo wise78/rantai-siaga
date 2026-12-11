@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { About } from './routes/About'
+import { BpbdDashboard } from './routes/BpbdDashboard'
 import { PetugasInbox } from './routes/PetugasInbox'
 import { PublicHome } from './routes/PublicHome'
 
@@ -9,6 +10,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<PublicHome />} />
         <Route path="/tentang" element={<About />} />
+        <Route path="/bpbd" element={<BpbdDashboard />} />
         <Route path="/d/:token" element={<PetugasInbox />} />
         <Route path="*" element={<PublicHome />} />
       </Routes>
