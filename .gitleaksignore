@@ -1,0 +1,2 @@
+# False positive: dummy SMS gateway token used only in API tests (not a real credential)
+5e8934e1a0974c251e4cd57453c1b3b8af5d4529:backend/tests/api/conftest.py:generic-api-key:28
