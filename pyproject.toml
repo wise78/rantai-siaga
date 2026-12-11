@@ -47,3 +47,6 @@ venvPath = "."
 venv = ".venv"
 extraPaths = ["backend"]
 pythonVersion = "3.12"
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]

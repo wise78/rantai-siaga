@@ -10,6 +10,7 @@ from app.domain.dashboard import iso
 from app.models import AdminUser, SmsInbox, SmsOutbox
 
 router = APIRouter()
+viewer = require_roles("admin", "bpbd", "demo")
 
 
 class InboundIn(BaseModel):
@@ -52,7 +53,7 @@ def inbox(body: InboundIn, request: Request, db: Session = Depends(get_db)) -> d
 
 @router.get("/api/sim/sms")
 def sim_list(drill_run_id: int = 0, db: Session = Depends(get_db),
-             user: AdminUser = Depends(require_roles("admin", "bpbd", "demo"))) -> dict:
+             user: AdminUser = Depends(viewer)) -> dict:
     out = db.exec(select(SmsOutbox).where(SmsOutbox.drill_run_id == drill_run_id).order_by(SmsOutbox.id)).all()
     inn = db.exec(select(SmsInbox).where(SmsInbox.drill_run_id == drill_run_id).order_by(SmsInbox.id)).all()
     return {
@@ -65,7 +66,7 @@ def sim_list(drill_run_id: int = 0, db: Session = Depends(get_db),
 
 @router.post("/api/sim/sms/reply", dependencies=[Depends(csrf_guard)])
 def sim_reply(body: SimReplyIn, request: Request, db: Session = Depends(get_db),
-              user: AdminUser = Depends(require_roles("admin", "bpbd", "demo"))) -> dict:
+              user: AdminUser = Depends(viewer)) -> dict:
     if user.role == "demo" and body.drill_run_id <= 0:
         raise HTTPException(403, "Akun demo hanya untuk Gladi")
     now = request.app.state.ctx.clock.now()

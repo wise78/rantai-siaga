@@ -7,6 +7,7 @@ from app.models import AdminUser, AuditLog, Contact
 
 router = APIRouter(prefix="/api/bpbd")
 viewer = require_roles("admin", "bpbd", "demo")
+admin_only = require_roles("admin")
 
 
 @router.get("/overview")
@@ -35,7 +36,7 @@ admin_router = APIRouter(prefix="/api/admin", dependencies=[Depends(csrf_guard)]
 
 @admin_router.post("/contacts/{contact_id}/revoke")
 def revoke_contact(contact_id: int, request: Request, db: Session = Depends(get_db),
-                   user: AdminUser = Depends(require_roles("admin"))) -> dict:
+                   user: AdminUser = Depends(admin_only)) -> dict:
     contact = db.get(Contact, contact_id)
     if contact is None:
         raise HTTPException(404, "Kontak tidak ditemukan")
