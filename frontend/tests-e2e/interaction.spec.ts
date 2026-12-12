@@ -103,3 +103,26 @@ test('the Gladi-only tabs say so, and do not exist outside a Gladi', async ({ pa
     await stopDrill(page.request, drill_run_id)
   }
 })
+
+test('the village list and the pane around it never both scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await signIn(page)
+  // The live site shows several events at once; make the local overview do the same.
+  await page.route('**/api/bpbd/overview*', async (route) => {
+    const body = await (await route.fetch()).json()
+    const first = body.events[0]
+    if (first) body.events = Array.from({ length: 5 }, (_, i) => ({ ...first, id: first.id + i }))
+    await route.fulfill({ json: body })
+  })
+  await page.goto('/bpbd')
+  await expect(page.getByTestId('event-list').getByRole('listitem')).toHaveCount(5)
+  await expect(page.getByTestId('village-row').first()).toBeVisible()
+
+  const m = await page.evaluate(() => {
+    const pane = document.querySelector('main > section:nth-of-type(2)') as HTMLElement
+    const list = document.querySelector('[data-testid=village-row]')!.closest('ul') as HTMLElement
+    return { pane: pane.scrollHeight > pane.clientHeight + 1, list: list.scrollHeight > list.clientHeight + 1 }
+  })
+  expect(m.pane || m.list, 'the long list can be reached by scrolling').toBe(true)
+  expect(m.pane && m.list, 'one scrollbar inside another').toBe(false)
+})

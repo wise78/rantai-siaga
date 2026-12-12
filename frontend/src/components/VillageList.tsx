@@ -41,7 +41,7 @@ export function VillageList({ villages, selected, filter, onSelect }: { villages
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari desa atau kecamatan"
           className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm" />
       </label>
-      <ul ref={list} className="relative mt-2 max-h-[560px] divide-y divide-line overflow-auto rounded-xl border border-line bg-surface">
+      <ul ref={list} className="relative mt-2 max-h-[560px] divide-y divide-line overflow-auto rounded-xl border border-line bg-surface lg:max-h-none lg:overflow-visible">
         {villages.length === 0 && <li className="p-4 text-sm text-muted">Belum ada desa yang menerima kartu tugas.</li>}
         {villages.length > 0 && rows.length === 0 && <li className="p-4 text-sm text-muted">Tidak ada desa yang cocok dengan saringan ini.</li>}
         {shown.map((v) => (
