@@ -125,4 +125,5 @@ test('the village list and the pane around it never both scroll', async ({ page 
   })
   expect(m.pane || m.list, 'the long list can be reached by scrolling').toBe(true)
   expect(m.pane && m.list, 'one scrollbar inside another').toBe(false)
+  await page.unrouteAll({ behavior: 'ignoreErrors' }) // a refresh still in flight must not fail the test after it ended
 })

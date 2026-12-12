@@ -23,10 +23,12 @@
 	handle_path /ntfy/* {
 		reverse_proxy 127.0.0.1:2586
 	}
-	# Vite names bundles by content hash, so they never change under the same URL
+	# Vite names bundles by content hash, so they never change under the same URL. Only files that exist get the long
+	# header: a cached 404 would survive a rollback.
 	handle /assets/* {
 		root * /srv/rantai/frontend/dist
-		header Cache-Control "public, max-age=31536000, immutable"
+		@present file {path}
+		header @present Cache-Control "public, max-age=31536000, immutable"
 		file_server
 	}
 	# index.html, the service worker and every SPA route: always revalidate, so a deploy shows up on the next load

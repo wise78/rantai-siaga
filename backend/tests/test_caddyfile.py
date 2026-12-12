@@ -2,6 +2,7 @@
 cached for a year; everything else (index.html, the service worker, SPA routes) must be revalidated, or a
 browser can keep showing last week's build after a deploy."""
 
+import re
 from pathlib import Path
 
 CADDYFILE = Path(__file__).resolve().parents[2] / "deploy" / "Caddyfile"
@@ -28,3 +29,11 @@ def test_a_missing_asset_is_a_404_not_the_app_shell():
 
 def test_the_app_shell_and_service_worker_are_always_revalidated():
     assert 'Cache-Control "no-cache"' in block("handle")
+
+
+def test_the_year_long_header_goes_only_to_assets_that_exist():
+    """A 404 cached for a year would outlive a rollback: the old bundle's URL would stay missing in that browser."""
+    assets = block("handle /assets/*")
+    present = re.search(r"^\s*(@\w+) file \{path\}\s*$", assets, re.M)
+    assert present, "no matcher that checks the file exists"
+    assert f'header {present.group(1)} Cache-Control "public, max-age=31536000, immutable"' in assets
