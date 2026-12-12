@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { STATUS_COLOR, STATUS_LABEL, type VillageRow } from '../lib/types'
 import { STATUS_ORDER, type Status } from './StatusBar'
 
@@ -23,6 +23,16 @@ export function VillageList({ villages, selected, filter, onSelect }: { villages
     return sortByUrgency(villages).filter((v) => (!filter || v.status === filter) && (!q || `${v.nama} ${v.kecamatan}`.toLowerCase().includes(q)))
   }, [villages, filter, query])
   const shown = all ? rows : rows.slice(0, SHOWN)
+  const list = useRef<HTMLUListElement>(null)
+  // A village picked on the map must be in the list too: open the rest of the rows, then bring its row into view.
+  useEffect(() => {
+    if (selected && rows.findIndex((v) => v.kode === selected) >= SHOWN) setAll(true)
+  }, [selected, rows])
+  useEffect(() => {
+    const ul = list.current
+    const row = ul?.querySelector<HTMLElement>('[aria-current="true"]')?.closest('li')
+    if (ul && row && (row.offsetTop < ul.scrollTop || row.offsetTop + row.offsetHeight > ul.scrollTop + ul.clientHeight)) ul.scrollTop = row.offsetTop - ul.clientHeight / 2
+  }, [selected, all])
   return (
     <div>
       <label className="relative block">
@@ -31,7 +41,7 @@ export function VillageList({ villages, selected, filter, onSelect }: { villages
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari desa atau kecamatan"
           className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm" />
       </label>
-      <ul className="mt-2 max-h-[560px] divide-y divide-line overflow-auto rounded-xl border border-line bg-surface">
+      <ul ref={list} className="relative mt-2 max-h-[560px] divide-y divide-line overflow-auto rounded-xl border border-line bg-surface">
         {villages.length === 0 && <li className="p-4 text-sm text-muted">Belum ada desa yang menerima kartu tugas.</li>}
         {villages.length > 0 && rows.length === 0 && <li className="p-4 text-sm text-muted">Tidak ada desa yang cocok dengan saringan ini.</li>}
         {shown.map((v) => (

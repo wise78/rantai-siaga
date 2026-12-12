@@ -24,6 +24,15 @@ describe('village triage', () => {
     expect(screen.getAllByTestId('village-row')).toHaveLength(1)
   })
 
+  it('shows a village chosen on the map even when it sits beyond the first rows', () => {
+    const many = Array.from({ length: 80 }, (_, i) => v(`Desa ${String(i).padStart(2, '0')}`, 'MERAH'))
+    const { rerender } = render(<VillageList villages={many} selected={null} filter={null} onSelect={() => {}} />)
+    expect(screen.getAllByTestId('village-row')).toHaveLength(60)
+    rerender(<VillageList villages={many} selected="Desa 75" filter={null} onSelect={() => {}} />)
+    expect(screen.getAllByTestId('village-row')).toHaveLength(80)
+    expect(screen.getByRole('button', { name: /Desa 75/ })).toHaveAttribute('aria-current', 'true')
+  })
+
   it('says a village was confirmed by phone and never calls a held village unanswered', () => {
     render(<VillageList villages={[v('Kepuharjo', 'HIJAU', 2, { phone_confirmed: true }), v('Cangkringan', 'ABU')]} selected={null} filter={null} onSelect={() => {}} />)
     const rows = screen.getAllByTestId('village-row')
