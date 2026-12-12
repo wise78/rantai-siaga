@@ -8,6 +8,6 @@ export function subscribe(drillRunId: number | null, onEvent: (topic: string, da
       onEvent(e.type, null)
     }
   }
-  for (const topic of ['event', 'alert', 'delivery', 'escalation', 'telepon']) source.addEventListener(topic, handler)
+  for (const topic of ['event', 'alert', 'delivery', 'escalation', 'telepon', 'call']) source.addEventListener(topic, handler)
   return () => source.close()
 }

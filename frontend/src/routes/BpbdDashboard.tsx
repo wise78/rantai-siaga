@@ -1,4 +1,4 @@
-import { LogOut, PhoneCall } from 'lucide-react'
+import { CalendarDays, CloudRain, LogOut, Mountain, Radio } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
@@ -6,16 +6,26 @@ import { DesaMap } from '../components/DesaMap'
 import { DrillBanner } from '../components/DrillBanner'
 import { StaleBadge } from '../components/StaleBadge'
 import { SumberMagma } from '../components/SumberMagma'
+import { PhoneQueue } from '../components/PhoneQueue'
+import { type Status, StatusBar } from '../components/StatusBar'
 import { VillageDrawer } from '../components/VillageDrawer'
+import { VillageList } from '../components/VillageList'
 import { ApiError, apiGet, apiPost } from '../lib/api'
 import { subscribe } from '../lib/sse'
-import { formatDuration } from '../lib/time'
-import { type Overview, STATUS_COLOR, STATUS_LABEL } from '../lib/types'
+import { formatClock, formatDuration } from '../lib/time'
+import type { GladiRun, Overview } from '../lib/types'
 import { GladiContacts } from './GladiPanel'
 import { SmsSimulator } from './SmsSimulator'
 
 type Me = { username: string; role: string }
 type Scenario = { id: string; judul: string; deskripsi: string }
+
+// Each scenario reads differently on the page: its own icon and a one-line kind, so the three are not mistaken for each other.
+const SCENARIO_KIND: Record<string, { icon: typeof Mountain; kind: string }> = {
+  merapi_siaga: { icon: Mountain, kind: 'Gunung api' },
+  hujan_banyumas: { icon: CloudRain, kind: 'Hujan lebat dan gerakan tanah' },
+  prakiraan_banyumas: { icon: CalendarDays, kind: 'Prakiraan bulanan' },
+}
 
 // The running Gladi belongs to this tab: keep its id across a reload (sessionStorage), verify it with the server.
 const DRILL_KEY = 'rantai.drillId'
@@ -72,6 +82,8 @@ export function BpbdDashboard() {
   const [busy, setBusy] = useState<string | null>(null) // 'start:<scenario>' | 'stop' | 'logout'
   const [notice, setNotice] = useState<string | null>(null)
   const [loadError, setLoadError] = useState(false)
+  const [filter, setFilter] = useState<Status | null>(null)
+  const [runs, setRuns] = useState<GladiRun[]>([])
 
   useEffect(() => {
     apiGet<Me>('/api/auth/me').then(setMe).catch(() => setMe(null))
@@ -85,6 +97,12 @@ export function BpbdDashboard() {
       .then((runs) => { if (!runs.some((r) => r.id === restored && !r.ended_at)) setDrillId(0) })
       .catch(() => setDrillId(0))
   }, [me, setDrillId])
+
+  // A Gladi started on another device or tab is invisible to this tab's own drillId, so offer to follow it.
+  useEffect(() => {
+    if (!me || drillId) return
+    apiGet<GladiRun[]>('/api/gladi/runs').then(setRuns).catch(() => setRuns([]))
+  }, [me, drillId])
 
   const refresh = useCallback(() => {
     apiGet<Overview>(`/api/bpbd/overview?drill_run_id=${drillId}`)
@@ -154,15 +172,29 @@ export function BpbdDashboard() {
   const k = overview?.kpi
   const villages = overview?.villages ?? []
   const selectedRow = villages.find((v) => v.kode === selected)
+  const counts = villages.reduce<Record<Status, number>>((n, v) => ({ ...n, [v.status]: n[v.status] + 1 }), { UNGU: 0, MERAH: 0, KUNING: 0, HIJAU: 0, ABU: 0 })
+  const targeted = k?.villages_targeted ?? 0
+  const running = !drillId ? runs.find((r) => !r.ended_at) : undefined
+
+  const tiles: { label: string; value: string; note?: string }[] = k
+    ? [
+        { label: 'Desa sudah konfirmasi', value: String(k.reached_villages), note: `dari ${k.villages_targeted} desa (${k.reached_pct}%)${k.phone_confirmed ? ` · ${k.phone_confirmed} lewat telepon` : ''}` },
+        { label: 'Median waktu konfirmasi', value: formatDuration(k.median_ack_s), note: k.acked_villages ? `${k.acked_villages} desa menjawab` : 'belum ada yang menjawab' },
+        { label: 'Desa dieskalasi', value: String(k.escalated_villages), note: 'belum menjawab sampai batas waktu' },
+        { label: 'Minta bantuan', value: String(k.help_requests), note: k.help_requests ? 'perlu tindak lanjut' : 'tidak ada' },
+      ]
+    : []
 
   return (
     <div className="min-h-screen">
       {drillId > 0 && <DrillBanner factor={overview?.clock_factor} />}
-      <header className="flex items-center justify-between border-b border-line bg-surface px-5 py-3">
-        <Brand />
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-muted">{me.username} ({me.role === 'demo' ? 'akun juri' : me.role})</span>
-          <button onClick={logout} disabled={busy !== null} className="flex items-center gap-1 font-semibold text-primary disabled:opacity-60"><LogOut size={16} aria-hidden /> {busy === 'logout' ? 'Keluar…' : 'Keluar'}</button>
+      <header className="bg-basalt text-white">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3">
+          <Brand tone="dark" />
+          <div className="flex items-center gap-4 text-sm">
+            <span className="text-ash">{me.username} ({me.role === 'demo' ? 'akun juri' : me.role})</span>
+            <button onClick={logout} disabled={busy !== null} className="flex items-center gap-1 font-semibold text-white disabled:opacity-60"><LogOut size={16} aria-hidden /> {busy === 'logout' ? 'Keluar…' : 'Keluar'}</button>
+          </div>
         </div>
       </header>
 
@@ -170,7 +202,7 @@ export function BpbdDashboard() {
         <section className="flex flex-col">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold">Dashboard BPBD</h1>
+              <h1 className="font-display text-3xl font-bold">Dashboard BPBD</h1>
               <p className="text-sm text-muted">{drillId ? `Gladi #${drillId}` : 'Kejadian nyata dari MAGMA'}</p>
             </div>
             {drillId > 0 && (
@@ -179,6 +211,18 @@ export function BpbdDashboard() {
               </button>
             )}
           </div>
+          {running && (
+            <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm">
+              <div className="flex items-start gap-2">
+                <Radio size={16} aria-hidden className="mt-0.5 shrink-0 text-primary" />
+                <div>
+                  <p className="font-semibold">{running.judul}</p>
+                  <p className="text-xs text-muted">Gladi #{running.id} masih berjalan sejak pukul {formatClock(running.started_at)}.</p>
+                </div>
+              </div>
+              <button onClick={() => setDrillId(running.id)} className="rounded-md bg-primary px-3 py-1.5 font-semibold text-white">Pantau Gladi #{running.id}</button>
+            </div>
+          )}
           {notice && <p role="alert" className="mt-3 rounded-lg border border-st-merah bg-surface px-4 py-2 text-sm font-semibold text-st-merah">{notice}</p>}
           {busy?.startsWith('start:') && (
             <p role="status" className="mt-3 rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-primary">
@@ -188,62 +232,69 @@ export function BpbdDashboard() {
           {!k && (loadError
             ? <p role="alert" className="mt-4 text-sm font-semibold text-st-merah">Data dashboard belum bisa dimuat. Dicoba lagi otomatis tiap 15 detik.</p>
             : <p role="status" className="mt-4 text-sm text-muted">Memuat data…</p>)}
-          {k && (
+          {k && targeted > 0 && (
             <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
-              {[
-                ['Desa sudah menerima', `${k.reached_pct}% dari ${k.villages_targeted}`],
-                ['Median waktu konfirmasi', formatDuration(k.median_ack_s)],
-                ['Desa dieskalasi', String(k.escalated_villages)],
-                ['Minta bantuan', String(k.help_requests)],
-              ].map(([label, value]) => (
-                <div key={label} className="bg-surface px-4 py-3">
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="text-xl font-bold tabular-nums">{value}</dd>
+              {tiles.map((t) => (
+                <div key={t.label} className="bg-surface px-4 py-3">
+                  <dt className="text-xs text-muted">{t.label}</dt>
+                  <dd className="font-display text-3xl font-bold tabular-nums">{t.value}</dd>
+                  {t.note && <p className="text-xs text-muted">{t.note}</p>}
                 </div>
               ))}
             </dl>
           )}
-          <div className="mt-4 flex-1">
-            <DesaMap villages={villages} selected={selected} onSelect={setSelected} />
-          </div>
+          {k && targeted === 0 && (
+            <div className="mt-4 rounded-xl border border-line bg-surface p-5">
+              <h2 className="font-display text-xl font-bold">{villages.length === 0 ? 'Belum ada desa yang perlu dipantau' : `${villages.length} desa ditahan (mode demo)`}</h2>
+              <p className="mt-1 text-sm text-muted">
+                {villages.length === 0
+                  ? drillId
+                    ? 'Latihan ini belum menetapkan desa. Tunggu beberapa detik; kartu tugas disiapkan otomatis.'
+                    : 'Tidak ada kejadian MAGMA yang sedang memicu kartu tugas. Mulai latihan (Gladi) di bawah untuk mencoba seluruh rantai dari awal.'
+                  : 'Kartu tugas sudah disiapkan, tetapi tidak dikirim ke petugas karena mode demo aktif. Tidak ada SMS atau notifikasi yang keluar.'}
+              </p>
+            </div>
+          )}
+          {villages.length > 0 && (
+            <div className="mt-4">
+              <StatusBar counts={counts} active={filter} onPick={setFilter} />
+            </div>
+          )}
+          {villages.length > 0 && (
+            <div className="mt-4 flex-1">
+              <DesaMap villages={villages} selected={selected} onSelect={setSelected} />
+            </div>
+          )}
           {!drillId && (
             <section className="mt-6">
-              <h2 className="text-lg font-bold">Latihan (Gladi)</h2>
+              <h2 className="font-display text-xl font-bold">Latihan (Gladi)</h2>
               <p className="text-sm text-muted">Memutar ulang data resmi MAGMA tanpa diubah, berlabel latihan. Waktu dipercepat agar eskalasi terlihat.</p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {scenarios.map((s) => (
-                  <div key={s.id} className="rounded-xl border border-line bg-surface p-4">
-                    <p className="font-semibold">{s.judul}</p>
-                    <p className="mt-1 text-sm text-muted">{s.deskripsi}</p>
-                    <button onClick={() => startGladi(s.id)} disabled={busy !== null} aria-busy={busy === `start:${s.id}`}
-                      className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" aria-label={`Mulai ${s.judul}`}>
-                      {busy === `start:${s.id}` ? 'Memulai…' : 'Mulai latihan'}
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+                {scenarios.map((s) => {
+                  const meta = SCENARIO_KIND[s.id]
+                  const Icon = meta?.icon ?? Mountain
+                  return (
+                    <li key={s.id} className="flex flex-wrap items-start gap-4 p-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-basalt text-white"><Icon size={20} aria-hidden /></span>
+                      <div className="min-w-0 flex-1 basis-60">
+                        <p className="font-semibold">{s.judul}</p>
+                        {meta && <p className="text-xs text-muted">{meta.kind}</p>}
+                        <p className="mt-1 text-sm text-muted">{s.deskripsi}</p>
+                      </div>
+                      <button onClick={() => startGladi(s.id)} disabled={busy !== null} aria-busy={busy === `start:${s.id}`}
+                        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" aria-label={`Mulai ${s.judul}`}>
+                        {busy === `start:${s.id}` ? 'Memulai…' : 'Mulai latihan'}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
             </section>
           )}
         </section>
 
         <section className="space-y-5">
-          {selected && <VillageDrawer kode={selected} event={selectedRow ? eventsById[selectedRow.event_id] : undefined} version={version} onClose={() => setSelected(null)} />}
-
-          {overview && overview.phone_queue.length > 0 && (
-            <section className="rounded-xl border-2 border-st-merah bg-surface p-4">
-              <h2 className="flex items-center gap-2 font-bold text-st-merah"><PhoneCall size={18} aria-hidden /> Telepon sekarang</h2>
-              <ul className="mt-2 space-y-2 text-sm">
-                {overview.phone_queue.slice(0, 8).map((v) => (
-                  <li key={v.kode}>
-                    <span className="font-semibold">{v.nama}</span> belum menjawab ·{' '}
-                    {v.contacts.map((c) => (
-                      <a key={c.phone} className="mr-2 font-semibold text-primary underline" href={`tel:${c.phone}`}>{c.role.toLowerCase()} {c.phone}</a>
-                    ))}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {overview && <PhoneQueue queue={overview.phone_queue} onRecorded={refresh} onOpen={setSelected} />}
 
           {overview && overview.help_queue.length > 0 && (
             <section className="rounded-xl border-2 border-help bg-surface p-4">
@@ -257,6 +308,8 @@ export function BpbdDashboard() {
               </ul>
             </section>
           )}
+
+          {selected && <VillageDrawer kode={selected} event={selectedRow ? eventsById[selectedRow.event_id] : undefined} version={version} onClose={() => setSelected(null)} />}
 
           <div role="tablist" aria-label="Panel" className="flex gap-1 border-b border-line">
             {(
@@ -290,26 +343,7 @@ export function BpbdDashboard() {
               </ul>
             </section>
           )}
-          {tab === 'desa' && (
-            <ul className="max-h-[560px] divide-y divide-line overflow-auto rounded-xl border border-line bg-surface">
-              {villages.length === 0 && <li className="p-4 text-sm text-muted">Belum ada desa yang menerima kartu. Mulai latihan atau tunggu kejadian dari MAGMA.</li>}
-              {villages.map((v) => (
-                <li key={v.kode} data-testid="village-row">
-                  <button onClick={() => setSelected(v.kode)} aria-current={v.kode === selected ? 'true' : undefined}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-paper ${v.kode === selected ? 'bg-paper shadow-[inset_4px_0_0_#0f5c6e]' : ''}`}>
-                    <span>
-                      <span className="font-semibold">{v.nama}</span>
-                      <span className="block text-xs text-muted">Kec. {v.kecamatan} · {v.zone.replace('_', '/')}</span>
-                    </span>
-                    <span className="flex items-center gap-2 text-sm">
-                      <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: STATUS_COLOR[v.status] }} />
-                      {STATUS_LABEL[v.status]}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {tab === 'desa' && <VillageList villages={villages} selected={selected} filter={filter} onSelect={setSelected} />}
           {tab === 'petugas' && drillId > 0 && <GladiContacts drillId={drillId} />}
           {tab === 'sms' && drillId > 0 && <SmsSimulator drillId={drillId} version={version} onChange={refresh} />}
           </div>

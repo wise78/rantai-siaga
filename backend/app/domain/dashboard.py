@@ -118,7 +118,7 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
     return {
         "drill_run_id": drill_run_id, "clock_factor": factor,
         "kpi": {
-            "villages_targeted": targeted,
+            "villages_targeted": targeted, "reached_villages": reached,
             "reached_pct": round(100 * reached / targeted) if targeted else 0,
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
             "p90_ack_s": nearest_rank(ack_times, 0.9), "acked_villages": len(ack_times),

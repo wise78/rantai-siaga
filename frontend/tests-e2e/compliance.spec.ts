@@ -41,6 +41,8 @@ test('no mascot on alert screens', async ({ page, request }) => {
   await page.getByText(/Kode balasan SMS/).first().waitFor()
   expect(await page.locator('img[data-mascot], img[src*="mascot"]').count()).toBe(0)
   await page.goto('/')
+  expect(await page.locator('img[data-mascot]').count()).toBe(0) // the home page carries the warning itself, no mascot
+  await page.goto('/tentang')
   expect(await page.locator('img[data-mascot]').count()).toBe(1)
 })
 

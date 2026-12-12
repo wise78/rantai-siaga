@@ -13,7 +13,7 @@ def test_overview_kpis_and_village_status(env):
            headers={"X-Petugas-Token": RAW_TOKENS["RELAWAN"], "X-Requested-With": "rantai"})
     data = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()
     assert data["villages"][0]["status"] == "HIJAU"
-    assert data["kpi"]["reached_pct"] == 100
+    assert data["kpi"]["reached_pct"] == 100 and data["kpi"]["reached_villages"] == data["kpi"]["villages_targeted"]
     assert data["kpi"]["median_ack_s"] == 60
 
 
