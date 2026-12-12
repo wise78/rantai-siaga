@@ -68,7 +68,7 @@ export function VillageList({ villages, selected, filter, onSelect }: { villages
         ))}
       </ul>
       {rows.length > SHOWN && !all && (
-        <button onClick={() => setAll(true)} className="mt-2 text-sm font-semibold text-primary underline">Tampilkan semua {rows.length} desa</button>
+        <button onClick={() => setAll(true)} className="link mt-2 text-sm font-semibold">Tampilkan semua {rows.length} desa</button>
       )}
     </div>
   )

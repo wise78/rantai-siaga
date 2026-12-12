@@ -10,7 +10,7 @@ export function StatusBar({ counts, active, onPick }: { counts: Record<Status, n
   const total = present.reduce((n, s) => n + counts[s], 0)
   if (total === 0) return null
   const chip = (on: boolean) =>
-    `flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-basalt bg-basalt text-white' : 'border-line bg-surface text-ink hover:bg-paper'}`
+    `chip flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-basalt bg-basalt text-white' : 'border-line bg-surface text-ink'}`
   return (
     <div>
       <div role="img" aria-label={`Status ${total} desa: ${present.map((s) => `${counts[s]} ${STATUS_LABEL[s].toLowerCase()}`).join(', ')}`}

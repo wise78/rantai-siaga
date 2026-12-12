@@ -1,5 +1,5 @@
 import { CalendarDays, CloudRain, LogOut, Mountain, Radio } from 'lucide-react'
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { DesaMap } from '../components/DesaMap'
@@ -65,7 +65,7 @@ function Login({ onDone }: { onDone: (me: Me) => void }) {
           <input name="password" type="password" autoComplete="current-password" required maxLength={128} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2" />
         </label>
         {error && <p role="alert" className="text-sm font-semibold text-st-merah">{error}</p>}
-        <button disabled={busy} className="w-full rounded-lg bg-primary py-3 font-semibold text-white disabled:opacity-60">{busy ? 'Masuk…' : 'Masuk'}</button>
+        <button disabled={busy} className="btn btn-primary w-full py-3 disabled:opacity-60">{busy ? 'Masuk…' : 'Masuk'}</button>
       </form>
     </div>
   )
@@ -89,6 +89,7 @@ export function BpbdDashboard() {
   const [loadError, setLoadError] = useState(false)
   const [filter, setFilter] = useState<Status | null>(null)
   const [runs, setRuns] = useState<GladiRun[]>([])
+  const side = useRef<HTMLElement>(null)
 
   useEffect(() => {
     apiGet<Me>('/api/auth/me').then(setMe).catch(() => setMe(null))
@@ -132,6 +133,11 @@ export function BpbdDashboard() {
       clearTimeout(timer)
     }
   }, [me, drillId, refresh])
+
+  // The village detail opens at the top of the side pane: bring it into view, wherever the list was scrolled to.
+  useEffect(() => {
+    if (selected) side.current?.scrollTo?.({ top: 0, behavior: 'smooth' })
+  }, [selected])
 
   const eventsById = useMemo(() => Object.fromEntries((overview?.events ?? []).map((e) => [e.id, e])), [overview])
 
@@ -190,7 +196,7 @@ export function BpbdDashboard() {
           <div className="flex items-center gap-4 text-sm">
             <Link to="/bpbd/petugas" className="font-semibold text-white underline-offset-4 hover:underline">Daftar petugas</Link>
             <span className="text-ash">{me.username} ({me.role === 'demo' ? 'akun juri' : me.role})</span>
-            <button onClick={logout} disabled={busy !== null} className="flex items-center gap-1 font-semibold text-white disabled:opacity-60"><LogOut size={16} aria-hidden /> {busy === 'logout' ? 'Keluar…' : 'Keluar'}</button>
+            <button onClick={logout} disabled={busy !== null} className="flex items-center gap-1 font-semibold text-white underline-offset-4 hover:underline disabled:opacity-60"><LogOut size={16} aria-hidden /> {busy === 'logout' ? 'Keluar…' : 'Keluar'}</button>
           </div>
         </div>
       </header>
@@ -203,7 +209,7 @@ export function BpbdDashboard() {
               <p className="text-sm text-muted">{drillId ? `Gladi #${drillId}` : 'Kejadian nyata dari MAGMA'}</p>
             </div>
             {drillId > 0 && (
-              <button onClick={stopGladi} disabled={busy !== null} className="rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-60">
+              <button onClick={stopGladi} disabled={busy !== null} className="btn btn-outline px-4 py-2 text-sm disabled:opacity-60">
                 {busy === 'stop' ? 'Mengakhiri…' : 'Akhiri Gladi'}
               </button>
             )}
@@ -217,7 +223,7 @@ export function BpbdDashboard() {
                   <p className="text-xs text-muted">Gladi #{running.id} masih berjalan sejak pukul {formatClock(running.started_at)}.</p>
                 </div>
               </div>
-              <button onClick={() => setDrillId(running.id)} className="rounded-md bg-primary px-3 py-1.5 font-semibold text-white">Pantau Gladi #{running.id}</button>
+              <button onClick={() => setDrillId(running.id)} className="btn btn-primary rounded-md px-3 py-1.5">Pantau Gladi #{running.id}</button>
             </div>
           )}
           {notice && <p role="alert" className="mt-3 rounded-lg border border-st-merah bg-surface px-4 py-2 text-sm font-semibold text-st-merah">{notice}</p>}
@@ -244,7 +250,7 @@ export function BpbdDashboard() {
                     ].filter(Boolean).join(' ')}
               </p>
               {counts.TANPA_KONTAK > 0 && (
-                <Link to="/bpbd/petugas" className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Daftarkan petugas desa</Link>
+                <Link to="/bpbd/petugas" className="btn btn-primary mt-3 px-4 py-2 text-sm">Daftarkan petugas desa</Link>
               )}
             </div>
           )}
@@ -275,7 +281,7 @@ export function BpbdDashboard() {
                         <p className="mt-1 text-sm text-muted">{s.deskripsi}</p>
                       </div>
                       <button onClick={() => startGladi(s.id)} disabled={busy !== null} aria-busy={busy === `start:${s.id}`}
-                        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" aria-label={`Mulai ${s.judul}`}>
+                        className="btn btn-primary px-4 py-2 text-sm disabled:opacity-60" aria-label={`Mulai ${s.judul}`}>
                         {busy === `start:${s.id}` ? 'Memulai…' : 'Mulai latihan'}
                       </button>
                     </li>
@@ -286,7 +292,8 @@ export function BpbdDashboard() {
           )}
         </section>
 
-        <section className="space-y-5">
+        {/* On a wide screen the side pane stays in view and scrolls on its own, so a long list never stretches the page. */}
+        <section ref={side} className="space-y-5 lg:sticky lg:top-4 lg:-m-1 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:p-1">
           {overview && <PhoneQueue queue={overview.phone_queue} onRecorded={refresh} onOpen={setSelected} />}
 
           {overview && overview.help_queue.length > 0 && (
@@ -295,7 +302,7 @@ export function BpbdDashboard() {
               <ul data-testid="help-queue" className="mt-2 space-y-1 text-sm">
                 {overview.help_queue.map((v) => (
                   <li key={`${v.kode}${v.role}`}>
-                    <button className="font-semibold text-ink underline" onClick={() => setSelected(v.kode)}>{v.nama}</button> · {v.role.toLowerCase()}
+                    <button className="font-semibold text-ink underline hover:text-primary" onClick={() => setSelected(v.kode)}>{v.nama}</button> · {v.role.toLowerCase()}
                   </li>
                 ))}
               </ul>
@@ -307,13 +314,14 @@ export function BpbdDashboard() {
           <div role="tablist" aria-label="Panel" className="flex gap-1 border-b border-line">
             {(
               [
-                ['desa', 'Status desa'],
-                ...(drillId ? [['petugas', 'Petugas desa'], ['sms', 'Simulator SMS']] : []),
-              ] as [typeof tab, string][]
-            ).map(([id, label]) => (
+                ['desa', 'Status desa', false],
+                ...(drillId ? [['petugas', 'Petugas desa', true], ['sms', 'Simulator SMS', true]] : []),
+              ] as [typeof tab, string, boolean][]
+            ).map(([id, label, gladiOnly]) => (
               <button key={id} id={`tab-${id}`} role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => setTab(id)}
-                className={`px-3 py-2 text-sm font-semibold ${tab === id ? 'border-b-2 border-primary text-primary' : 'text-muted'}`}>
+                className={`rounded-t-md px-3 py-2 text-sm font-semibold transition-colors ${tab === id ? 'border-b-2 border-primary text-primary' : 'text-muted hover:bg-primary/10 hover:text-ink'}`}>
                 {label}
+                {gladiOnly && <span className="ml-1.5 rounded bg-drill/10 px-1.5 py-0.5 text-[10px] font-bold text-drill">Gladi</span>}
               </button>
             ))}
           </div>
@@ -327,7 +335,7 @@ export function BpbdDashboard() {
                   <li key={e.id} className="py-2">
                     <div className="flex justify-between gap-3">
                       <span>{e.title}</span>
-                      <Link to={`/bpbd/laporan/${e.id}`} className="shrink-0 font-semibold text-primary underline">Laporan</Link>
+                      <Link to={`/bpbd/laporan/${e.id}`} className="link shrink-0 font-semibold">Laporan</Link>
                     </div>
                     <StaleBadge stale={e.stale} fetchedAt={e.fetched_at} />
                     <SumberMagma text={e.attribution} className="mt-1" />

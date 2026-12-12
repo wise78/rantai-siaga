@@ -25,7 +25,7 @@ export function SmsSimulator({ drillId, version, onChange }: { drillId: number; 
     return failed ? (
       <div role="alert" className="flex items-center gap-3 text-sm font-semibold text-st-merah">
         SMS belum bisa dimuat.
-        <button onClick={() => setAttempt((n) => n + 1)} className="rounded-md border border-primary px-2 py-0.5 text-primary">Coba lagi</button>
+        <button onClick={() => setAttempt((n) => n + 1)} className="btn btn-outline rounded-md px-2 py-0.5">Coba lagi</button>
       </div>
     ) : <p className="text-muted">Memuat SMS…</p>
   }
@@ -77,7 +77,7 @@ export function SmsSimulator({ drillId, version, onChange }: { drillId: number; 
           {matches.slice(0, SHOWN).map((p) => (
             <li key={p}>
               <button onClick={() => setChosen(p)} aria-pressed={p === phone}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${p === phone ? 'border-basalt bg-basalt text-white' : 'border-line bg-surface hover:bg-paper'}`}>
+                className={`chip rounded-full border px-3 py-1 text-xs font-semibold ${p === phone ? 'border-basalt bg-basalt text-white' : 'border-line bg-surface'}`}>
                 {who(p)}
               </button>
             </li>
@@ -110,7 +110,7 @@ export function SmsSimulator({ drillId, version, onChange }: { drillId: number; 
             placeholder="1, 2, 3 atau 9"
             className="flex-1 rounded-lg border border-line px-3 py-2"
           />
-          <button disabled={sending !== null} className="rounded-lg bg-primary px-4 py-2 font-semibold text-white disabled:opacity-60">
+          <button disabled={sending !== null} className="btn btn-primary px-4 py-2 disabled:opacity-60">
             {sending === phone ? 'Mengirim…' : 'Kirim balasan'}
           </button>
         </form>

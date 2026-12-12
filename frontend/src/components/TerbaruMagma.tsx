@@ -16,14 +16,14 @@ function Official({ text, label = 'Rekomendasi PVMBG (teks asli)' }: { text: str
   if (!text) return null
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer font-semibold">{label}</summary>
+      <summary className="cursor-pointer font-semibold hover:text-primary">{label}</summary>
       <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap font-sans leading-relaxed">{text}</pre>
     </details>
   )
 }
 
 function Link({ url }: { url: string | null }) {
-  return url ? <a href={url} rel="noopener" className="mt-3 inline-block text-sm font-semibold text-primary underline">Buka di MAGMA</a> : null
+  return url ? <a href={url} rel="noopener" className="link mt-3 inline-block text-sm font-semibold">Buka di MAGMA</a> : null
 }
 
 /** The latest national items MAGMA publishes besides volcano levels. Shown as published; not tied to any village. */

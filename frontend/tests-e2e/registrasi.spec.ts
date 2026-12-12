@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectControlsRespond } from './helpers'
 
 const ADMIN = process.env.E2E_ADMIN_PASSWORD ?? 'admin-e2e-123'
 const CSRF = { 'X-Requested-With': 'rantai' }
@@ -31,6 +32,7 @@ test('admin registers a petugas, the next drill reaches them, their link opens t
   await expect(done).toBeVisible()
   const link = await done.getByLabel('Tautan pribadi', { exact: true }).inputValue()
   await expect(page.getByRole('listitem').filter({ hasText: nama })).toContainText(`+62812${digits}`)
+  await expectControlsRespond(page) // copy, close, change, new link, revoke: every control on the registration page
 
   const drill = (await (await page.request.post('/api/gladi/start', { data: { scenario_id: 'merapi_siaga' }, headers: CSRF })).json()).drill_run_id
   const staff = await (await page.context().browser()!.newContext()).newPage()

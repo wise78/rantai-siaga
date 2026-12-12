@@ -19,7 +19,8 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: 'cd .. && uv run rantai-seed --reset && uv run rantai-worker --once && uv run rantai-api',
+          // Start from an empty database: registered people survive `rantai-seed --reset` and would change the next run
+          command: `cd .. && node -e "for (const f of ['var/e2e.db', 'var/e2e.db-wal', 'var/e2e.db-shm']) require('fs').rmSync(f, { force: true })" && uv run rantai-seed --reset && uv run rantai-worker --once && uv run rantai-api`,
           url: 'http://127.0.0.1:8000/healthz',
           env,
           reuseExistingServer: false,

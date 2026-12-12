@@ -34,7 +34,7 @@ export function VillageDrawer({ kode, event, version, onClose }: { kode: string;
         {failed ? (
           <div className="flex items-center justify-between gap-3">
             <p role="alert" className="text-sm font-semibold text-st-merah">Detail desa belum bisa dimuat.</p>
-            <button onClick={onClose} className="rounded-md px-2 py-1 text-sm font-semibold text-primary">Tutup</button>
+            <button onClick={onClose} className="rounded-md px-2 py-1 text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Tutup</button>
           </div>
         ) : (
           <p role="status" className="text-sm text-muted">Memuat detail desa…</p>
@@ -53,7 +53,7 @@ export function VillageDrawer({ kode, event, version, onClose }: { kode: string;
           <h2 className="text-xl font-bold">{d.desa.nama}</h2>
           <p className="text-sm text-muted">Kec. {d.desa.kecamatan}, {d.desa.kabupaten}</p>
         </div>
-        <button onClick={onClose} className="rounded-md px-2 py-1 text-sm font-semibold text-primary">Tutup</button>
+        <button onClick={onClose} className="rounded-md px-2 py-1 text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Tutup</button>
       </div>
       <p className="mt-3 text-sm">
         Profil bahaya (MAGMA, 5 titik sampel):{' '}

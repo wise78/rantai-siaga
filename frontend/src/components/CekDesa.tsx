@@ -113,7 +113,7 @@ export function CekDesa({ kode, onOpen }: { kode?: string | null; onOpen?: (kode
           type="button"
           onClick={locate}
           disabled={busy}
-          className="flex items-center justify-center gap-2 rounded-md border border-primary px-4 py-3 font-semibold text-primary disabled:opacity-60"
+          className="btn btn-outline gap-2 rounded-md px-4 py-3 disabled:opacity-60"
         >
           <LocateFixed size={18} aria-hidden /> Gunakan lokasi saya
         </button>
@@ -123,7 +123,7 @@ export function CekDesa({ kode, onOpen }: { kode?: string | null; onOpen?: (kode
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">Coba:</span>
           {['Kepuharjo', 'Wonokerto', 'Cirahab'].map((name) => (
-            <button key={name} type="button" onClick={() => setQ(name)} className="rounded-full border border-line bg-surface px-3 py-1 font-semibold hover:border-primary">
+            <button key={name} type="button" onClick={() => setQ(name)} className="chip rounded-full border border-line bg-surface px-3 py-1 font-semibold">
               {name}
             </button>
           ))}
@@ -194,7 +194,7 @@ function WargaResult({ view }: { view: WargaView }) {
             </div>
             {v.rekomendasi && (
               <details className="text-sm">
-                <summary className="cursor-pointer font-semibold">Rekomendasi PVMBG (teks asli)</summary>
+                <summary className="cursor-pointer font-semibold hover:text-primary">Rekomendasi PVMBG (teks asli)</summary>
                 {v.rekomendasi_stale && (
                   <p className="mt-2 rounded-md bg-line px-3 py-2 font-semibold">
                     Rekomendasi ini dari laporan lama (diterbitkan {formatLocal(v.var_published_at)}). Rujuk magma.esdm.go.id.

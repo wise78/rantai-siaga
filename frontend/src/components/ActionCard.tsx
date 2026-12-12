@@ -53,7 +53,7 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
         <div className="rounded-lg border border-line bg-surface">
           <button
             type="button"
-            className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-ink"
+            className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-semibold text-ink transition-colors hover:bg-paper"
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((v) => !v)}
@@ -99,8 +99,8 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
                 type="button"
                 disabled={busy || done}
                 onClick={() => onAction(action)}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold lg:min-h-16 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                  done ? 'border-ok bg-ok/10 text-ok' : 'border-primary bg-surface text-primary'
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold lg:min-h-16 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors active:translate-y-px ${
+                  done ? 'border-ok bg-ok/10 text-ok' : 'border-primary bg-surface text-primary hover:bg-primary/10'
                 }`}
               >
                 {done ? <Check size={20} aria-hidden /> : <Icon size={20} aria-hidden />}
@@ -112,7 +112,7 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
             type="button"
             disabled={busy || help}
             onClick={() => onAction(9)}
-            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-help bg-surface font-semibold text-help lg:min-h-14 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-help disabled:opacity-60"
+            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-help bg-surface font-semibold text-help transition-colors hover:bg-help/10 active:translate-y-px lg:min-h-14 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-help disabled:opacity-60"
           >
             <HandHelping size={20} aria-hidden /> {pending === 9 ? 'Mengirim…' : 'Butuh bantuan'}
           </button>

@@ -39,12 +39,12 @@ export function PhoneQueue({ queue, onRecorded, onOpen }: { queue: Item[]; onRec
         {shown.map((v) => (
           <li key={v.kode} className="py-3 first:pt-0">
             <div className="flex items-baseline justify-between gap-3">
-              <button onClick={() => onOpen(v.kode)} className="font-semibold underline">{v.nama}</button>
+              <button onClick={() => onOpen(v.kode)} className="font-semibold underline hover:text-primary">{v.nama}</button>
               <span className="text-xs text-muted">eskalasi tahap {v.escalation_level}</span>
             </div>
             <p className="mt-1 flex flex-wrap gap-x-3">
               {v.contacts.map((c) => (
-                <a key={c.phone} className="font-semibold text-primary underline" href={`tel:${c.phone}`}>{(ROLE[c.role] ?? c.role).toLowerCase()} {c.phone}</a>
+                <a key={c.phone} className="link font-semibold" href={`tel:${c.phone}`}>{(ROLE[c.role] ?? c.role).toLowerCase()} {c.phone}</a>
               ))}
             </p>
             {v.last_call && (
@@ -55,7 +55,7 @@ export function PhoneQueue({ queue, onRecorded, onOpen }: { queue: Item[]; onRec
             <div role="group" aria-label={`Hasil telepon ke ${v.nama}`} className="mt-2 flex flex-wrap gap-2">
               {OUTCOMES.map((o) => (
                 <button key={o} onClick={() => record(v, o)} disabled={busy !== null} aria-busy={busy === `${v.kode}:${o}`} aria-label={`${CALL_LABEL[o]}: ${v.nama}`}
-                  className="rounded-md border border-primary px-2.5 py-1 text-xs font-semibold text-primary hover:bg-paper disabled:opacity-60">
+                  className="btn btn-outline rounded-md px-2.5 py-1 text-xs disabled:opacity-60">
                   {busy === `${v.kode}:${o}` ? 'Menyimpan…' : CALL_LABEL[o]}
                 </button>
               ))}
@@ -65,7 +65,7 @@ export function PhoneQueue({ queue, onRecorded, onOpen }: { queue: Item[]; onRec
         ))}
       </ul>
       {queue.length > SHOWN && (
-        <button onClick={() => setAll((a) => !a)} className="mt-2 text-sm font-semibold text-primary underline">
+        <button onClick={() => setAll((a) => !a)} className="link mt-2 text-sm font-semibold">
           {all ? 'Tampilkan lebih sedikit' : `Tampilkan semua ${queue.length} desa`}
         </button>
       )}

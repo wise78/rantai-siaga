@@ -169,7 +169,7 @@ export function DesaMap({ villages, selected, onSelect, colors, heightClass = 'h
           <div role={loaded === 'error' ? 'alert' : 'status'} className="absolute inset-x-0 top-3 z-[1000] mx-auto flex w-fit max-w-[90%] items-center gap-3 rounded-lg bg-surface px-4 py-2 text-sm font-semibold shadow">
             {loaded === 'loading' ? 'Memuat batas desa…' : 'Batas desa gagal dimuat.'}
             {loaded === 'error' && (
-              <button type="button" onClick={loadGeo} className="rounded-md border border-primary px-2 py-0.5 text-primary">Coba lagi</button>
+              <button type="button" onClick={loadGeo} className="btn btn-outline rounded-md px-2 py-0.5">Coba lagi</button>
             )}
           </div>
         )}

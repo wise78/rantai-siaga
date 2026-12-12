@@ -18,7 +18,7 @@ export function GladiContacts({ drillId }: { drillId: number }) {
     return failed ? (
       <div role="alert" className="flex items-center gap-3 text-sm font-semibold text-st-merah">
         Daftar petugas belum bisa dimuat.
-        <button onClick={() => setAttempt((n) => n + 1)} className="rounded-md border border-primary px-2 py-0.5 text-primary">Coba lagi</button>
+        <button onClick={() => setAttempt((n) => n + 1)} className="btn btn-outline rounded-md px-2 py-0.5">Coba lagi</button>
       </div>
     ) : <p className="text-muted">Memuat petugas…</p>
   }
@@ -42,7 +42,7 @@ export function GladiContacts({ drillId }: { drillId: number }) {
             {v.contacts
               .filter((c) => ['KADES', 'RELAWAN', 'NAKES', 'TAKMIR'].includes(c.role))
               .map((c) => (
-                <a key={c.id} href={c.link} target="_blank" rel="noopener" className="rounded-md border border-primary px-2.5 py-1 text-sm font-semibold text-primary">
+                <a key={c.id} href={c.link} target="_blank" rel="noopener" className="btn btn-outline rounded-md px-2.5 py-1 text-sm">
                   Buka sebagai {ROLE[c.role] ?? c.role}
                 </a>
               ))}

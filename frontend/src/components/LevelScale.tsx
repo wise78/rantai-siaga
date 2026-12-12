@@ -19,8 +19,8 @@ export function LevelScale({ levels, current, sumber }: { levels: Level[]; curre
               type="button"
               aria-pressed={picked === l.level}
               onClick={() => setPicked(l.level)}
-              className={`flex flex-col items-stretch gap-2 rounded-md border-2 p-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                picked === l.level ? 'border-basalt' : 'border-transparent'
+              className={`flex flex-col items-stretch gap-2 rounded-md border-2 p-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors hover:bg-primary/5 ${
+                picked === l.level ? 'border-basalt' : 'border-transparent hover:border-primary'
               }`}
             >
               <LevelBlock level={l.level} className="py-3 text-4xl" />

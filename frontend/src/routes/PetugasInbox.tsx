@@ -185,7 +185,7 @@ export function PetugasInbox() {
               footer={
                 <>
                   {me.contact.role === 'TAKMIR' && (
-                    <Link to={`/d/${token}/toa/${d.id}`} className="inline-block font-semibold text-primary underline">
+                    <Link to={`/d/${token}/toa/${d.id}`} className="link inline-block font-semibold">
                       Buka naskah pengumuman pengeras suara
                     </Link>
                   )}

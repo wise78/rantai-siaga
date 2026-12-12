@@ -37,7 +37,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
         <button
           type="button"
           onClick={() => navigator.clipboard?.writeText(value).then(() => setCopied(true))}
-          className="flex shrink-0 items-center gap-1 rounded-lg border border-primary px-3 text-sm font-semibold text-primary"
+          className="btn btn-outline shrink-0 gap-1 px-3 text-sm"
           aria-label={`Salin ${label.toLowerCase()}`}
         >
           {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />} {copied ? 'Tersalin' : 'Salin'}
@@ -139,7 +139,7 @@ export function PetugasAdmin() {
       <main className="mx-auto max-w-md px-5 py-16">
         <Brand />
         <p className="mt-8">Masuk lebih dulu untuk membuka daftar petugas.</p>
-        <Link to="/bpbd" className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 font-semibold text-white">Masuk BPBD</Link>
+        <Link to="/bpbd" className="btn btn-primary mt-4 px-4 py-2">Masuk BPBD</Link>
       </main>
     )
   }
@@ -171,7 +171,7 @@ export function PetugasAdmin() {
               Jika hilang, buat tautan baru dari daftar di bawah.
             </p>
             {done.ntfy && <NtfySteps ntfy={done.ntfy} />}
-            <button onClick={() => setDone(null)} className="text-sm font-semibold text-primary underline">Tutup</button>
+            <button onClick={() => setDone(null)} className="link text-sm font-semibold">Tutup</button>
           </section>
         )}
 
@@ -181,7 +181,7 @@ export function PetugasAdmin() {
             {desa ? (
               <p className="flex items-center justify-between rounded-lg bg-paper px-3 py-2">
                 <span><span className="text-sm text-muted">Desa</span> <strong>{desa.nama}</strong>, Kec. {desa.kecamatan}</span>
-                <button type="button" onClick={() => { setDesa(null); setQ('') }} className="text-sm font-semibold text-primary underline">Ganti</button>
+                <button type="button" onClick={() => { setDesa(null); setQ('') }} className="link text-sm font-semibold">Ganti</button>
               </p>
             ) : (
               <div>
@@ -219,7 +219,7 @@ export function PetugasAdmin() {
               <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={30} autoComplete="off" placeholder="0812 3456 7890" className={field} />
             </label>
             {error && <p role="alert" className="text-sm font-semibold text-st-merah">{error}</p>}
-            <button disabled={busy} className="rounded-lg bg-primary px-5 py-2.5 font-semibold text-white disabled:opacity-60">{busy ? 'Mendaftarkan…' : 'Daftarkan'}</button>
+            <button disabled={busy} className="btn btn-primary px-5 py-2.5 disabled:opacity-60">{busy ? 'Mendaftarkan…' : 'Daftarkan'}</button>
           </form>
         ) : (
           <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
@@ -243,14 +243,14 @@ export function PetugasAdmin() {
                     </div>
                     {admin && r.active && (
                       <div className="flex gap-2">
-                        <button onClick={() => relink(r)} aria-label={`Tautan baru untuk ${r.nama}`} className="rounded-lg border border-primary px-3 py-1.5 text-sm font-semibold text-primary">Tautan baru</button>
-                        <button onClick={() => revoke(r)} aria-label={`Cabut ${r.nama}`} className="rounded-lg border border-st-merah px-3 py-1.5 text-sm font-semibold text-st-merah">Cabut</button>
+                        <button onClick={() => relink(r)} aria-label={`Tautan baru untuk ${r.nama}`} className="btn btn-outline px-3 py-1.5 text-sm">Tautan baru</button>
+                        <button onClick={() => revoke(r)} aria-label={`Cabut ${r.nama}`} className="btn btn-danger px-3 py-1.5 text-sm">Cabut</button>
                       </div>
                     )}
                   </div>
                   {admin && r.active && r.ntfy_server && r.ntfy_topic && (
                     <details className="mt-3">
-                      <summary className="cursor-pointer text-sm font-semibold text-primary">Info notifikasi ntfy</summary>
+                      <summary className="cursor-pointer text-sm font-semibold text-primary hover:text-primary-strong hover:underline">Info notifikasi ntfy</summary>
                       <div className="mt-2"><NtfySteps ntfy={{ server: r.ntfy_server, topic: r.ntfy_topic }} /></div>
                     </details>
                   )}

@@ -101,14 +101,14 @@ export function PublicHome() {
             <a
               href="#cek-desa"
               onClick={() => setTimeout(() => document.getElementById('cek-desa')?.querySelector('input')?.focus({ preventScroll: true }), 0)}
-              className="mt-7 flex max-w-md items-center gap-3 rounded-md bg-white px-4 py-3.5 text-basalt"
+              className="mt-7 flex max-w-md items-center gap-3 rounded-md bg-white px-4 py-3.5 text-basalt shadow-sm transition hover:bg-paper hover:shadow-md"
             >
               <Search size={20} aria-hidden />
               <span className="flex-1 font-semibold">Cek desa Anda</span>
               <span className="text-sm text-muted">ketik nama desa</span>
             </a>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link to="/bpbd" className="rounded-md border border-white/40 px-4 py-2 text-sm font-semibold text-white">Dashboard BPBD</Link>
+              <Link to="/bpbd" className="rounded-md border border-white/40 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white/80 hover:bg-white/10">Dashboard BPBD</Link>
               <Link to="/tentang" className="text-sm font-semibold text-ash underline-offset-4 hover:underline">Cara kerjanya</Link>
             </div>
           </div>
@@ -135,7 +135,7 @@ export function PublicHome() {
                 {v.consistency_hold && <p className="mt-3 text-sm font-semibold">Data sedang diperbarui, rujuk magma.esdm.go.id</p>}
                 {v.rekomendasi && (
                   <details className="mt-3 text-sm">
-                    <summary className="cursor-pointer font-semibold">Rekomendasi PVMBG (teks asli)</summary>
+                    <summary className="cursor-pointer font-semibold hover:text-primary">Rekomendasi PVMBG (teks asli)</summary>
                     {v.rekomendasi_stale && (
                       <p className="mt-2 rounded-md bg-black/30 px-3 py-2 font-semibold">
                         Rekomendasi ini dari laporan lama (diterbitkan {formatLocal(v.var_published_at)}). Rujuk magma.esdm.go.id
@@ -159,7 +159,7 @@ export function PublicHome() {
             <div role="group" aria-label="Bagian peta" className="mb-2 flex gap-2 text-sm">
               {([['all', 'Semua'], ['merapi', 'Kawasan Merapi'], ['banyumas', 'Banyumas']] as const).map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={focus === id} onClick={() => setFocus(id)}
-                  className={`rounded-full border px-3 py-1 font-semibold ${focus === id ? 'border-basalt bg-basalt text-white' : 'border-line bg-surface'}`}>
+                  className={`chip rounded-full border px-3 py-1 font-semibold ${focus === id ? 'border-basalt bg-basalt text-white' : 'border-line bg-surface'}`}>
                   {label}
                 </button>
               ))}

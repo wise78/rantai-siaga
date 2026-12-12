@@ -9,7 +9,7 @@ describe('ActionCard', () => {
     render(<ActionCard {...base} state="TERKIRIM" />)
     const classes = ['Diterima', 'Sedang dikerjakan', 'Selesai'].map((n) => screen.getByRole('button', { name: n }).className)
     expect(new Set(classes).size).toBe(1) // no button looks pre-selected
-    expect(classes[0]).not.toMatch(/bg-primary/)
+    expect(classes[0]).not.toMatch(/(^|\s)bg-primary(\s|$)/) // a hover tint (hover:bg-primary/10) is fine; a solid fill is not
   })
 
   it('marks only the confirmed step as done', () => {

@@ -24,8 +24,8 @@ export function Toa() {
       {data?.is_drill && <DrillBanner />}
       <main className="mx-auto max-w-2xl px-6 py-8">
         <div className="flex items-center justify-between print:hidden">
-          <Link to={`/d/${token}`} className="text-sm font-semibold text-primary">Kembali ke kartu</Link>
-          <button onClick={() => window.print()} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-semibold text-white">
+          <Link to={`/d/${token}`} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">Kembali ke kartu</Link>
+          <button onClick={() => window.print()} className="btn btn-primary gap-2 px-4 py-2">
             <Printer size={18} aria-hidden /> Cetak
           </button>
         </div>
