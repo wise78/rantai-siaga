@@ -23,7 +23,7 @@ test('the confirmation sits beside the guidance on a wide screen and below it on
   for (const [viewport, beside] of [[{ width: 1440, height: 900 }, true], [{ width: 390, height: 844 }, false]] as const) {
     const page = await (await browser.newContext({ viewport })).newPage()
     await page.goto(link)
-    const guide = (await page.getByText('Panduan tindakan lokal untuk peran Anda').boundingBox())!
+    const guide = (await page.getByText('Panduan tindakan lokal untuk peran Anda').first().boundingBox())!
     const confirm = (await page.getByRole('button', { name: /Diterima/ }).first().boundingBox())!
     if (beside) {
       expect(confirm.x).toBeGreaterThanOrEqual(guide.x + guide.width) // the right-hand pane, not the same column

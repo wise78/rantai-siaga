@@ -213,14 +213,13 @@ def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardL
                               .order_by(Delivery.created_at.desc(), Delivery.id.desc()).limit(200)).all()
     drills = {r.id: r for r in session.exec(select(DrillRun).where(
         DrillRun.id.in_({d.drill_run_id for d in deliveries if d.drill_run_id}))).all()} if deliveries else {}
-    running = [r.id for r in drills.values() if r.ended_at is None]
-    newest_drill = max(running) if running else None
-    ended_drills = {r.id for r in drills.values() if r.ended_at is not None}
+    running = {r.id for r in drills.values() if r.ended_at is None}
+    ended_drills = {d.drill_run_id for d in deliveries if d.drill_run_id and d.drill_run_id not in running}
     by_card = {c.id: c for c in cards.cards}
     items = []
     for d in deliveries:
-        if d.drill_run_id and d.drill_run_id != newest_drill:
-            continue  # a finished drill is not a task, and an older running drill is replaced by the newest one
+        if d.drill_run_id and d.drill_run_id not in running:
+            continue  # a finished drill is not a task; every running one stays, as the link is shared between drills
         alert = session.get(Alert, d.alert_id)
         event = session.get(HazardEvent, alert.event_id) if alert else None
         if event is None:
@@ -243,7 +242,7 @@ def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardL
         "contact": {"id": contact.id, "nama": contact.nama, "role": contact.role, "is_simulated": contact.is_simulated},
         "desa": {"kode": desa.kode, "nama": desa.nama, "kecamatan": desa.kecamatan} if desa else None,
         "deliveries": items,
-        "ended_drills": len({d.drill_run_id for d in deliveries} & ended_drills),
+        "ended_drills": len(ended_drills),
     }
 
 

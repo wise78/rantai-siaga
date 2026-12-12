@@ -38,11 +38,13 @@ def test_ended_drill_cards_are_hidden_but_counted(db, village, cards, merapi_eve
     assert view["ended_drills"] == 1
 
 
-def test_only_the_newest_running_drill_is_shown(db, village, cards):
-    _drill(db, cards, 1, ended=False)
+def test_every_running_drill_stays_listed_newest_first(db, village, cards):
+    # The staff link belongs to the contact, and simulated contacts are shared by drills: hiding a running drill
+    # would send the person's confirmation to a different drill than the one whose dashboard they are watching.
+    older = _drill(db, cards, 1, ended=False)
     newest = _drill(db, cards, 2, ended=False)
     view = _view(db, cards, village)
-    assert [d["drill_run_id"] for d in view["deliveries"]] == [newest.id]
+    assert [d["drill_run_id"] for d in view["deliveries"]] == [newest.id, older.id]
     assert all(d["drill_active"] for d in view["deliveries"])
     assert view["ended_drills"] == 0
 
