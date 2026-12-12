@@ -162,7 +162,7 @@ export function DesaMap({ villages, selected, onSelect, colors, heightClass = 'h
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex flex-col">
       <div className="relative">
         <div ref={el} className={`${heightClass} rounded-lg border border-line`} role="region" aria-label="Peta desa berwarna menurut status; daftar desa di panel kanan berisi informasi yang sama" />
         {loaded !== 'ok' && (

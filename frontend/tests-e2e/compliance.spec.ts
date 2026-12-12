@@ -57,3 +57,17 @@ test('resident finds their village and sees official zone, status and attributio
   await page.goto('/?desa=34.04.17.2004')
   await expect(page.getByRole('heading', { name: 'Desa Kepuharjo' })).toBeVisible()
 })
+
+test('on a phone the map legend and the next section do not overlap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const map = page.getByRole('region', { name: /Peta desa/ })
+  await map.waitFor()
+  await page.waitForTimeout(1500)
+  const legend = page.getByText('Kawasan Merapi: KRB gunung api')
+  const next = page.getByRole('heading', { name: 'Terbaru dari MAGMA' })
+  const [m, l, n] = await Promise.all([map.boundingBox(), legend.boundingBox(), next.boundingBox()])
+  expect(l!.y).toBeGreaterThanOrEqual(m!.y + m!.height) // legend sits under the map, no blank gap needed
+  expect(l!.y - (m!.y + m!.height)).toBeLessThan(200)
+  expect(n!.y).toBeGreaterThan(l!.y + l!.height) // and the next section starts below the legend
+})

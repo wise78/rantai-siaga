@@ -45,6 +45,7 @@ Development tools (editor, AI assistant, test and lint tools, OS) are not runtim
 
 | Name | Version | Source | Licence |
 |---|---|---|---|
+| @fontsource/archivo-narrow | 5.3.1 | https://www.npmjs.com/package/@fontsource/archivo-narrow | OFL-1.1 |
 | @fontsource/plus-jakarta-sans | 5.3.1 | https://www.npmjs.com/package/@fontsource/plus-jakarta-sans | OFL-1.1 |
 | @types/react | 19.3.3 | https://www.npmjs.com/package/@types/react | MIT |
 | cookie | 1.1.1 | https://www.npmjs.com/package/cookie | MIT |
