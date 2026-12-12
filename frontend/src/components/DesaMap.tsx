@@ -18,10 +18,17 @@ const OVERLAYS = [
   { id: 'garek', label: 'Zona rekomendasi gunung api', layer: 'pmbgi:ga_rek' },
 ]
 
-type Props = { villages: VillageRow[]; selected: string | null; onSelect: (kode: string) => void }
+type Props = {
+  villages: VillageRow[]
+  selected: string | null
+  onSelect: (kode: string) => void
+  colors?: Record<string, string> // public map: fill colour per village instead of delivery status
+  heightClass?: string
+  focusKodes?: string[] // public map: frame these villages (a region button); must be a stable reference
+}
 type Loaded = 'loading' | 'ok' | 'error'
 
-export function DesaMap({ villages, selected, onSelect }: Props) {
+export function DesaMap({ villages, selected, onSelect, colors, heightClass = 'h-[440px] lg:h-[560px]', focusKodes }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const geo = useRef<L.GeoJSON | null>(null)
@@ -33,14 +40,19 @@ export function DesaMap({ villages, selected, onSelect }: Props) {
   byKode.current = Object.fromEntries(villages.map((v) => [v.kode, v]))
   const selectedRef = useRef<string | null>(selected)
   selectedRef.current = selected
+  const colorsRef = useRef(colors)
+  colorsRef.current = colors
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
 
   function style(kode?: string): L.PathOptions {
     const v = kode ? byKode.current[kode] : undefined
+    const tint = kode ? colorsRef.current?.[kode] : undefined
     const base: L.PathOptions = v
       ? { color: '#1c2629', weight: 0.8, fillColor: STATUS_COLOR[v.status], fillOpacity: 0.65 }
-      : { color: '#9aa5a8', weight: 0.5, fillOpacity: 0.03 }
+      : tint
+        ? { color: '#1c2629', weight: 0.5, fillColor: tint, fillOpacity: 0.6 }
+        : { color: '#9aa5a8', weight: 0.5, fillOpacity: 0.03 }
     // The chosen village gets a thick teal outline and a stronger fill so it is clear which one is open.
     if (kode && kode === selectedRef.current) return { ...base, color: SELECTED_COLOR, weight: 4, fillOpacity: v ? 0.9 : 0.25, fillColor: v ? base.fillColor : SELECTED_COLOR }
     return base
@@ -98,11 +110,11 @@ export function DesaMap({ villages, selected, onSelect }: Props) {
 
   useEffect(() => {
     geo.current?.setStyle((f) => style(f?.properties?.kode))
-    const key = villages.map((v) => v.kode).join(',')
-    if (geo.current && map.current && villages.length && fitted.current !== key && !selectedRef.current) {
+    const key = colors ? 'all' : villages.map((v) => v.kode).join(',')
+    if (geo.current && map.current && (villages.length || colors) && fitted.current !== key && !selectedRef.current) {
       const layers = geo.current.getLayers().filter((l) => {
         const f = (l as L.Polygon).feature as GeoJSON.Feature | undefined
-        return Boolean(f && byKode.current[f.properties?.kode])
+        return Boolean(f && (colors || byKode.current[f.properties?.kode]))
       })
       if (layers.length) map.current.fitBounds(L.featureGroup(layers).getBounds(), { padding: [20, 20], animate: false })
       fitted.current = key
@@ -126,6 +138,14 @@ export function DesaMap({ villages, selected, onSelect }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, loaded])
 
+  useEffect(() => {
+    const m = map.current
+    if (!m || !geo.current || !focusKodes?.length) return
+    const wanted = new Set(focusKodes)
+    const layers = geo.current.getLayers().filter((l) => wanted.has((l as L.Polygon).feature?.properties?.kode))
+    if (layers.length) m.fitBounds(L.featureGroup(layers).getBounds(), { padding: [20, 20] })
+  }, [focusKodes, loaded])
+
   function toggle(id: string, layer: string) {
     const m = map.current
     if (!m) return
@@ -144,7 +164,7 @@ export function DesaMap({ villages, selected, onSelect }: Props) {
   return (
     <div className="flex h-full flex-col">
       <div className="relative">
-        <div ref={el} className="h-[440px] rounded-xl border border-line lg:h-[560px]" role="region" aria-label="Peta desa berwarna menurut status; daftar desa di panel kanan berisi informasi yang sama" />
+        <div ref={el} className={`${heightClass} rounded-lg border border-line`} role="region" aria-label="Peta desa berwarna menurut status; daftar desa di panel kanan berisi informasi yang sama" />
         {loaded !== 'ok' && (
           <div role={loaded === 'error' ? 'alert' : 'status'} className="absolute inset-x-0 top-3 z-[1000] mx-auto flex w-fit max-w-[90%] items-center gap-3 rounded-lg bg-surface px-4 py-2 text-sm font-semibold shadow">
             {loaded === 'loading' ? 'Memuat batas desa…' : 'Batas desa gagal dimuat.'}

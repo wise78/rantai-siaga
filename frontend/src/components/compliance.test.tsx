@@ -14,12 +14,12 @@ describe('compliance components', () => {
     expect(screen.getByText(ATTR)).toBeInTheDocument()
   })
 
-  it('StaleBadge shows KEDALUWARSA when stale', () => {
+  it('StaleBadge says Kedaluwarsa when stale', () => {
     const { rerender } = render(<StaleBadge stale fetchedAt="2026-12-11T07:10:00+00:00" />)
-    expect(screen.getByText(/KEDALUWARSA/)).toBeInTheDocument()
+    expect(screen.getByText(/Kedaluwarsa/)).toBeInTheDocument()
     expect(screen.getByText(/14:10 WIB/)).toBeInTheDocument()
     rerender(<StaleBadge stale={false} fetchedAt="2026-12-11T07:10:00+00:00" />)
-    expect(screen.queryByText(/KEDALUWARSA/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Kedaluwarsa/)).not.toBeInTheDocument()
   })
 
   it('StatusLevel never rewrites text', () => {

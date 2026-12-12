@@ -18,20 +18,27 @@ describe('PublicHome (rule 8.4)', () => {
   beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }))
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() })
 
+  // The page also asks for the map colours and village shapes; only the status call matters here.
+  const serve = (level: () => { stale: boolean; level: number }) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      const now = level()
+      return new Response(JSON.stringify(String(url).includes('/api/public/status') ? status(now.stale, now.level) : {}))
+    })
+
   it('marks an old VAR recommendation as old', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(status(true))))
+    serve(() => ({ stale: true, level: 3 }))
     render(<MemoryRouter><PublicHome /></MemoryRouter>)
     expect(await screen.findByText(/Rekomendasi ini dari laporan lama/)).toBeTruthy()
   })
 
   it('refreshes the official status without a reload', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(new Response(JSON.stringify(status(false, 2))))
-      .mockResolvedValue(new Response(JSON.stringify(status(false, 3))))
+    let level = 2
+    const fetchMock = serve(() => ({ stale: false, level }))
     render(<MemoryRouter><PublicHome /></MemoryRouter>)
     expect(await screen.findByText('Level 2')).toBeTruthy()
+    level = 3
     await act(async () => { await vi.advanceTimersByTimeAsync(61_000) })
     expect(await screen.findByText('Level 3')).toBeTruthy()
-    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2)
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes('/api/public/status')).length).toBeGreaterThanOrEqual(2)
   })
 })

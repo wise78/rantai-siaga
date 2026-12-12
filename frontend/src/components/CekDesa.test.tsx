@@ -36,7 +36,7 @@ describe('CekDesa', () => {
 
   it('opens a shared link straight to the village', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json(VIEW))
-    render(<CekDesa initialKode="34.04.17.2004" />)
+    render(<CekDesa kode="34.04.17.2004" />)
     expect(await screen.findByRole('heading', { name: /Kepuharjo/ })).toBeInTheDocument()
   })
 })
