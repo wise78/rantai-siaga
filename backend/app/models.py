@@ -171,6 +171,18 @@ class DeliveryLog(SQLModel, table=True):
     at: datetime
 
 
+class CallLog(SQLModel, table=True):
+    """BPBD phoned a village that had not answered; what came of the call (spec §6.6, the end of the chain)."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    alert_id: int = Field(index=True)
+    kode_desa: str = Field(index=True)
+    outcome: str  # TERSAMBUNG, TIDAK_DIANGKAT, NOMOR_SALAH
+    by_user: str
+    at: datetime
+    drill_run_id: int = Field(default=0, index=True)
+
+
 class SmsOutbox(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     phone: str

@@ -3,11 +3,12 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.api.security import csrf_guard, get_db, rate_limit
 from app.domain.dashboard import health, public_status
 from app.domain.warga import search_desa, warga_view
+from app.models import Desa, DesaProfile
 from app.paths import DESA_FILES
 
 router = APIRouter()
@@ -26,6 +27,18 @@ def desa_geojson() -> Response:
         features.extend(json.loads(path.read_text(encoding="utf-8"))["features"])
     body = json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":"))
     return Response(body, media_type="application/geo+json", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@router.get("/api/public/desa-zona", dependencies=[Depends(rate_limit("public", 120))])
+def desa_zona(db: Session = Depends(get_db)) -> Response:
+    """Per village: highest volcano hazard zone (KRB) and this month's landslide forecast zone, for the public map."""
+    out = {}
+    for desa, profile in db.exec(select(Desa, DesaProfile).join(DesaProfile, DesaProfile.kode == Desa.kode)).all():
+        forecast = json.loads(profile.gm_forecast) if profile.gm_forecast else {}
+        out[desa.kode] = {"area": desa.area, "krb": max(json.loads(profile.krb or "{}").values(), default=0),
+                          "forecast": forecast.get("zona_perki_max")}
+    return Response(json.dumps(out, separators=(",", ":")), media_type="application/json",
+                    headers={"Cache-Control": "public, max-age=300"})
 
 
 @router.get("/healthz")

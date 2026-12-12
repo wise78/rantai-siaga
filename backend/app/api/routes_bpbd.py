@@ -1,10 +1,14 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
 from sqlmodel import Session
 
 from app.api.security import csrf_guard, get_db, mask_phone, require_drill_access, require_roles
+from app.domain.calls import record_call
 from app.domain.dashboard import desa_detail, event_report, health, overview
 from app.domain.report import village_summary
-from app.models import AdminUser, AuditLog, Contact, HazardEvent
+from app.models import AdminUser, Alert, AuditLog, Contact, HazardEvent
 
 router = APIRouter(prefix="/api/bpbd")
 viewer = require_roles("admin", "bpbd", "demo")
@@ -43,6 +47,21 @@ def get_report(event_id: int, request: Request, db: Session = Depends(get_db),
         raise HTTPException(404, "Kejadian tidak ditemukan")
     report["villages"] = village_summary(db, event_id, request.app.state.ctx.clock.now())
     return report
+
+
+class CallIn(BaseModel):
+    outcome: Literal["TERSAMBUNG", "TIDAK_DIANGKAT", "NOMOR_SALAH"]
+
+
+@router.post("/alerts/{alert_id}/call", dependencies=[Depends(csrf_guard)])
+def post_call(alert_id: int, body: CallIn, request: Request, db: Session = Depends(get_db),
+              user: AdminUser = Depends(viewer)) -> dict:
+    alert = db.get(Alert, alert_id)
+    if alert is None:
+        raise HTTPException(404, "Peringatan tidak ditemukan")
+    require_drill_access(db, user, alert.drill_run_id)
+    log = record_call(db, alert, body.outcome, user.username, request.app.state.ctx.clock.now())
+    return {"id": log.id, "outcome": log.outcome}
 
 
 @router.get("/health")

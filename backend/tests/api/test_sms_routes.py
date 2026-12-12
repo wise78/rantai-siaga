@@ -32,3 +32,10 @@ def test_demo_role_cannot_list_real_sms(env):
     c = env["client"]
     login(c, "juri", "juri-pass-123")
     assert c.get("/api/sim/sms?drill_run_id=0").status_code == 403
+
+
+def test_sim_sms_names_who_each_phone_belongs_to(env):
+    c = env["client"]
+    login(c, "juri", "juri-pass-123")
+    people = c.get(f"/api/sim/sms?drill_run_id={env['drill']}").json()["people"]
+    assert people[env["contacts"]["RELAWAN"].phone] == {"desa": "Kepuharjo", "kecamatan": "Cangkringan", "role": "RELAWAN"}

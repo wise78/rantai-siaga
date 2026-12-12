@@ -12,9 +12,11 @@ from sqlmodel import Session, select
 from app.clock import as_utc
 from app.config import Settings
 from app.domain.attribution import attribution_bmkg, attribution_long
+from app.domain.calls import calls_by_alert, phone_confirmed
 from app.domain.cards import CardLibrary
 from app.domain.delivery import ACK_ROLES, RANK, T2, clock_factor, village_status
 from app.domain.staleness import is_stale
+from app.domain.terbaru import terbaru
 from app.magma.client import token_state
 from app.models import (
     Alert,
@@ -79,14 +81,18 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
     for alert in alerts:
         latest_by_desa.setdefault(alert.kode_desa, alert)
     villages, ack_times, phone_queue, help_queue = [], [], [], []
-    reached = escalations = escalated = 0
+    reached = escalations = escalated = by_phone = 0
+    calls = calls_by_alert(session, [a.id for a in latest_by_desa.values()])
     for kode, alert in latest_by_desa.items():
         deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
         live = [d for d in deliveries if d.state != "SIAP_KIRIM_DEMO"]
-        status = village_status(live, now, T2 / factor) if live else "ABU"
+        logs = calls.get(alert.id, [])
+        by_call = phone_confirmed(logs)
+        status = village_status(live, now, T2 / factor, by_call) if live else "ABU"
         desa = session.get(Desa, kode)
-        reached += status in ("HIJAU", "UNGU") and any(
-            d.role in ACK_ROLES and RANK.get(d.state, 0) >= RANK["DITERIMA"] for d in live)
+        app_acked = any(d.role in ACK_ROLES and RANK.get(d.state, 0) >= RANK["DITERIMA"] for d in live)
+        reached += status in ("HIJAU", "UNGU") and (app_acked or by_call)
+        by_phone += by_call and not app_acked
         seconds = _ack_seconds(live)
         if seconds is not None:
             ack_times.append(seconds)
@@ -95,7 +101,8 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
         row = {"kode": kode, "nama": desa.nama if desa else kode, "kecamatan": desa.kecamatan if desa else "",
                "zone": alert.zone, "status": status, "alert_id": alert.id, "event_id": alert.event_id,
                "escalation_level": alert.escalation_level, "tidak_terjangkau": alert.tidak_terjangkau,
-               "demo_hold": bool(deliveries) and not live}
+               "demo_hold": bool(deliveries) and not live, "phone_confirmed": by_call, "call_count": len(logs),
+               "last_call": {"outcome": logs[-1].outcome, "at": iso(logs[-1].at)} if logs else None}
         villages.append(row)
         if alert.escalation_level >= 2 and status not in ("HIJAU", "UNGU"):
             phones = session.exec(select(Contact).where(Contact.kode_desa == kode,
@@ -115,7 +122,8 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
             "reached_pct": round(100 * reached / targeted) if targeted else 0,
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
             "p90_ack_s": nearest_rank(ack_times, 0.9), "acked_villages": len(ack_times),
-            "escalations": escalations, "escalated_villages": escalated, "help_requests": len(help_queue),
+            "escalations": escalations, "escalated_villages": escalated, "phone_confirmed": by_phone,
+            "help_requests": len(help_queue),
         },
         "villages": villages, "phone_queue": phone_queue, "help_queue": help_queue,
         "events": [event_view(e, now) for e in events if e.id in event_ids][:20],
@@ -190,6 +198,7 @@ def public_status(session: Session, settings: Settings, engine: Engine, now: dat
         "banyumas": {"forecast_month": month, "forecast_counts": forecast_counts},
         "credentials_expired": not replay and state != "active" and any_stale,
         "replay": replay,
+        "terbaru": terbaru(session, replay, now),
         "glossary": _glossary(),
         "disclaimer": "Aplikasi ini bukan kanal peringatan resmi PVMBG.",
     }
@@ -238,7 +247,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
     fetched = "Data rekaman diputar ulang untuk latihan" if event.drill_run_id else "MAGMA diambil oleh Rantai Siaga"
     timeline.append({"at": iso(event.fetched_at), "what": f"{fetched}: {event.title}"})
     alerts = session.exec(select(Alert).where(Alert.event_id == event_id)).all()
-    ack_times, reached, demo_held = [], 0, 0
+    ack_times, reached, demo_held, by_phone = [], 0, 0, 0
     for alert in alerts:
         desa = session.get(Desa, alert.kode_desa)
         name = desa.nama if desa else alert.kode_desa
@@ -252,19 +261,27 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
                          "SELESAI": "Selesai", "BUTUH_BANTUAN": "Butuh bantuan"}.get(log.to_state, log.to_state)
                 timeline.append({"at": iso(log.at), "what": f"{name} · {d.role.lower()}: {label} ({log.via})"})
         seconds = _ack_seconds(deliveries)
+        logs = calls_by_alert(session, [alert.id]).get(alert.id, [])
+        for log in logs:
+            result = {"TERSAMBUNG": "tersambung, desa sudah bertindak", "TIDAK_DIANGKAT": "tidak diangkat",
+                      "NOMOR_SALAH": "nomor tidak aktif atau salah"}[log.outcome]
+            timeline.append({"at": iso(log.at), "what": f"Telepon BPBD ke desa {name}: {result}"})
         if seconds is not None:
             ack_times.append(seconds)
+        if seconds is not None or phone_confirmed(logs):
             reached += 1
+        by_phone += phone_confirmed(logs) and seconds is None
     timeline.sort(key=lambda t: t["at"] or "")
     villages = len(alerts) - demo_held
     return {
+        "clock_factor": clock_factor(session, event.drill_run_id or 0),
         "event": {"id": event.id, "title": event.title, "status_text": event.status_text, "kind": event.kind,
                   "is_drill": bool(event.drill_run_id), "attribution": event_attribution(event)},
         "metrics": {
             "villages": villages, "reached_pct": round(100 * reached / villages) if villages else 0,
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
             "p90_ack_s": nearest_rank(ack_times, 0.9), "acked_villages": len(ack_times),
-            "escalations": sum(a.escalation_level for a in alerts),
+            "phone_confirmed": by_phone, "escalations": sum(a.escalation_level for a in alerts),
             "escalated_villages": sum(1 for a in alerts if a.escalation_level >= 1),
             "unreachable": sum(1 for a in alerts if a.tidak_terjangkau), "demo_held": demo_held,
         },

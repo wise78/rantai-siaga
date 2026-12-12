@@ -7,7 +7,7 @@ from sqlmodel import Session, select
 from app.api.security import csrf_guard, get_db, rate_limit, require_drill_access, require_roles
 from app.channels.sms import handle_inbound_sms
 from app.domain.dashboard import iso
-from app.models import AdminUser, SmsInbox, SmsOutbox
+from app.models import AdminUser, Contact, Desa, SmsInbox, SmsOutbox
 
 router = APIRouter()
 viewer = require_roles("admin", "bpbd", "demo")
@@ -60,7 +60,14 @@ def sim_list(drill_run_id: int = 0, db: Session = Depends(get_db),
     require_drill_access(db, user, drill_run_id)
     out = db.exec(select(SmsOutbox).where(SmsOutbox.drill_run_id == drill_run_id).order_by(SmsOutbox.id)).all()
     inn = db.exec(select(SmsInbox).where(SmsInbox.drill_run_id == drill_run_id).order_by(SmsInbox.id)).all()
+    phones = {r.phone for r in out}
+    people = {}
+    for contact in db.exec(select(Contact).where(Contact.phone.in_(phones))).all() if phones else []:
+        desa = db.get(Desa, contact.kode_desa)
+        people[contact.phone] = {"desa": desa.nama if desa else contact.kode_desa,
+                                 "kecamatan": desa.kecamatan if desa else "", "role": contact.role}
     return {
+        "people": people,
         "outbox": [{"id": r.id, "phone": r.phone, "body": r.body, "segments": r.segments, "status": r.status,
                     "at": iso(r.created_at)} for r in out],
         "inbox": [{"id": r.id, "phone": r.phone, "body": r.body, "result": r.result, "at": iso(r.received_at)}

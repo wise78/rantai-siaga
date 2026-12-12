@@ -9,7 +9,7 @@ from app.channels.sms import sms_segments
 from app.clock import as_utc
 from app.domain.delivery import ACK_ROLES, RANK, _ref_code, clock_factor
 from app.domain.ingest import emit
-from app.models import Alert, Contact, Delivery, SmsOutbox
+from app.models import Alert, CallLog, Contact, Delivery, SmsOutbox
 
 STEPS = [timedelta(minutes=15), timedelta(minutes=30), timedelta(minutes=60)]  # T1, T2, T3
 
@@ -40,7 +40,10 @@ def _resend(session: Session, deliveries: list[Delivery], now: datetime) -> None
 def escalation_tick(session: Session, now: datetime) -> int:
     performed = 0
     alerts = session.exec(select(Alert).where(Alert.escalation_level < len(STEPS))).all()
+    reached_by_phone = set(session.exec(select(CallLog.alert_id).where(CallLog.outcome == "TERSAMBUNG")).all())
     for alert in alerts:
+        if alert.id in reached_by_phone:
+            continue
         deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
         core = [d for d in deliveries if d.role in ("KADES", "RELAWAN", "NAKES", "TAKMIR")]
         sent = [as_utc(d.sent_at) for d in core if d.sent_at is not None]

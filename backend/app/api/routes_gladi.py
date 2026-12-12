@@ -96,6 +96,8 @@ def runs(db: Session = Depends(get_db), user: AdminUser = Depends(player)) -> li
     stmt = select(DrillRun).where(DrillRun.purged == False).order_by(DrillRun.started_at.desc())
     if user.role == "demo":
         stmt = stmt.where(DrillRun.started_by == user.id)
-    return [{"id": r.id, "scenario_id": r.scenario_id, "started_at": r.started_at.isoformat(),
+    titles = {s.id: s.judul for s in load_scenarios().values()}
+    return [{"id": r.id, "scenario_id": r.scenario_id, "judul": titles.get(r.scenario_id, r.scenario_id),
+             "started_at": r.started_at.isoformat(),
              "ended_at": r.ended_at.isoformat() if r.ended_at else None, "clock_factor": r.clock_factor}
             for r in db.exec(stmt.limit(20)).all()]

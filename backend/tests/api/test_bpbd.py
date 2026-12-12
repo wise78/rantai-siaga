@@ -38,6 +38,7 @@ def test_report_route(env):
     event_id = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()["villages"][0]["event_id"]
     report = c.get(f"/api/bpbd/report/{event_id}").json()
     assert report["metrics"]["villages"] == 1 and report["timeline"]
+    assert report["clock_factor"] == 30.0  # the report chart marks the escalation steps on the Gladi clock
     assert c.get("/api/bpbd/report/99999").status_code == 404
 
 

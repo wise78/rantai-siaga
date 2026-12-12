@@ -158,11 +158,13 @@ def apply_action(session: Session, delivery: Delivery, action: int, via: str, no
     return True
 
 
-def village_status(deliveries: list[Delivery], now: datetime, t2: timedelta = T2) -> str:
+def village_status(deliveries: list[Delivery], now: datetime, t2: timedelta = T2, phone_confirmed: bool = False) -> str:
     if not deliveries:
         return "ABU"
     if any(d.help_at is not None for d in deliveries):
         return "UNGU"
+    if phone_confirmed:  # BPBD reached the village by phone and it is acting on the card
+        return "HIJAU"
     if any(d.role in ACK_ROLES and RANK.get(d.state, 0) >= RANK["DITERIMA"] for d in deliveries):
         return "HIJAU"
     sent = [as_utc(d.sent_at) for d in deliveries if d.sent_at is not None]

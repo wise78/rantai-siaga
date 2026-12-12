@@ -39,11 +39,13 @@ def toa_parts(event: HazardEvent, card: Card | None, desa_nama: str, fetched_at:
     if card:
         parts.append({"kind": "tindakan", "lines": ["Yang perlu kita lakukan sekarang:",
                                                      *(f"{i}. {a}." for i, a in enumerate(card.aksi, start=1))]})
-    parts.append({"kind": "penutup", "lines": [
+    closing = (
         f"Sumber: {source}, {'data rekaman diputar ulang untuk latihan' if drill else 'diambil'} "
         f"{format_local(fetched_at)}. "
         "Pengumuman ini dibuat dengan Rantai Siaga dan bukan kanal peringatan resmi PVMBG. "
-        "Tetap tenang dan ikuti arahan petugas."]})
+        "Tetap tenang dan ikuti arahan petugas."
+    )
+    parts.append({"kind": "penutup", "lines": [closing]})
     return parts
 
 
