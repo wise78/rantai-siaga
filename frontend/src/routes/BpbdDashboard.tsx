@@ -193,7 +193,7 @@ export function BpbdDashboard() {
               {[
                 ['Desa sudah menerima', `${k.reached_pct}% dari ${k.villages_targeted}`],
                 ['Median waktu konfirmasi', formatDuration(k.median_ack_s)],
-                ['Eskalasi', String(k.escalations)],
+                ['Desa dieskalasi', String(k.escalated_villages)],
                 ['Minta bantuan', String(k.help_requests)],
               ].map(([label, value]) => (
                 <div key={label} className="bg-surface px-4 py-3">

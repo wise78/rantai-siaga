@@ -5,7 +5,7 @@ import { ReportPage } from './Report'
 
 const REPORT = {
   event: { title: 'Gunung Merapi: Level III (Siaga)', status_text: 'Level III (Siaga)', is_drill: true, attribution: 'Sumber: MAGMA Indonesia, PVMBG · x' },
-  metrics: { villages: 2, reached_pct: 50, median_ack_s: 40, p90_ack_s: 40, escalations: 0, unreachable: 0, demo_held: 0 },
+  metrics: { villages: 2, reached_pct: 50, median_ack_s: 40, p90_ack_s: 40, acked_villages: 1, escalations: 0, escalated_villages: 0, unreachable: 0, demo_held: 0 },
   timeline: [
     { at: '2026-12-11T05:00:00+00:00', what: 'MAGMA/BMKG menerbitkan: Gunung Merapi: Level III (Siaga)' },
     { at: '2026-12-11T15:54:00+00:00', what: 'Data rekaman diputar ulang untuk latihan: Gunung Merapi: Level III (Siaga)' },

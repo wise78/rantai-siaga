@@ -1,5 +1,5 @@
 import { LocateFixed, Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError, apiGet, apiPost } from '../lib/api'
 import { formatLocal } from '../lib/time'
 import type { Volcano } from '../lib/types'
@@ -33,6 +33,8 @@ export function CekDesa({ initialKode }: { initialKode?: string | null }) {
   const [view, setView] = useState<WargaView | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const result = useRef<HTMLDivElement>(null)
+  const fromLink = useRef(Boolean(initialKode))
 
   const open = (kode: string) => {
     setBusy(true)
@@ -46,6 +48,14 @@ export function CekDesa({ initialKode }: { initialKode?: string | null }) {
   useEffect(() => {
     if (initialKode) open(initialKode)
   }, [initialKode])
+
+  // A shared ?desa= link is opened to see that village: scroll to the result once it has loaded.
+  useEffect(() => {
+    if (view && fromLink.current) {
+      fromLink.current = false
+      result.current?.scrollIntoView?.({ block: 'start' }) // jsdom has no scrollIntoView
+    }
+  }, [view])
 
   useEffect(() => {
     const term = q.trim()
@@ -120,7 +130,7 @@ export function CekDesa({ initialKode }: { initialKode?: string | null }) {
         </ul>
       )}
 
-      <div aria-live="polite">
+      <div aria-live="polite" ref={result} className="scroll-mt-4">
         {message && <p className="mt-4 max-w-2xl rounded-lg bg-surface p-4 text-sm">{message}</p>}
         {view && <WargaResult view={view} />}
       </div>

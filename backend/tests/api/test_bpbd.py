@@ -39,3 +39,16 @@ def test_report_route(env):
     report = c.get(f"/api/bpbd/report/{event_id}").json()
     assert report["metrics"]["villages"] == 1 and report["timeline"]
     assert c.get("/api/bpbd/report/99999").status_code == 404
+
+
+def test_overview_counts_escalated_villages_not_escalation_steps(env):
+    from app.domain.escalation import escalation_tick
+    from sqlmodel import Session
+
+    c = env["client"]
+    login(c)
+    later(env, 1)  # Gladi clock x30: one real minute is 30 drill minutes, so T1 and T2 have both passed
+    with Session(env["engine"]) as s:
+        escalation_tick(s, env["clock"].now())
+    kpi = c.get(f"/api/bpbd/overview?drill_run_id={env['drill']}").json()["kpi"]
+    assert kpi["escalations"] == 2 and kpi["escalated_villages"] == 1

@@ -2,10 +2,10 @@ import json
 from datetime import timedelta
 from pathlib import Path
 
-from app.domain.dashboard import event_report
+from app.domain.dashboard import event_report, nearest_rank
 from app.domain.delivery import apply_action, create_alerts_and_deliveries, dispatch_outbox
 from app.domain.targeting import Target
-from app.domain.toa import toa_script
+from app.domain.toa import toa_parts, toa_script
 from app.models import Delivery
 from sqlmodel import select
 
@@ -59,3 +59,29 @@ def test_glossary_has_four_official_levels():
     assert [x["nama"] for x in g["level"]] == ["Level I (Normal)", "Level II (Waspada)", "Level III (Siaga)",
                                                "Level IV (Awas)"]
     assert g["sumber"].startswith("Permen ESDM No. 15 Tahun 2011")
+
+
+def test_nearest_rank_p90_is_never_below_the_median():
+    # n=2 used to give index int(1.8)-1 = 0, so p90 (22 s) came out below the median (27 s)
+    assert nearest_rank([22, 32], 0.9) == 32
+    assert nearest_rank([5], 0.9) == 5
+    assert nearest_rank(list(range(10, 101, 10)), 0.9) == 90  # 10 values: the 9th
+    assert nearest_rank([], 0.9) is None
+
+
+def test_toa_parts_separate_official_text_from_local_guidance(cards, merapi_event):
+    card = cards.select("volcano", 3, "KRB3", "TAKMIR")
+    parts = toa_parts(merapi_event, card, "Kepuharjo", T0)
+    assert [p["kind"] for p in parts] == ["pembuka", "resmi", "tindakan", "penutup"]
+    assert "1. Rekomendasi asli" in parts[1]["lines"]  # the official text is one untouched block
+    assert "\n".join(line for p in parts for line in p["lines"]) == toa_script(merapi_event, card, "Kepuharjo", T0)
+
+
+def test_toa_names_the_kecamatan_when_the_warning_covers_it(cards, merapi_event):
+    import json
+
+    merapi_event.kind, merapi_event.extra = "BMKG_RAIN", json.dumps({"kecamatan": ["Cilongok", "Kedungbanteng"]})
+    card = cards.select("volcano", 3, "KRB3", "TAKMIR")
+    covered = toa_script(merapi_event, card, "Panusupan", T0, kecamatan="Cilongok")
+    assert "Kecamatan Cilongok termasuk dalam wilayah peringatan ini." in covered
+    assert "termasuk dalam wilayah peringatan" not in toa_script(merapi_event, card, "Kepuharjo", T0, kecamatan="Cangkringan")

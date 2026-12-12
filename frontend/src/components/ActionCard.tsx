@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleDot, HandHelping, Inbox } from 'lucide-react'
+import { Check, CheckCircle2, CircleDot, HandHelping, Inbox } from 'lucide-react'
 import { useId, useState } from 'react'
 
 export type Action = 1 | 2 | 3 | 9
@@ -88,11 +88,11 @@ export function ActionCard({ title, actions, sumber, rekomendasiAsli, reason, st
               type="button"
               disabled={busy || done}
               onClick={() => onAction(action)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-2 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                done ? 'bg-ok/10 text-ok' : action === 1 ? 'bg-primary text-white' : 'border border-primary text-primary'
+              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                done ? 'border-ok bg-ok/10 text-ok' : 'border-primary bg-surface text-primary'
               }`}
             >
-              <Icon size={20} aria-hidden />
+              {done ? <Check size={20} aria-hidden /> : <Icon size={20} aria-hidden />}
               {pending === action ? 'Mengirim…' : label}
             </button>
           ))}

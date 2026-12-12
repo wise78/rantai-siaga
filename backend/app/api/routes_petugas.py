@@ -7,7 +7,7 @@ from sqlmodel import Session, select
 from app.api.security import csrf_guard, current_petugas, get_db, hash_token, rate_limit
 from app.domain.dashboard import petugas_view
 from app.domain.delivery import apply_action
-from app.domain.toa import toa_script
+from app.domain.toa import toa_parts
 from app.models import Alert, Contact, Delivery, Desa, HazardEvent
 
 router = APIRouter()
@@ -59,5 +59,7 @@ def toa(delivery_id: int, request: Request, contact: Contact = Depends(current_p
     event = db.get(HazardEvent, alert.event_id)
     desa = db.get(Desa, alert.kode_desa)
     card = next((c for c in request.app.state.ctx.cards.cards if c.id == delivery.card_id), None)
-    text = toa_script(event, card, desa.nama if desa else alert.kode_desa, event.fetched_at)
-    return {"text": text, "is_drill": bool(delivery.drill_run_id)}
+    parts = toa_parts(event, card, desa.nama if desa else alert.kode_desa, event.fetched_at,
+                      desa.kecamatan if desa else None)
+    text = "\n".join(line for part in parts for line in part["lines"])
+    return {"text": text, "parts": parts, "is_drill": bool(delivery.drill_run_id)}

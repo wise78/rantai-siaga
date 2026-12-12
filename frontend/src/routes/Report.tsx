@@ -9,7 +9,7 @@ import { STATUS_COLOR, STATUS_LABEL, type VillageRow } from '../lib/types'
 
 type Report = {
   event: { title: string; status_text: string | null; is_drill: boolean; attribution: string }
-  metrics: { villages: number; reached_pct: number; median_ack_s: number | null; p90_ack_s: number | null; escalations: number; unreachable: number; demo_held: number }
+  metrics: { villages: number; reached_pct: number; median_ack_s: number | null; p90_ack_s: number | null; acked_villages: number; escalations: number; escalated_villages: number; unreachable: number; demo_held: number }
   timeline: { at: string; what: string }[]
   villages: { kode: string; nama: string; kecamatan: string; zone: string; first_sent_at: string | null; first_ack_at: string | null; status: VillageRow['status']; help: boolean; escalation_level: number; tidak_terjangkau: boolean }[]
 }
@@ -41,8 +41,9 @@ export function ReportPage() {
         <h1 className="mt-6 text-2xl font-bold">Laporan pasca-kejadian</h1>
         <p className="mt-1 text-lg">{r.event.title}</p>
         <p className="mt-4 max-w-[70ch]">
-          {m.reached_pct}% dari {m.villages} desa mengonfirmasi. Median waktu konfirmasi {formatDuration(m.median_ack_s)},
-          p90 {formatDuration(m.p90_ack_s)}. Eskalasi {m.escalations} kali, {m.unreachable} desa tidak terjangkau.
+          {m.reached_pct}% dari {m.villages} desa mengonfirmasi. Median waktu konfirmasi {formatDuration(m.median_ack_s)}
+          {m.acked_villages >= 10 ? `, p90 ${formatDuration(m.p90_ack_s)}` : ''}. {m.escalated_villages} desa dieskalasi,{' '}
+          {m.unreachable} desa tidak terjangkau.
         </p>
         {m.demo_held > 0 && (
           <p className="mt-2 max-w-[70ch] text-sm text-muted">

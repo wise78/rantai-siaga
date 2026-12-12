@@ -57,7 +57,9 @@ export type Overview = {
     reached_pct: number
     median_ack_s: number | null
     p90_ack_s: number | null
+    acked_villages: number
     escalations: number
+    escalated_villages: number
     help_requests: number
   }
   villages: VillageRow[]

@@ -1,6 +1,7 @@
 """Read models for the BPBD dashboard, the public page and the staff PWA."""
 
 import json
+import math
 import statistics
 from datetime import datetime, timedelta
 from typing import Any
@@ -54,6 +55,14 @@ def event_view(event: HazardEvent, now: datetime) -> dict[str, Any]:
     }
 
 
+def nearest_rank(values: list[float], p: float) -> int | None:
+    """Nearest-rank percentile: the smallest value that covers p of the sample (so p90 is never below the median)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return round(ordered[max(0, math.ceil(p * len(ordered)) - 1)])
+
+
 def _ack_seconds(deliveries: list[Delivery]) -> float | None:
     sent = [as_utc(d.sent_at) for d in deliveries if d.sent_at]
     acks = [as_utc(d.ack_at) for d in deliveries if d.role in ACK_ROLES and d.ack_at]
@@ -70,7 +79,7 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
     for alert in alerts:
         latest_by_desa.setdefault(alert.kode_desa, alert)
     villages, ack_times, phone_queue, help_queue = [], [], [], []
-    reached = escalations = 0
+    reached = escalations = escalated = 0
     for kode, alert in latest_by_desa.items():
         deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
         live = [d for d in deliveries if d.state != "SIAP_KIRIM_DEMO"]
@@ -82,6 +91,7 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
         if seconds is not None:
             ack_times.append(seconds)
         escalations += alert.escalation_level
+        escalated += alert.escalation_level >= 1
         row = {"kode": kode, "nama": desa.nama if desa else kode, "kecamatan": desa.kecamatan if desa else "",
                "zone": alert.zone, "status": status, "alert_id": alert.id, "event_id": alert.event_id,
                "escalation_level": alert.escalation_level, "tidak_terjangkau": alert.tidak_terjangkau,
@@ -104,8 +114,8 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
             "villages_targeted": targeted,
             "reached_pct": round(100 * reached / targeted) if targeted else 0,
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
-            "p90_ack_s": round(sorted(ack_times)[max(0, int(len(ack_times) * 0.9) - 1)]) if ack_times else None,
-            "escalations": escalations, "help_requests": len(help_queue),
+            "p90_ack_s": nearest_rank(ack_times, 0.9), "acked_villages": len(ack_times),
+            "escalations": escalations, "escalated_villages": escalated, "help_requests": len(help_queue),
         },
         "villages": villages, "phone_queue": phone_queue, "help_queue": help_queue,
         "events": [event_view(e, now) for e in events if e.id in event_ids][:20],
@@ -253,8 +263,9 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
         "metrics": {
             "villages": villages, "reached_pct": round(100 * reached / villages) if villages else 0,
             "median_ack_s": round(statistics.median(ack_times)) if ack_times else None,
-            "p90_ack_s": round(sorted(ack_times)[max(0, int(len(ack_times) * 0.9) - 1)]) if ack_times else None,
+            "p90_ack_s": nearest_rank(ack_times, 0.9), "acked_villages": len(ack_times),
             "escalations": sum(a.escalation_level for a in alerts),
+            "escalated_villages": sum(1 for a in alerts if a.escalation_level >= 1),
             "unreachable": sum(1 for a in alerts if a.tidak_terjangkau), "demo_held": demo_held,
         },
         "timeline": timeline,
