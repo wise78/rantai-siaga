@@ -6,7 +6,7 @@ import { sortByUrgency, VillageList } from './VillageList'
 
 const v = (nama: string, status: VillageRow['status'], esc = 0, extra: Partial<VillageRow> = {}): VillageRow => ({
   kode: nama, nama, kecamatan: 'Kec', zone: 'KRB3', status, alert_id: 1, event_id: 1, escalation_level: esc,
-  tidak_terjangkau: false, demo_hold: false, phone_confirmed: false, call_count: 0, last_call: null, ...extra,
+  tidak_terjangkau: false, demo_hold: false, no_contact: false, phone_confirmed: false, call_count: 0, last_call: null, ...extra,
 })
 
 describe('village triage', () => {
@@ -44,10 +44,17 @@ describe('village triage', () => {
 describe('StatusBar', () => {
   it('shows only the statuses that exist and toggles the filter', () => {
     const picks: (string | null)[] = []
-    render(<StatusBar counts={{ UNGU: 0, MERAH: 4, KUNING: 0, HIJAU: 6, ABU: 0 }} active={null} onPick={(s) => picks.push(s)} />)
+    render(<StatusBar counts={{ UNGU: 0, MERAH: 4, KUNING: 0, HIJAU: 6, ABU: 0, TANPA_KONTAK: 0 }} active={null} onPick={(s) => picks.push(s)} />)
     expect(screen.getByRole('img')).toHaveAccessibleName('Status 10 desa: 4 belum menjawab, 6 diterima')
     expect(screen.queryByRole('button', { name: /Butuh bantuan/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Belum menjawab/ }))
     expect(picks).toEqual(['MERAH'])
+  })
+
+  it('keeps villages without a registered contact apart from the ones held by demo mode', () => {
+    render(<StatusBar counts={{ UNGU: 0, MERAH: 0, KUNING: 0, HIJAU: 0, ABU: 3, TANPA_KONTAK: 5 }} active={null} onPick={() => {}} />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Status 8 desa: 3 ditahan (mode demo), 5 belum ada kontak petugas')
+    expect(screen.getByRole('button', { name: /Belum ada kontak petugas/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Ditahan \(mode demo\)/ })).toBeInTheDocument()
   })
 })

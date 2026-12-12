@@ -21,3 +21,7 @@ export async function staffLink(request: APIRequestContext, drill: number, role 
   const village = villages[0]
   return { village, link: village.contacts.find((c) => c.role === role)!.link }
 }
+
+export async function stopDrill(request: APIRequestContext, drill: number) {
+  await request.post(`/api/gladi/${drill}/stop`, { headers: H })
+}

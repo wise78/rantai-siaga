@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { DesaMap } from '../components/DesaMap'
 import { DrillBanner } from '../components/DrillBanner'
+import { KpiTiles } from '../components/KpiTiles'
 import { StaleBadge } from '../components/StaleBadge'
 import { SumberMagma } from '../components/SumberMagma'
 import { PhoneQueue } from '../components/PhoneQueue'
@@ -12,12 +13,16 @@ import { VillageDrawer } from '../components/VillageDrawer'
 import { VillageList } from '../components/VillageList'
 import { ApiError, apiGet, apiPost } from '../lib/api'
 import { subscribe } from '../lib/sse'
-import { formatClock, formatDuration } from '../lib/time'
+import { formatClock } from '../lib/time'
 import type { GladiRun, Overview } from '../lib/types'
 import { GladiContacts } from './GladiPanel'
 import { SmsSimulator } from './SmsSimulator'
 
 type Me = { username: string; role: string }
+
+// Nothing was sent to anyone, for one of two different reasons; say which, never lump them together.
+const emptyTitle = (c: Record<Status, number>) =>
+  [c.ABU > 0 && `${c.ABU} desa ditahan (mode demo)`, c.TANPA_KONTAK > 0 && `${c.TANPA_KONTAK} desa belum punya kontak petugas`].filter(Boolean).join(', ')
 type Scenario = { id: string; judul: string; deskripsi: string }
 
 // Each scenario reads differently on the page: its own icon and a one-line kind, so the three are not mistaken for each other.
@@ -172,18 +177,9 @@ export function BpbdDashboard() {
   const k = overview?.kpi
   const villages = overview?.villages ?? []
   const selectedRow = villages.find((v) => v.kode === selected)
-  const counts = villages.reduce<Record<Status, number>>((n, v) => ({ ...n, [v.status]: n[v.status] + 1 }), { UNGU: 0, MERAH: 0, KUNING: 0, HIJAU: 0, ABU: 0 })
+  const counts = villages.reduce<Record<Status, number>>((n, v) => ({ ...n, [v.status]: n[v.status] + 1 }), { UNGU: 0, MERAH: 0, KUNING: 0, HIJAU: 0, ABU: 0, TANPA_KONTAK: 0 })
   const targeted = k?.villages_targeted ?? 0
   const running = !drillId ? runs.find((r) => !r.ended_at) : undefined
-
-  const tiles: { label: string; value: string; note?: string }[] = k
-    ? [
-        { label: 'Desa sudah konfirmasi', value: String(k.reached_villages), note: `dari ${k.villages_targeted} desa (${k.reached_pct}%)${k.phone_confirmed ? ` · ${k.phone_confirmed} lewat telepon` : ''}` },
-        { label: 'Median waktu konfirmasi', value: formatDuration(k.median_ack_s), note: k.acked_villages ? `${k.acked_villages} desa menjawab` : 'belum ada yang menjawab' },
-        { label: 'Desa dieskalasi', value: String(k.escalated_villages), note: 'belum menjawab sampai batas waktu' },
-        { label: 'Minta bantuan', value: String(k.help_requests), note: k.help_requests ? 'perlu tindak lanjut' : 'tidak ada' },
-      ]
-    : []
 
   return (
     <div className="min-h-screen">
@@ -232,26 +228,19 @@ export function BpbdDashboard() {
           {!k && (loadError
             ? <p role="alert" className="mt-4 text-sm font-semibold text-st-merah">Data dashboard belum bisa dimuat. Dicoba lagi otomatis tiap 15 detik.</p>
             : <p role="status" className="mt-4 text-sm text-muted">Memuat data…</p>)}
-          {k && targeted > 0 && (
-            <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
-              {tiles.map((t) => (
-                <div key={t.label} className="bg-surface px-4 py-3">
-                  <dt className="text-xs text-muted">{t.label}</dt>
-                  <dd className="font-display text-3xl font-bold tabular-nums">{t.value}</dd>
-                  {t.note && <p className="text-xs text-muted">{t.note}</p>}
-                </div>
-              ))}
-            </dl>
-          )}
+          {k && targeted > 0 && <div className="mt-4"><KpiTiles kpi={k} /></div>}
           {k && targeted === 0 && (
             <div className="mt-4 rounded-xl border border-line bg-surface p-5">
-              <h2 className="font-display text-xl font-bold">{villages.length === 0 ? 'Belum ada desa yang perlu dipantau' : `${villages.length} desa ditahan (mode demo)`}</h2>
+              <h2 className="font-display text-xl font-bold">{villages.length === 0 ? 'Belum ada desa yang perlu dipantau' : emptyTitle(counts)}</h2>
               <p className="mt-1 text-sm text-muted">
                 {villages.length === 0
                   ? drillId
                     ? 'Latihan ini belum menetapkan desa. Tunggu beberapa detik; kartu tugas disiapkan otomatis.'
                     : 'Tidak ada kejadian MAGMA yang sedang memicu kartu tugas. Mulai latihan (Gladi) di bawah untuk mencoba seluruh rantai dari awal.'
-                  : 'Kartu tugas sudah disiapkan, tetapi tidak dikirim ke petugas karena mode demo aktif. Tidak ada SMS atau notifikasi yang keluar.'}
+                  : [
+                      counts.ABU > 0 && 'Kartu tugas sudah disiapkan, tetapi tidak dikirim ke petugas karena mode demo aktif. Tidak ada SMS atau notifikasi yang keluar.',
+                      counts.TANPA_KONTAK > 0 && 'Desa yang belum punya petugas terdaftar tidak menerima kartu tugas; desa ini perlu dihubungi lewat jalur lain.',
+                    ].filter(Boolean).join(' ')}
               </p>
             </div>
           )}

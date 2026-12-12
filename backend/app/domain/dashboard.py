@@ -88,7 +88,10 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
         live = [d for d in deliveries if d.state != "SIAP_KIRIM_DEMO"]
         logs = calls.get(alert.id, [])
         by_call = phone_confirmed(logs)
-        status = village_status(live, now, T2 / factor, by_call) if live else "ABU"
+        if not deliveries:
+            status = "TANPA_KONTAK"  # an alert nobody was registered to receive: not "held by demo", not "unreached"
+        else:
+            status = village_status(live, now, T2 / factor, by_call) if live else "ABU"
         desa = session.get(Desa, kode)
         app_acked = any(d.role in ACK_ROLES and RANK.get(d.state, 0) >= RANK["DITERIMA"] for d in live)
         reached += status in ("HIJAU", "UNGU") and (app_acked or by_call)
@@ -101,7 +104,7 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
         row = {"kode": kode, "nama": desa.nama if desa else kode, "kecamatan": desa.kecamatan if desa else "",
                "zone": alert.zone, "status": status, "alert_id": alert.id, "event_id": alert.event_id,
                "escalation_level": alert.escalation_level, "tidak_terjangkau": alert.tidak_terjangkau,
-               "demo_hold": bool(deliveries) and not live, "phone_confirmed": by_call, "call_count": len(logs),
+               "demo_hold": bool(deliveries) and not live, "no_contact": not deliveries, "phone_confirmed": by_call, "call_count": len(logs),
                "last_call": {"outcome": logs[-1].outcome, "at": iso(logs[-1].at)} if logs else None}
         villages.append(row)
         if alert.escalation_level >= 2 and status not in ("HIJAU", "UNGU"):
@@ -111,7 +114,7 @@ def overview(session: Session, drill_run_id: int, now: datetime) -> dict[str, An
         for d in live:
             if d.help_at:
                 help_queue.append({**row, "role": d.role, "at": iso(d.help_at)})
-    targeted = len([v for v in villages if not v["demo_hold"]])
+    targeted = len([v for v in villages if not v["demo_hold"] and not v["no_contact"]])
     events = session.exec(select(HazardEvent).where(HazardEvent.drill_run_id == drill_run_id)
                           .order_by(HazardEvent.fetched_at.desc())).all()
     event_ids = {a.event_id for a in alerts}
@@ -207,16 +210,25 @@ def public_status(session: Session, settings: Settings, engine: Engine, now: dat
 def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardLibrary) -> dict[str, Any]:
     desa = session.get(Desa, contact.kode_desa)
     deliveries = session.exec(select(Delivery).where(Delivery.contact_id == contact.id)
-                              .order_by(Delivery.created_at.desc(), Delivery.id.desc()).limit(20)).all()
+                              .order_by(Delivery.created_at.desc(), Delivery.id.desc()).limit(200)).all()
+    drills = {r.id: r for r in session.exec(select(DrillRun).where(
+        DrillRun.id.in_({d.drill_run_id for d in deliveries if d.drill_run_id}))).all()} if deliveries else {}
+    running = [r.id for r in drills.values() if r.ended_at is None]
+    newest_drill = max(running) if running else None
+    ended_drills = {r.id for r in drills.values() if r.ended_at is not None}
     by_card = {c.id: c for c in cards.cards}
     items = []
     for d in deliveries:
+        if d.drill_run_id and d.drill_run_id != newest_drill:
+            continue  # a finished drill is not a task, and an older running drill is replaced by the newest one
         alert = session.get(Alert, d.alert_id)
         event = session.get(HazardEvent, alert.event_id) if alert else None
         if event is None:
             continue
+        if len(items) >= 20:
+            break
         card = by_card.get(d.card_id or "")
-        drill = session.get(DrillRun, d.drill_run_id) if d.drill_run_id else None
+        drill = drills.get(d.drill_run_id) if d.drill_run_id else None
         items.append({
             "id": d.id, "state": d.state, "ref_code": d.ref_code, "role": d.role, "help": d.help_at is not None,
             "created_at": iso(d.created_at), "sent_at": iso(d.sent_at), "is_drill": bool(d.drill_run_id),
@@ -231,6 +243,7 @@ def petugas_view(session: Session, contact: Contact, now: datetime, cards: CardL
         "contact": {"id": contact.id, "nama": contact.nama, "role": contact.role, "is_simulated": contact.is_simulated},
         "desa": {"kode": desa.kode, "nama": desa.nama, "kecamatan": desa.kecamatan} if desa else None,
         "deliveries": items,
+        "ended_drills": len({d.drill_run_id for d in deliveries} & ended_drills),
     }
 
 
@@ -247,13 +260,15 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
     fetched = "Data rekaman diputar ulang untuk latihan" if event.drill_run_id else "MAGMA diambil oleh Rantai Siaga"
     timeline.append({"at": iso(event.fetched_at), "what": f"{fetched}: {event.title}"})
     alerts = session.exec(select(Alert).where(Alert.event_id == event_id)).all()
-    ack_times, reached, demo_held, by_phone = [], 0, 0, 0
+    ack_times, reached, demo_held, no_contact, by_phone = [], 0, 0, 0, 0
     for alert in alerts:
         desa = session.get(Desa, alert.kode_desa)
         name = desa.nama if desa else alert.kode_desa
         timeline.append({"at": iso(alert.created_at), "what": f"Desa {name} ditetapkan ({alert.zone})"})
         deliveries = session.exec(select(Delivery).where(Delivery.alert_id == alert.id)).all()
-        if deliveries and all(d.state == "SIAP_KIRIM_DEMO" for d in deliveries):
+        if not deliveries:
+            no_contact += 1  # nobody registered to receive the card: not reached, but not a failed delivery either
+        elif all(d.state == "SIAP_KIRIM_DEMO" for d in deliveries):
             demo_held += 1  # demo mode: nothing was sent, so it cannot count as unreached
         for d in deliveries:
             for log in session.exec(select(DeliveryLog).where(DeliveryLog.delivery_id == d.id)).all():
@@ -272,7 +287,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
             reached += 1
         by_phone += phone_confirmed(logs) and seconds is None
     timeline.sort(key=lambda t: t["at"] or "")
-    villages = len(alerts) - demo_held
+    villages = len(alerts) - demo_held - no_contact
     return {
         "clock_factor": clock_factor(session, event.drill_run_id or 0),
         "event": {"id": event.id, "title": event.title, "status_text": event.status_text, "kind": event.kind,
@@ -284,6 +299,7 @@ def event_report(session: Session, event_id: int) -> dict[str, Any] | None:
             "phone_confirmed": by_phone, "escalations": sum(a.escalation_level for a in alerts),
             "escalated_villages": sum(1 for a in alerts if a.escalation_level >= 1),
             "unreachable": sum(1 for a in alerts if a.tidak_terjangkau), "demo_held": demo_held,
+            "no_contact": no_contact,
         },
         "timeline": timeline,
     }

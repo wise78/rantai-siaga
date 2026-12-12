@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ActionCard } from './ActionCard'
 
@@ -17,5 +17,22 @@ describe('ActionCard', () => {
     expect(screen.getByRole('button', { name: 'Diterima' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Diterima' }).className).toMatch(/text-ok/)
     expect(screen.getByRole('button', { name: 'Selesai' })).toBeEnabled()
+  })
+
+  it('keeps the response controls in their own labelled region, apart from the information', () => {
+    render(<ActionCard {...base} state="TERKIRIM" lead={<p>Bagian awal</p>} footer={<p>Sumber kaki</p>} />)
+    const response = screen.getByRole('region', { name: 'Tanggapan Anda' })
+    expect(within(response).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Diterima', 'Sedang dikerjakan', 'Selesai', 'Butuh bantuan'])
+    expect(within(response).getByText(/Status Anda/)).toBeInTheDocument()
+    for (const info of [/Bagian awal/, /Sumber kaki/, /Panduan tindakan lokal/, /Rekomendasi PVMBG/]) {
+      expect(within(response).queryByText(info)).toBeNull()
+      expect(screen.getByText(info)).toBeInTheDocument()
+    }
+  })
+
+  it('tells how to answer by SMS, with the card’s own reference code', () => {
+    render(<ActionCard {...base} state="TERKIRIM" refCode="K7Q" />)
+    const hint = within(screen.getByRole('region', { name: 'Tanggapan Anda' })).getByText(/Tanpa internet/)
+    expect(hint).toHaveTextContent('1 K7Q')
   })
 })

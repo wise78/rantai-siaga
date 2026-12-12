@@ -2,7 +2,7 @@ import { STATUS_COLOR, STATUS_LABEL, type VillageRow } from '../lib/types'
 
 export type Status = VillageRow['status']
 // Most urgent first: a village that asked for help, then one that has not answered, then the rest.
-export const STATUS_ORDER: Status[] = ['UNGU', 'MERAH', 'KUNING', 'HIJAU', 'ABU']
+export const STATUS_ORDER: Status[] = ['UNGU', 'MERAH', 'KUNING', 'HIJAU', 'ABU', 'TANPA_KONTAK']
 
 /** One bar for the whole picture, and the same numbers as filter chips for the list below it. */
 export function StatusBar({ counts, active, onPick }: { counts: Record<Status, number>; active: Status | null; onPick: (s: Status | null) => void }) {

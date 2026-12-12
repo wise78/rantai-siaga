@@ -33,6 +33,7 @@ type Me = {
   contact: { nama: string; role: string; is_simulated: boolean }
   desa: { nama: string; kecamatan: string } | null
   deliveries: Delivery[]
+  ended_drills?: number // cards left out because their drill is over (absent in data cached by an older version)
 }
 
 const ROLE_LABEL: Record<string, string> = {
@@ -97,19 +98,21 @@ export function PetugasInbox() {
   return (
     <div className="min-h-screen pb-10">
       {drillActive && <DrillBanner />}
-      <header className="bg-primary px-5 py-4 text-white">
-        <p className="text-sm opacity-90">Rantai Siaga</p>
-        {me && (
-          <>
-            <h1 className="text-xl font-bold">Desa {me.desa?.nama}</h1>
-            <p className="text-sm opacity-90">
-              {ROLE_LABEL[me.contact.role] ?? me.contact.role} · {me.contact.nama}
-              {me.contact.is_simulated && ' (kontak simulasi)'}
-            </p>
-          </>
-        )}
+      <header className="bg-primary text-white">
+        <div className="mx-auto max-w-5xl px-5 py-4">
+          <p className="text-sm opacity-90">Rantai Siaga</p>
+          {me && (
+            <>
+              <h1 className="font-display text-2xl font-bold">Desa {me.desa?.nama}</h1>
+              <p className="text-sm opacity-90">
+                {ROLE_LABEL[me.contact.role] ?? me.contact.role} · {me.contact.nama}
+                {me.contact.is_simulated && ' (kontak simulasi)'}
+              </p>
+            </>
+          )}
+        </div>
       </header>
-      <main className="mx-auto max-w-xl space-y-6 px-4 pt-5">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-5">
         {offlineAt && (
           <p role="status" className="rounded-lg bg-line px-3 py-2 text-sm font-semibold">
             Tersimpan offline: {formatLocal(offlineAt)}. Data mungkin sudah berubah.
@@ -118,48 +121,59 @@ export function PetugasInbox() {
         {error && <p role="alert" className="rounded-lg bg-surface p-4 text-sm font-semibold text-st-merah">{error}</p>}
         {!me && !error && <p className="text-muted">Memuat kartu tugas…</p>}
         {me?.deliveries.length === 0 && (
-          <p className="rounded-lg bg-surface p-4">Belum ada kartu tugas. Kartu baru akan muncul di sini dan dikirim lewat SMS.</p>
+          <p className="rounded-lg bg-surface p-4">
+            {me.ended_drills
+              ? 'Latihan sudah berakhir. Tidak ada tugas aktif. Kartu baru akan muncul di sini dan dikirim lewat SMS.'
+              : 'Belum ada kartu tugas. Kartu baru akan muncul di sini dan dikirim lewat SMS.'}
+          </p>
         )}
         {me?.deliveries.map((d) => (
-          <article key={d.id} className="rounded-xl border border-line bg-surface p-5 shadow-[0_1px_0_#d5dcd8]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-muted">
-                {d.is_drill ? 'Latihan · ' : ''}Kode balasan SMS {d.ref_code}
-              </p>
-              <StaleBadge stale={d.event.stale} fetchedAt={d.event.fetched_at} />
-            </div>
-            <h2 className="mt-2 text-lg font-bold">
-              {d.event.level ? (d.event.title ?? '').split(':')[0] : d.event.title}
-            </h2>
-            {d.event.level && d.event.status_text && (
-              <div className="mt-2">
-                <StatusLevel level={d.event.level} text={d.event.status_text} />
-              </div>
-            )}
-            {!d.event.level && d.event.status_text && d.event.status_text !== d.event.title && (
-              <p className="mt-2 font-semibold">{d.event.status_text}</p>
-            )}
-            <div className="mt-5">
-              <ActionCard
-                title={d.card?.judul ?? 'Baca informasi resmi'}
-                actions={d.card?.aksi ?? ['Baca rekomendasi resmi di atas', 'Ikuti arahan BPBD setempat', 'Konfirmasi bahwa kartu ini sudah Anda terima']}
-                sumber={d.card?.sumber_panduan ?? '-'}
-                rekomendasiAsli={d.event.rekomendasi_asli}
-                reason={d.alert.reason}
-                state={d.state}
-                help={d.help}
-                busy={busy?.id === d.id}
-                pending={busy?.id === d.id ? busy.action : null}
-                error={actionError?.id === d.id ? actionError.message : null}
-                onAction={(a) => act(d.id, a)}
-              />
-            </div>
-            {me.contact.role === 'TAKMIR' && (
-              <Link to={`/d/${token}/toa/${d.id}`} className="mt-4 inline-block font-semibold text-primary underline">
-                Buka naskah pengumuman pengeras suara
-              </Link>
-            )}
-            <SumberMagma text={d.attribution} className="mt-5 border-t border-line pt-3" />
+          <article key={d.id} className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_0_#d5dcd8]">
+            <ActionCard
+              lead={
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-muted">
+                      {d.is_drill ? 'Latihan · ' : ''}Kode balasan SMS {d.ref_code}
+                    </p>
+                    <StaleBadge stale={d.event.stale} fetchedAt={d.event.fetched_at} />
+                  </div>
+                  <h2 className="mt-2 text-lg font-bold">
+                    {d.event.level ? (d.event.title ?? '').split(':')[0] : d.event.title}
+                  </h2>
+                  {d.event.level && d.event.status_text && (
+                    <div className="mt-2">
+                      <StatusLevel level={d.event.level} text={d.event.status_text} />
+                    </div>
+                  )}
+                  {!d.event.level && d.event.status_text && d.event.status_text !== d.event.title && (
+                    <p className="mt-2 font-semibold">{d.event.status_text}</p>
+                  )}
+                </div>
+              }
+              title={d.card?.judul ?? 'Baca informasi resmi'}
+              actions={d.card?.aksi ?? ['Baca rekomendasi resmi di atas', 'Ikuti arahan BPBD setempat', 'Konfirmasi bahwa kartu ini sudah Anda terima']}
+              sumber={d.card?.sumber_panduan ?? '-'}
+              rekomendasiAsli={d.event.rekomendasi_asli}
+              reason={d.alert.reason}
+              state={d.state}
+              help={d.help}
+              busy={busy?.id === d.id}
+              pending={busy?.id === d.id ? busy.action : null}
+              error={actionError?.id === d.id ? actionError.message : null}
+              onAction={(a) => act(d.id, a)}
+              refCode={d.ref_code}
+              footer={
+                <>
+                  {me.contact.role === 'TAKMIR' && (
+                    <Link to={`/d/${token}/toa/${d.id}`} className="inline-block font-semibold text-primary underline">
+                      Buka naskah pengumuman pengeras suara
+                    </Link>
+                  )}
+                  <SumberMagma text={d.attribution} className="border-t border-line pt-3" />
+                </>
+              }
+            />
           </article>
         ))}
       </main>

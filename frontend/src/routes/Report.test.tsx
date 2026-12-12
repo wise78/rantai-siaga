@@ -21,8 +21,8 @@ const REPORT = {
   ],
 }
 
-const open = async () => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(REPORT)))
+const open = async (report: object = REPORT) => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(report)))
   render(<MemoryRouter initialEntries={['/bpbd/laporan/1']}><Routes><Route path="/bpbd/laporan/:eventId" element={<ReportPage />} /></Routes></MemoryRouter>)
   await screen.findByTestId('confirm-chart')
 }
@@ -59,5 +59,15 @@ describe('ReportPage', () => {
     const details = screen.getByTestId('report-timeline') as HTMLDetailsElement
     expect(details.open).toBe(false)
     expect(details).toHaveTextContent('Rantai waktu lengkap (2 catatan desa)')
+  })
+
+  it('says how many villages had nobody registered to receive a card, and that they are not counted', async () => {
+    await open({ ...REPORT, metrics: { ...REPORT.metrics, no_contact: 3 } })
+    expect(screen.getByText(/3 desa lain ditetapkan, tetapi belum punya petugas terdaftar/)).toBeVisible()
+  })
+
+  it('stays silent about it when every village had someone to reach', async () => {
+    await open()
+    expect(screen.queryByText(/belum punya petugas terdaftar/)).toBeNull()
   })
 })

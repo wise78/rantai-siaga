@@ -5,7 +5,7 @@ import { PhoneQueue } from './PhoneQueue'
 
 const row = (n: number): Overview['phone_queue'][number] => ({
   kode: `k${n}`, nama: `Desa ${n}`, kecamatan: 'Kec', zone: 'KRB3', status: 'MERAH', alert_id: 100 + n, event_id: 1, escalation_level: 2,
-  tidak_terjangkau: false, demo_hold: false, phone_confirmed: false, call_count: 0, last_call: null,
+  tidak_terjangkau: false, demo_hold: false, no_contact: false, phone_confirmed: false, call_count: 0, last_call: null,
   contacts: [{ role: 'KADES', nama: 'Pak', phone: `+62800000${n}` }],
 })
 

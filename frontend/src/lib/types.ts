@@ -35,12 +35,13 @@ export type VillageRow = {
   nama: string
   kecamatan: string
   zone: string
-  status: 'HIJAU' | 'KUNING' | 'MERAH' | 'UNGU' | 'ABU'
+  status: 'HIJAU' | 'KUNING' | 'MERAH' | 'UNGU' | 'ABU' | 'TANPA_KONTAK'
   alert_id: number
   event_id: number
   escalation_level: number
   tidak_terjangkau: boolean
   demo_hold: boolean
+  no_contact: boolean
   phone_confirmed: boolean
   call_count: number
   last_call: { outcome: CallOutcome; at: string } | null
@@ -96,6 +97,7 @@ export const STATUS_LABEL: Record<VillageRow['status'], string> = {
   MERAH: 'Belum menjawab',
   UNGU: 'Butuh bantuan',
   ABU: 'Ditahan (mode demo)',
+  TANPA_KONTAK: 'Belum ada kontak petugas',
 }
 
 export const STATUS_COLOR: Record<VillageRow['status'], string> = {
@@ -104,4 +106,5 @@ export const STATUS_COLOR: Record<VillageRow['status'], string> = {
   MERAH: '#c62828',
   UNGU: '#6a1b9a',
   ABU: '#9aa5a8',
+  TANPA_KONTAK: '#c9d1d3',
 }

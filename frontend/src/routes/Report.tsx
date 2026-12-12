@@ -12,7 +12,7 @@ import { STATUS_COLOR, STATUS_LABEL } from '../lib/types'
 type Report = {
   clock_factor?: number
   event: { title: string; status_text: string | null; is_drill: boolean; attribution: string }
-  metrics: { villages: number; reached_pct: number; median_ack_s: number | null; p90_ack_s: number | null; acked_villages: number; phone_confirmed?: number; escalations: number; escalated_villages: number; unreachable: number; demo_held: number }
+  metrics: { villages: number; reached_pct: number; median_ack_s: number | null; p90_ack_s: number | null; acked_villages: number; phone_confirmed?: number; escalations: number; escalated_villages: number; unreachable: number; demo_held: number; no_contact?: number }
   timeline: { at: string; what: string }[]
   villages: ReportVillage[]
 }
@@ -67,6 +67,12 @@ export function ReportPage() {
           <p className="mt-2 max-w-[70ch] text-sm text-muted">
             {m.demo_held} desa lain ditetapkan, tetapi kartunya ditahan karena aplikasi berjalan dalam mode demo, jadi tidak
             dihitung.
+          </p>
+        )}
+        {!!m.no_contact && (
+          <p className="mt-2 max-w-[70ch] text-sm text-muted">
+            {m.no_contact} desa lain ditetapkan, tetapi belum punya petugas terdaftar sehingga tidak ada kartu yang dikirim; desa ini
+            tidak dihitung sebagai terjangkau maupun tidak terjangkau.
           </p>
         )}
         <h2 className="mt-8 font-display text-xl font-bold">Awal rantai</h2>
