@@ -188,6 +188,7 @@ export function BpbdDashboard() {
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3">
           <Brand tone="dark" />
           <div className="flex items-center gap-4 text-sm">
+            <Link to="/bpbd/petugas" className="font-semibold text-white underline-offset-4 hover:underline">Daftar petugas</Link>
             <span className="text-ash">{me.username} ({me.role === 'demo' ? 'akun juri' : me.role})</span>
             <button onClick={logout} disabled={busy !== null} className="flex items-center gap-1 font-semibold text-white disabled:opacity-60"><LogOut size={16} aria-hidden /> {busy === 'logout' ? 'Keluar…' : 'Keluar'}</button>
           </div>
@@ -242,6 +243,9 @@ export function BpbdDashboard() {
                       counts.TANPA_KONTAK > 0 && 'Desa yang belum punya petugas terdaftar tidak menerima kartu tugas; desa ini perlu dihubungi lewat jalur lain.',
                     ].filter(Boolean).join(' ')}
               </p>
+              {counts.TANPA_KONTAK > 0 && (
+                <Link to="/bpbd/petugas" className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Daftarkan petugas desa</Link>
+              )}
             </div>
           )}
           {villages.length > 0 && (

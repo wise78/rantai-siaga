@@ -107,7 +107,9 @@ pengiriman) berbagi satu file SQLite, di belakang Caddy. Rincian desain: `docs/s
   `WATCHED_VOLCANOES` di `.env`; gunung baru cukup ditambah satu baris pemetaan kode ke nama lapisan KRB.
 - **Siap dipakai BPBD**: kartu tugas disusun dari Renkon/SOP dan bisa ditinjau BPBD (`data/cards/`). Gladi memakai
   data MAGMA asli, sehingga latihan rutin desa bisa diukur (persentase desa menjawab, waktu konfirmasi) dan dicetak.
-- **Pekerjaan berikutnya**: antarmuka impor kontak nyata (saat ini lewat skrip seed), aplikasi gerbang SMS di HP
+- **Pendaftaran petugas**: admin BPBD mendaftarkan petugas di `/bpbd/petugas` (desa, peran, nama, nomor HP). Tiap orang
+  mendapat tautan pribadi (tampil sekali, bisa diganti atau dicabut) dan topik push ntfy rahasia; tanpa akun atau kata sandi.
+- **Pekerjaan berikutnya**: impor kontak massal (CSV) dan aktivasi lewat balasan SMS, aplikasi gerbang SMS di HP
   Android (endpoint `/api/sms-gateway/*` sudah ada), dan uji lapangan bersama satu desa dan BPBD.
 
 ## Menjalankan secara lokal (mode rekaman, tanpa kredensial)
@@ -138,7 +140,8 @@ Tes: `uv run pytest`, `cd frontend && npx vitest run && npx playwright test`.
 
 ## Keterbatasan
 
-- Kontak di instance demo adalah **kontak simulasi**; kejadian nyata tidak mengirim pesan kepada mereka (mode demo).
+- Kontak di instance demo adalah **kontak simulasi**, kecuali petugas yang didaftarkan admin. Kejadian nyata tidak mengirim
+  pesan kepada siapa pun (mode demo); petugas terdaftar menerima kartu dan push saat latihan (Gladi).
 - Panduan tindakan lokal disusun dari dokumen publik; BPBD perlu meninjau kata-katanya sebelum dipakai sungguhan.
 - Batas desa disederhanakan (cahyadsn, MIT); zona per desa diambil dari 5 titik sampel, bukan seluruh poligon.
 - Gerbang SMS sungguhan: endpoint `/api/sms-gateway/*` sudah tersedia, tetapi skrip untuk HP Android belum dibuat; demo memakai simulator SMS dengan parser yang sama.

@@ -80,3 +80,19 @@ def test_ntfy_failure_does_not_block_sms_or_pwa(db, cards, village, merapi_event
     dispatch_outbox(db, T0, cards, ntfy=publisher())
     assert {d.state for d in db.exec(select(Delivery)).all()} == {"TERKIRIM"}
     assert len(db.exec(select(SmsOutbox)).all()) == 4
+
+
+@respx.mock
+def test_tapping_a_push_opens_the_card_saved_on_that_phone_for_registered_people(db, cards, village, merapi_event):
+    # A registered person's personal link is random and only its hash is stored, so the push cannot carry it:
+    # it opens /d, which forwards to the card the phone already knows. Synthetic contacts keep their direct link.
+    route = respx.post(url__startswith=f"{NTFY}/rs_").mock(return_value=httpx.Response(200))
+    setup(db, cards, merapi_event)
+    real = db.exec(select(Contact).where(Contact.role == "KADES")).one()
+    real.is_simulated = False
+    db.add(real)
+    db.commit()
+    dispatch_outbox(db, T0, cards, ntfy=publisher())
+    clicks = sorted(call.request.headers["Click"] for call in route.calls)
+    assert clicks.count("https://rantai.example/d") == 1
+    assert sum(c.startswith("https://rantai.example/d/") for c in clicks) == 3

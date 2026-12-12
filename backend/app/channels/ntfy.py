@@ -46,7 +46,7 @@ class NtfyPublisher:
             return None
         title = ("[LATIHAN] " if is_drill else "") + (event.title or event_summary(event))
         click = (f"{self.public_base_url}/d/{petugas_token(self.link_secret, contact.id)}"
-                 if contact.is_simulated else self.public_base_url)
+                 if contact.is_simulated else f"{self.public_base_url}/d")
         body = (f"{card.judul if card else 'Kartu tugas baru'}: {card.sms_ringkas if card else 'buka aplikasi'}. "
                 f"{attribution_sms(event.fetched_at, source='BMKG' if event.kind == 'BMKG_RAIN' else 'MAGMA')}")
         headers = {

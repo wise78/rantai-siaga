@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { type Action, ActionCard } from '../components/ActionCard'
+import { Brand } from '../components/Brand'
 import { DrillBanner } from '../components/DrillBanner'
 import { StaleBadge } from '../components/StaleBadge'
 import { StatusLevel } from '../components/StatusLevel'
@@ -36,11 +37,29 @@ type Me = {
   ended_drills?: number // cards left out because their drill is over (absent in data cached by an older version)
 }
 
-const ROLE_LABEL: Record<string, string> = {
+export const ROLE_LABEL: Record<string, string> = {
   KADES: 'Kepala desa', RELAWAN: 'Relawan', NAKES: 'Tenaga kesehatan', TAKMIR: 'Takmir masjid',
   CADANGAN: 'Sekretaris desa', CAMAT: 'Camat',
 }
 const CACHE_KEY = 'rs_petugas_cache'
+
+/** What a push opens for a registered person: their personal link is not on the server, so go to the card this phone saved. */
+export function PetugasLanding() {
+  let token: string | undefined
+  try {
+    token = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null')?.token
+  } catch {
+    token = undefined
+  }
+  if (token) return <Navigate to={`/d/${token}`} replace />
+  return (
+    <main className="mx-auto max-w-md px-5 py-16">
+      <Brand />
+      <h1 className="mt-8 font-display text-2xl font-bold">Kartu tugas belum tersimpan di perangkat ini</h1>
+      <p className="mt-3 text-muted">Buka tautan pribadi dari BPBD satu kali di perangkat ini. Setelah itu, notifikasi akan langsung membuka kartu Anda.</p>
+    </main>
+  )
+}
 
 export function PetugasInbox() {
   const { token = '' } = useParams()
