@@ -1,15 +1,63 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Rantai Siaga: memastikan peringatan PVMBG benar-benar sampai dan ditindaklanjuti di desa" width="100%">
+</p>
+
 # Rantai Siaga
 
 **Memastikan peringatan PVMBG benar-benar sampai dan ditindaklanjuti di desa.**
 
-Tim Magma Mia! (Universitas Jenderal Soedirman) · MAGMA API Hackathon 2026
+Tim **Magma Mia!** (Universitas Jenderal Soedirman) · MAGMA API Hackathon 2026
 
 > Rantai Siaga melengkapi MAGMA Indonesia dan **bukan kanal peringatan resmi PVMBG**. Semua informasi kebencanaan
 > ditampilkan dengan sumber "MAGMA Indonesia, PVMBG" dan waktu pembaruannya.
 
-- Aplikasi daring: <https://rantai-siaga.eastasia.cloudapp.azure.com>
-- Akun juri: dikirim di formulir pengumpulan, tidak ditulis di repositori
-- Video demo: (tautan di formulir pengumpulan)
+## Ringkasan
+
+MAGMA sudah menerbitkan status dan rekomendasi gunung api dengan cepat. Yang belum terukur adalah **rantai terakhirnya**:
+apakah peringatan itu sampai ke kepala desa, takmir, relawan dan tenaga kesehatan, berapa menit, dan apakah mereka
+sudah bertindak. Rantai Siaga mengubah data resmi MAGMA menjadi **kartu tugas per peran di tiap desa**, meminta
+**konfirmasi dua arah** (aplikasi, notifikasi push, atau balasan SMS), **mengeskalasi otomatis** bila desa tidak
+menjawab, dan menampilkan **dashboard BPBD langsung**: desa mana yang sudah menjawab, berapa lama, dan desa mana yang
+harus ditelepon sekarang. Aplikasi tidak pernah mengubah, memprakirakan atau menafsirkan ulang status resmi PVMBG;
+rekomendasi selalu tampil dalam teks aslinya.
+
+## Mulai di sini (untuk juri)
+
+| | |
+|---|---|
+| **Aplikasi daring** | <https://rantai-siaga.eastasia.cloudapp.azure.com> |
+| **Akun juri** | nama pengguna `juri`; kata sandi ada di formulir pengumpulan (tidak ditulis di repositori) |
+| **Video penjelasan** (3 mnt 53 dtk) | [Tonton atau unduh (MP4, 24 MB)](https://github.com/wise78/rantai-siaga/releases/download/v1.0.0/rantai-siaga-penjelasan.mp4) |
+| **Buku panduan lengkap** (PDF, 69 halaman) | [`docs/Panduan_Lengkap_Rantai_Siaga.pdf`](docs/Panduan_Lengkap_Rantai_Siaga.pdf): cara pakai tiap peran, 46 tangkapan layar, teknologi, keamanan |
+| **Tutorial interaktif** | tombol **Mulai latihan** (Gladi) di dashboard BPBD: memutar ulang catatan MAGMA/BMKG yang nyata, berlabel SIMULASI |
+
+[![Video penjelasan Rantai Siaga](docs/img/video-poster.jpg)](https://github.com/wise78/rantai-siaga/releases/download/v1.0.0/rantai-siaga-penjelasan.mp4)
+
+### Coba dalam 3 menit
+
+1. Buka aplikasi. Di halaman publik ada status Merapi dan Slamet dari MAGMA (dengan sumber dan waktu). Ketik
+   **"Kepuharjo"** di *Cek desa Anda*: muncul zona KRB, status resmi, rekomendasi asli dan desa bersaudara.
+2. **Masuk BPBD** dengan akun juri, lalu klik **Mulai latihan** → *Gladi: Gunung Merapi*. 126 desa menyala kuning.
+3. Tab **Petugas desa** → *Buka sebagai Relawan* → tekan **Diterima**: desa berubah hijau di dashboard dalam hitungan detik.
+4. Tab **Simulator SMS** → balas **9**: desa masuk daftar *Butuh bantuan*.
+5. Tunggu sekitar satu menit: desa yang tidak menjawab dieskalasi dan muncul di panel **Telepon sekarang**. Catat hasil
+   telepon; *Tersambung* menutup rantai desa itu. Buka **Laporan** untuk rantai waktu pasca-kejadian yang bisa dicetak.
+
+Latihan memakai **kontak simulasi**: tidak ada SMS atau pesan nyata yang terkirim kepada siapa pun.
+
+## Di mana setiap materi penyerahan
+
+| Materi (Peraturan Bagian 6) | Lokasi |
+|---|---|
+| 1. Kode sumber, semua berkas untuk menjalankan, membangun dan mengembangkan | repositori ini: [`backend/`](backend), [`frontend/`](frontend), [`data/`](data), [`deploy/`](deploy), [`scripts/`](scripts); konfigurasi contoh [`.env.example`](.env.example) |
+| 2. Aplikasi yang dapat dijalankan | daring di URL di atas; lokal lewat [Menjalankan secara lokal](#menjalankan-secara-lokal-mode-rekaman-tanpa-kredensial) |
+| 3. Dokumentasi singkat (nama, masalah, fitur, cara kerja, pemanfaatan API MAGMA, teknologi, instalasi) | halaman ini; versi lengkap: [buku panduan PDF](docs/Panduan_Lengkap_Rantai_Siaga.pdf) |
+| 4. Materi demonstrasi | [video penjelasan](https://github.com/wise78/rantai-siaga/releases/download/v1.0.0/rantai-siaga-penjelasan.mp4), buku panduan PDF, dan Gladi interaktif di aplikasi; skenario dan peta kode: [`docs/DEMO.md`](docs/DEMO.md) |
+| 5. Komponen dan dependensi (nama, versi, sumber, lisensi) | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) |
+| Keamanan dan pemindaian kerentanan dependensi (Bagian 7) | [`docs/SECURITY.md`](docs/SECURITY.md) |
+| Pengungkapan penggunaan asisten AI (Bagian 9) | [`docs/AI_DISCLOSURE.md`](docs/AI_DISCLOSURE.md) |
+| Desain dan rencana kerja | [`docs/superpowers/specs/`](docs/superpowers/specs), [`docs/superpowers/plans/`](docs/superpowers/plans) |
+| Hak dan atribusi | [`NOTICE`](NOTICE) |
 
 ## Masalah yang diselesaikan
 
@@ -19,14 +67,24 @@ PVMBG "karena memori HP penuh". Pada Semeru (Desember 2021) peringatan berhenti 
 relawan. UU 24/2007 Pasal 46 menyebut rantai peringatan dini baru selesai saat ada **tindakan oleh masyarakat**,
 tetapi belum ada yang mengukur apakah peringatan sampai ke desa, berapa menit, dan apakah sudah ditindaklanjuti.
 
-## Apa yang dilakukan Rantai Siaga
+## Cara kerja
 
-```
-MAGMA (status, VAR, VEN, gempa, gerakan tanah, prakiraan bulanan)
-   └─► desa terdampak (peta KRB & prakiraan MAGMA, 5 titik sampel per desa)
-         └─► kartu tugas per peran (kepala desa, relawan, nakes, takmir) lewat aplikasi, ntfy dan SMS
-               └─► balasan 1 diterima · 2 dikerjakan · 3 selesai · 9 butuh bantuan
-                     └─► eskalasi otomatis (15/30/60 menit) ─► dashboard BPBD: desa mana yang belum menjawab
+```mermaid
+flowchart LR
+  M["MAGMA API<br/>status, VAR, VEN, gempa,<br/>gerakan tanah"] --> W["Worker<br/>polling dan cek konsistensi"]
+  G["MAGMA WMS<br/>KRB dan prakiraan bulanan"] --> P["Profil bahaya<br/>684 desa"]
+  W --> T["Penargetan<br/>desa dan peran"]
+  P --> T
+  T --> K["Kartu tugas per peran"]
+  K --> A["Aplikasi petugas (PWA)"]
+  K --> N["Notifikasi ntfy"]
+  K --> S["SMS"]
+  A --> C["Konfirmasi<br/>1 diterima, 2 dikerjakan,<br/>3 selesai, 9 butuh bantuan"]
+  N --> C
+  S --> C
+  C --> D["Dashboard BPBD langsung (SSE)"]
+  T -. "tanpa konfirmasi" .-> E["Eskalasi<br/>15, 30, 60 menit"]
+  E --> D
 ```
 
 Fitur utama:
@@ -55,6 +113,18 @@ Fitur utama:
     MAGMA, status resmi gunung api beserta rekomendasi aslinya, zona prakiraan gerakan tanah bulan ini, dan desa
     bersaudaranya. Tautan `/?desa=<kode>` bisa dibagikan lewat WhatsApp atau SMS. Aplikasi tidak pernah menyatakan
     sebuah desa "aman"; lokasi tidak disimpan.
+
+## Tampilan
+
+Tangkapan layar dari mode rekaman (data MAGMA yang direkam, kontak simulasi). Seluruh layar dijelaskan satu per satu di
+[buku panduan](docs/Panduan_Lengkap_Rantai_Siaga.pdf).
+
+| | |
+|---|---|
+| ![Halaman publik](docs/img/pub-home.jpg) | ![Dashboard BPBD saat latihan dimulai](docs/img/bpbd-gladi-awal.jpg) |
+| **Halaman publik**: status resmi MAGMA beserta sumber, waktu dan rekomendasi asli, serta *Cek desa Anda*. | **Dashboard BPBD**: 126 desa Merapi menunggu jawaban; angka konfirmasi, median waktu, desa dieskalasi dan permintaan bantuan. |
+| ![Eskalasi dan telepon](docs/img/bpbd-eskalasi.jpg) | ![Kartu tugas di HP petugas](docs/img/ph-kartu-atas.jpg) |
+| **Eskalasi**: desa hijau sudah menjawab, merah belum; panel *Telepon sekarang* dengan nomor tersamarkan dan pencatatan hasil. | **Kartu tugas di HP kepala desa**: status resmi, rekomendasi PVMBG (teks asli) dan panduan tindakan lokal untuk perannya. |
 
 ## Pemanfaatan API MAGMA
 
@@ -96,7 +166,8 @@ Daftar lengkap komponen, versi dan lisensi: [`docs/COMPONENTS.md`](docs/COMPONEN
 dependensi: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 Arsitektur: dua proses Python (`rantai-api` untuk HTTP/SSE, `rantai-worker` untuk polling MAGMA, eskalasi dan
-pengiriman) berbagi satu file SQLite, di belakang Caddy. Rincian desain: `docs/superpowers/specs/`.
+pengiriman) berbagi satu file SQLite, di belakang Caddy. Rincian desain: `docs/superpowers/specs/`. Peta modul kode:
+[`docs/DEMO.md`](docs/DEMO.md#peta-kode-untuk-sesi-penjelasan).
 
 ## Keberlanjutan dan pengembangan
 
@@ -124,7 +195,8 @@ bash scripts/run_local.sh
 ```
 
 Buka `http://localhost:5173`, masuk BPBD dengan `juri` / kata sandi yang dicetak skrip, lalu klik **Mulai latihan**.
-Mode rekaman memakai respons MAGMA asli yang tersimpan di `data/fixtures/` dan selalu berlabel "bukan status terkini".
+Mode rekaman memakai respons MAGMA asli yang direkam pada 11 Desember 2026 (`data/fixtures/`) dan selalu berlabel
+"bukan status terkini".
 
 Mode langsung (server): salin `.env.example` menjadi `.env`, isi kredensial dan rahasia (jangan di-commit), lalu ikuti
 `deploy/setup_vps.sh` (Ubuntu 24.04, Caddy, systemd).
@@ -136,7 +208,14 @@ uv run rantai-worker                                  # polling MAGMA, eskalasi,
 cd frontend && npm ci && npm run build                # PWA statis di frontend/dist
 ```
 
-Tes: `uv run pytest`, `cd frontend && npx vitest run && npx playwright test`.
+## Pengujian
+
+| Lapisan | Perintah | Hasil (13 Des 2026) |
+|---|---|---|
+| Backend (pytest) | `uv run pytest` | 216 lulus |
+| Frontend (Vitest) | `cd frontend && npx vitest run` | 47 lulus (12 berkas) |
+| End-to-end (Playwright) | `cd frontend && npx playwright test` | 6 berkas skenario |
+| Kerentanan dependensi | `pip-audit`, `npm audit --omit=dev` | tidak ada temuan; rincian di [`docs/SECURITY.md`](docs/SECURITY.md) |
 
 ## Keterbatasan
 
@@ -145,9 +224,16 @@ Tes: `uv run pytest`, `cd frontend && npx vitest run && npx playwright test`.
 - Panduan tindakan lokal disusun dari dokumen publik; BPBD perlu meninjau kata-katanya sebelum dipakai sungguhan.
 - Batas desa disederhanakan (cahyadsn, MIT); zona per desa diambil dari 5 titik sampel, bukan seluruh poligon.
 - Gerbang SMS sungguhan: endpoint `/api/sms-gateway/*` sudah tersedia, tetapi skrip untuk HP Android belum dibuat; demo memakai simulator SMS dengan parser yang sama.
+- Dokumentasi API resmi dari panitia tidak disertakan di repositori ini. Berkas `data/fixtures/` hanya berisi respons yang
+  direkam langsung dari API.
 
-## Hak dan lisensi
+## Hak, lisensi dan atribusi
 
 Hak ekonomi atas aplikasi ini dialihkan kepada PVMBG sesuai Peraturan MAGMA API Hackathon 2026 Bagian 9 (lihat
 [`NOTICE`](NOTICE)). Data MAGMA tetap milik MAGMA Indonesia, PVMBG. Pengungkapan penggunaan asisten AI:
 [`docs/AI_DISCLOSURE.md`](docs/AI_DISCLOSURE.md).
+
+Video penjelasan: narasi suara oleh ElevenLabs (paket gratis, suara "Sarah"); musik latar adalah komposisi orisinal tim
+yang dibuat dengan kode; efek suara dari Pixabay/CC0; animasi dibuat dengan HyperFrames. Cuplikan layar aplikasi di
+dalamnya direkam dari aplikasi ini dalam mode rekaman. Alat-alat ini hanya dipakai untuk materi demonstrasi, bukan
+komponen aplikasi yang berjalan.
