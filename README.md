@@ -83,7 +83,7 @@ flowchart LR
   N --> C
   S --> C
   C --> D["Dashboard BPBD langsung (SSE)"]
-  T -. "tanpa konfirmasi" .-> E["Eskalasi<br/>15, 30, 60 menit"]
+  T -.->|tanpa konfirmasi| E["Eskalasi<br/>15, 30, 60 menit"]
   E --> D
 ```
 
