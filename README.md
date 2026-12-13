@@ -27,7 +27,7 @@ rekomendasi selalu tampil dalam teks aslinya.
 |---|---|
 | **Aplikasi daring** | <https://rantai-siaga.eastasia.cloudapp.azure.com> |
 | **Akun juri** | nama pengguna `juri`; kata sandi ada di formulir pengumpulan (tidak ditulis di repositori) |
-| **Video penjelasan** (3 mnt 53 dtk) | [Tonton atau unduh (MP4, 24 MB)](https://github.com/wise78/rantai-siaga/releases/download/v1.0.0/rantai-siaga-penjelasan.mp4) |
+| **Video penjelasan** (3 mnt 53 dtk) | [Unduh MP4, 24 MB](https://github.com/wise78/rantai-siaga/releases/download/v1.0.0/rantai-siaga-penjelasan.mp4); salinan di repositori: [`docs/demo/rantai-siaga-penjelasan.mp4`](docs/demo/rantai-siaga-penjelasan.mp4) |
 | **Buku panduan lengkap** (PDF, 69 halaman) | [`docs/Panduan_Lengkap_Rantai_Siaga.pdf`](docs/Panduan_Lengkap_Rantai_Siaga.pdf): cara pakai tiap peran, 46 tangkapan layar, teknologi, keamanan |
 | **Tutorial interaktif** | tombol **Mulai latihan** (Gladi) di dashboard BPBD: memutar ulang catatan MAGMA/BMKG yang nyata, berlabel SIMULASI |
 
@@ -52,7 +52,7 @@ Latihan memakai **kontak simulasi**: tidak ada SMS atau pesan nyata yang terkiri
 | 1. Kode sumber, semua berkas untuk menjalankan, membangun dan mengembangkan | repositori ini: [`backend/`](backend), [`frontend/`](frontend), [`data/`](data), [`deploy/`](deploy), [`scripts/`](scripts); konfigurasi contoh [`.env.example`](.env.example) |
 | 2. Aplikasi yang dapat dijalankan | daring di URL di atas; lokal lewat [Menjalankan secara lokal](#menjalankan-secara-lokal-mode-rekaman-tanpa-kredensial) |
 | 3. Dokumentasi singkat (nama, masalah, fitur, cara kerja, pemanfaatan API MAGMA, teknologi, instalasi) | halaman ini; versi lengkap: [buku panduan PDF](docs/Panduan_Lengkap_Rantai_Siaga.pdf) |
-| 4. Materi demonstrasi | [video penjelasan](https://github.com/wise78/rantai-siaga/releases/download/v1.0.0/rantai-siaga-penjelasan.mp4), buku panduan PDF, dan Gladi interaktif di aplikasi; skenario dan peta kode: [`docs/DEMO.md`](docs/DEMO.md) |
+| 4. Materi demonstrasi | [video penjelasan](docs/demo/rantai-siaga-penjelasan.mp4) (juga di [rilis v1.0.0](https://github.com/wise78/rantai-siaga/releases/tag/v1.0.0)), buku panduan PDF, dan Gladi interaktif di aplikasi; skenario dan peta kode: [`docs/DEMO.md`](docs/DEMO.md) |
 | 5. Komponen dan dependensi (nama, versi, sumber, lisensi) | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) |
 | Keamanan dan pemindaian kerentanan dependensi (Bagian 7) | [`docs/SECURITY.md`](docs/SECURITY.md) |
 | Pengungkapan penggunaan asisten AI (Bagian 9) | [`docs/AI_DISCLOSURE.md`](docs/AI_DISCLOSURE.md) |
