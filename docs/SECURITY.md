@@ -20,14 +20,15 @@ controls in the code and the results of the dependency and secret scans (Ketentu
 | HTTP | HTTPS (Caddy + Let's Encrypt), HSTS, CSP (`default-src 'self'`), nosniff, frame-ancestors none, Referrer-Policy, Permissions-Policy; API responses `no-store` | `deploy/Caddyfile`, `api/main.py` |
 | Server | SSH keys only, ufw 22/80/443, app user without login shell, systemd hardening (`NoNewPrivileges`, `ProtectSystem=strict`), DB file mode 600, daily backup | `deploy/setup_vps.sh`, `deploy/systemd/` |
 
-## Scan results (2026-12-11)
+## Scan results (re-run 2026-12-13 on the published copy; same results as 2026-12-11)
 
 | Tool | Scope | Result |
 |---|---|---|
 | `pip-audit` (pip-audit 2.10.1) | Python runtime + dev dependencies (`uv.lock`) | **No known vulnerabilities found** |
 | `npm audit --omit=dev` | Frontend runtime dependencies | **found 0 vulnerabilities** |
 | `npm audit` (incl. dev) | Build tooling | 4 moderate: `glob` / `minimatch` ReDoS via `workbox-build` ← `vite-plugin-pwa`. Build-time only, patterns are our own constants, nothing reaches the shipped bundle. The suggested "fix" is a downgrade of vite-plugin-pwa, so it is not applied. |
-| `gitleaks git` 8.30.1 | Whole git history (all commits) | **no leaks found** (one false positive suppressed in `.gitleaksignore`: a dummy gateway token in `backend/tests/api/conftest.py`) |
+| Secret scan, 2026-12-13 | Published git history and tracked files, searched for every real credential value of the deployment (MAGMA app id, secret key and token, JWT secret, admin and judge passwords, gateway token) | **0 occurrences** |
+| `gitleaks git` 8.30.1 (2026-12-11) | Whole git history (all commits) | **no leaks found** (one false positive suppressed in `.gitleaksignore`: a dummy gateway token in `backend/tests/api/conftest.py`) |
 | `gitleaks dir` 8.30.1 | Working tree | Only hits inside `.venv` (third-party package test data) and the same test fixture |
 | `ruff check` | Python | All checks passed |
 | `tsc --noEmit`, `oxlint` | TypeScript | Type check clean; 2 oxlint style warnings (React ref/effect patterns), no errors |
